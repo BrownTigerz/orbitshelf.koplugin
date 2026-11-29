@@ -64,7 +64,7 @@ On-device, OrbitShelf 2.2.16.
 ### Book Page
 
 <table>
-<tr><td valign="top"><img src="images/orbitshelf-book-description.png" width="240" height="324" alt="Book Description"><br>The Book Description popup, sized to the text.</td><td valign="top"><img src="images/orbitshelf-hero-on-device.png" width="240" height="324" alt="On-device book"><br>A book on the device gets small Remove, Open In BookOrbit, and Sync icons instead.</td><td valign="top"><img src="images/orbitshelf-book-page-similar.png" width="240" height="324" alt="Book Page — Similar books"><br>Similar books — And the Mountains Echoed, with Beach Music, The Goldfinch, The Prince of Tides and Stoner below.</td></tr>
+<tr><td valign="top" width="280"><img src="images/orbitshelf-book-description.png" width="240" height="324" alt="Book Description"><br>The Book Description popup, sized to the text.</td><td valign="top" width="280"><img src="images/orbitshelf-hero-on-device.png" width="240" height="324" alt="On-device book"><br>A book on the device gets small Remove, Open In BookOrbit, and Sync icons instead.</td><td valign="top" width="280"><img src="images/orbitshelf-book-page-similar.png" width="240" height="324" alt="Book Page — Similar books"><br>Similar books — And the Mountains Echoed, with Beach Music, The Goldfinch, The Prince of Tides and Stoner below.</td></tr>
 <tr><td valign="top"><img src="images/orbitshelf-book-page-download.png" width="240" height="324" alt="Book Page — Download"><br>A book not on the device — Iron Gold. With Wi-Fi off the button reads Queue Download and the download waits.</td></tr>
 </table>
 
