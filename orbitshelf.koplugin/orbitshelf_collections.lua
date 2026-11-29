@@ -614,6 +614,14 @@ O.Collections = {
     end,
     -- 2.1.10: one GET with the saved API key (Wi-Fi asked for if it's off), for
     -- Reading Stats' BookOrbit side. done(body, err). false: BookOrbit isn't there.
+    -- 2.2.12 (TK, WTS 114): the saved API key without asking for one (nil if there's none),
+    -- for look-ups done quietly in the background
+    quietKey = function(client)
+        local server = type(client) == "table" and client.server_url
+        if not server then return nil end
+        local ok, k = pcall(getApiKey, server, false)
+        return ok and k or nil
+    end,
     get = function(client, label, path, done)
         local okC, Catalog = pcall(require, "bookorbit_catalog")
         if not (okC and type(Catalog) == "table" and type(client) == "table") then return false end
@@ -634,7 +642,42 @@ O.Collections = {
             end
             done(body, err)
         end
-        cat:runConnected(function() apiCall(cat, label, "GET", path, nil, told) end)
+        -- 2.2.3 (TK): Wi-Fi turned on just now isn't online yet (TK's log: three "Network is
+        -- unreachable" in a row while it connected, and nothing on screen): say "Connecting to
+        -- Wi-Fi…" and wait until it's online (up to 20 seconds), then ask; once more if the
+        -- first try still finds no network
+        local UIManager = require("ui/uimanager")
+        local function online()
+            local okN, NM = pcall(require, "ui/network/manager")
+            if not (okN and type(NM) == "table" and type(NM.isOnline) == "function") then return true end
+            local a, b = pcall(NM.isOnline, NM)
+            return not a or b
+        end
+        local function ask(again)
+            apiCall(cat, label, "GET", path, nil, function(body, err)
+                if body == nil and not again and tostring(err or ""):lower():find("unreachable", 1, true) then
+                    return UIManager:scheduleIn(2, function() ask(true) end)
+                end
+                told(body, err)
+            end)
+        end
+        cat:runConnected(function()
+            if online() then return ask(false) end
+            local msg = require("ui/widget/infomessage"):new{ text = _("Connecting to Wi-Fi…"), dismissable = false }
+            UIManager:show(msg)
+            local tries = 0
+            local function check()
+                tries = tries + 1
+                local ok = online()
+                if ok or tries >= 20 then
+                    UIManager:close(msg)
+                    if ok then return ask(false) end
+                    return told(nil, _("Wi-Fi didn't connect. Try again in a moment."))
+                end
+                UIManager:scheduleIn(1, check)
+            end
+            UIManager:scheduleIn(1, check)
+        end)
         return true
     end,
     hasSaved = function()

@@ -5,11 +5,23 @@ local lfs, logger = O.lfs, O.logger
 
 -- ---- Presence checks --------------------------------------------------------------
 
+local bo_installed
 local function bookOrbitInstalled()
-    if lfs.attributes("plugins/bookorbit.koplugin/main.lua", "mode") == "file" then return true end
-    if lfs.attributes("plugins/BookOrbit.koplugin/main.lua", "mode") == "file" then return true end
-    local ok = pcall(require, "bookorbit_api")
-    return ok
+    if bo_installed ~= nil then return bo_installed end
+    if lfs.attributes("plugins/bookorbit.koplugin/main.lua", "mode") == "file"
+        or lfs.attributes("plugins/BookOrbit.koplugin/main.lua", "mode") == "file" then
+        bo_installed = true
+    else
+        bo_installed = pcall(require, "bookorbit_api") and true or false
+    end
+    return bo_installed
+end
+
+-- 2.2.7 (TK): Use BookOrbit, the one switch. Off, or BookOrbit not installed: OrbitShelf is
+-- this device's only. Nothing from BookOrbit shows (not even what's saved; it stays on
+-- the device for when it's on again) and nothing waits on Wi-Fi for it.
+function O.boActive()
+    return cfg.bookorbit_on ~= false and bookOrbitInstalled()
 end
 
 local function bookOrbitSignedIn()
@@ -33,6 +45,8 @@ end
 -- ---- BookOrbit API helpers (aligned with 2-simpleui-sidepanel) --------------------
 
 local function boApiClient()
+    -- 2.2.7: Use BookOrbit off: nothing asks BookOrbit for anything
+    if not O.boActive() then return nil, "BookOrbit is off" end
     local s = G_reader_settings and G_reader_settings:readSetting("bookorbit")
     if type(s) ~= "table" or not s.server_url or not s.username or not s.userkey then
         return nil, "not signed in"
@@ -804,6 +818,46 @@ local function fetchBoPage(api_params, force)
     local entry = page_cache[key]
     local wifi = isWifiOn()
 
+    -- 2.2.12 (TK, WTS 114): the whole library newest first is the same list as by title, in
+    -- another order: sorted here from the other saved list (while it's fresh) instead of
+    -- fetched again (TK's log: both pulled within minutes, ~0.4 s and twice the memory)
+    -- 2.2.14 (TK's log: Recent came first, then by title was fetched anyway): either way round
+    local other_key = key == "sort=recently_added" and "sort=title" or (key == "sort=title" and "sort=recently_added") or nil
+    local by_title = other_key and page_cache[other_key]
+    if other_key and not force and type(by_title) == "table" and type(by_title.items) == "table"
+            and #by_title.items > 0 and #by_title.items >= (tonumber(by_title.total) or 0) then
+        local age = now - (by_title.t or 0)
+        if (not wifi and age < (cfg.offline_ttl or 21600)) or (wifi and age < (cfg.cache_ttl or 1800)) then
+            local list, dated = {}, 0
+            for k = 1, #by_title.items do
+                local r = by_title.items[k]
+                list[k] = r
+                if tonumber(r.added_time) then dated = dated + 1 end
+            end
+            -- newest first only when every book has its date (else BookOrbit's own order)
+            if key == "sort=title" or dated == #list then
+                if key == "sort=title" then
+                    table.sort(list, function(a, b)
+                        local ta, tb = tostring(a.title or ""):lower(), tostring(b.title or ""):lower()
+                        if ta ~= tb then return ta < tb end
+                        return (tonumber(a.bookorbit_id) or 0) < (tonumber(b.bookorbit_id) or 0)
+                    end)
+                else
+                    table.sort(list, function(a, b)
+                        local ta, tb = tonumber(a.added_time), tonumber(b.added_time)
+                        if ta ~= tb then return ta > tb end
+                        return (tonumber(a.bookorbit_id) or 0) > (tonumber(b.bookorbit_id) or 0)
+                    end)
+                end
+                if O.cfg and O.cfg.diagnostics then
+                    logger.info(TAG, "diag:", key, "sorted from the saved library list:", #list, "books, no fetch")
+                end
+                BoCovers.fetch()
+                return refreshCoverPaths(list), by_title.total or #list
+            end
+        end
+    end
+
     if not force and type(entry) == "table" and type(entry.items) == "table" then
         local age = now - (entry.t or 0)
         if (not wifi and age < (cfg.offline_ttl or 21600))
@@ -1544,14 +1598,18 @@ local function registerFileDialogButton()
         return false
     end
     FileManager.addFileDialogButtons(FileManager, FILE_DIALOG_ID, function(file, is_file, book_props)
-        if not is_file then return nil end
+        -- 2.2.6 (TK): with the Book Page, Remove From Device sits in its row (below)
+        if not is_file or O.BookPage or not O.boActive() then return nil end
         local id = bookIdForPath(file)
         if not id then return nil end
         local title = type(book_props) == "table" and book_props.title or nil
         local rec = { bookorbit_id = id, filepath = file,
             title = title or (file:match("([^/]+)%.[^./]+$") or file:match("([^/]+)$") or file) }
+        -- 2.2.4 (TK): sui_icon: SimpleUI's book menu draws an icon for each row (KOReader's
+        -- own menu ignores it); without one, ours had none beside the others
         return {{
             text = _("Remove From Device"),
+            sui_icon = "remove",
             callback = function()
                 closeBookMenu()
                 removeFromDevice(rec)
@@ -1563,22 +1621,61 @@ local function registerFileDialogButton()
     -- keep their places in an arranged book menu.
     FileManager.addFileDialogButtons(FileManager, "orbitshelf_book_page", function(file, is_file, book_props)
         if not (is_file and O.BookPage) then return nil end
-        local id = bookIdForPath(file)
-        if not id then return nil end
+        local id = O.boActive() and bookIdForPath(file) or nil
         local title = type(book_props) == "table" and book_props.title or nil
+        -- 2.2.7 (TK): every book on the device has a Book Page (BookOrbit's or not). A book
+        -- that isn't BookOrbit's: Book Page and Reading Stats as the row of two
+        if not id then
+            if not (O.HomeScreens and O.HomeScreens.isBook(file)) then return nil end
+            return {
+                {
+                    text = _("Book Page"),
+                    sui_icon = "book_open",
+                    orbitshelf_bp = true, -- Book Page At The Top finds its row by this
+                    callback = function()
+                        closeBookMenu()
+                        UIManager:nextTick(function() O.HomeScreens.openPage(file) end)
+                    end,
+                },
+                {
+                    text = _("Reading Stats"),
+                    sui_icon = "chart",
+                    callback = function()
+                        closeBookMenu()
+                        UIManager:nextTick(function()
+                            if O.HomeScreens.openPage(file) and O.BookPage.openStats then O.BookPage.openStats("stats") end
+                        end)
+                    end,
+                },
+            }
+        end
         local rec = { bookorbit_id = id, filepath = file,
             title = title or (file:match("([^/]+)%.[^./]+$") or file:match("([^/]+)$") or file) }
-        return {{
-            text = _("Book Page"),
-            callback = function()
-                closeBookMenu()
-                UIManager:nextTick(function() O.BookPage.show(rec) end)
-            end,
-        }}
+        -- 2.2.6 (TK): Book Page and Remove From Device as one row of two: SimpleUI puts rows
+        -- of two in its grid, on the book menu's first page (one-button rows go to its list)
+        return {
+            {
+                text = _("Book Page"),
+                sui_icon = "book_open",
+                orbitshelf_bp = true,
+                callback = function()
+                    closeBookMenu()
+                    UIManager:nextTick(function() O.BookPage.show(rec) end)
+                end,
+            },
+            {
+                text = _("Remove From Device"),
+                sui_icon = "remove",
+                callback = function()
+                    closeBookMenu()
+                    removeFromDevice(rec)
+                end,
+            },
+        }
     end)
     -- a second row: Bulk Remove… / Reading Status… (always there since 1.3.8)
     FileManager.addFileDialogButtons(FileManager, FILE_DIALOG_ID .. "_more", function(file, is_file, book_props)
-        if not is_file then return nil end
+        if not is_file or not O.boActive() then return nil end
         local id = bookIdForPath(file)
         if not id then return nil end
         local title = type(book_props) == "table" and book_props.title or nil
@@ -1586,15 +1683,21 @@ local function registerFileDialogButton()
             title = title or (file:match("([^/]+)%.[^./]+$") or file:match("([^/]+)$") or file) }
         local row = {}
         local bulk = O.Bulk and O.Bulk.removeRow(rec, nil, closeBookMenu)
-        if bulk then row[#row + 1] = bulk end
+        if bulk then bulk.sui_icon = bulk.sui_icon or "select" row[#row + 1] = bulk end
         local status = O.readStatusRow and O.readStatusRow(rec, closeBookMenu)
-        if status then row[#row + 1] = status end
+        if status then status.sui_icon = status.sui_icon or "check" row[#row + 1] = status end
         return #row > 0 and row or nil
     end)
     return true
 end
 
 local function openInBookOrbit(book)
+    -- 2.2.7 (TK): Use BookOrbit off: anything that would open BookOrbit opens the Book Page
+    if not O.boActive() then
+        local path = type(book) == "table" and (book.filepath or (book.bookorbit_id and O.liveBookPath and O.liveBookPath(book.bookorbit_id)))
+        if path and O.HomeScreens then return O.HomeScreens.openPage(path) end
+        return false
+    end
     local id = book and book.bookorbit_id
     if not id then return false end
     local plugin
@@ -1774,7 +1877,7 @@ end
 -- Saved description first (Offline Library, or looked up earlier this session);
 -- otherwise one lookup in the background (the screen keeps working).
 local function showDescription(book)
-    local id = book and (book.bookorbit_id or (book.filepath and bookIdForPath(book.filepath)))
+    local id = O.boActive() and book and (book.bookorbit_id or (book.filepath and bookIdForPath(book.filepath))) or nil
     local have = book and type(book.description) == "string" and book.description ~= "" and book.description
         or (id and desc_memo[tostring(id)])
     if have then

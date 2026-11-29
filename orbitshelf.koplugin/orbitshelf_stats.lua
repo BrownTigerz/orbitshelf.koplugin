@@ -18,6 +18,8 @@
 --
 -- Times follow KOReader's own rule (each page's time capped at the Statistics
 -- plugin's max, 120 s by default), so they match its Book statistics.
+-- 2.2.12 (TK): hold a card on the stats pages to edit the cards: off for now
+local HOLD_EDIT = false
 local O = require("orbitshelf_core")
 local T, _, UIManager = O.T, O._, O.UIManager
 
@@ -32,6 +34,13 @@ local FACTS_V = 3 -- the saved record's layout; another number = worked out agai
 local STORE_MAX = 60
 
 local function W(name) return require("ui/widget/" .. name) end
+-- 2.2.3 (TK): BookOrbit's side is loading (taps on it again only say so)
+local loading_bo = false
+local function stillLoading()
+    if not loading_bo then return false end
+    UIManager:show(W("infomessage"):new{ text = _("Still loading BookOrbit's stats…"), timeout = 2 })
+    return true
+end
 
 -- ---- Words for numbers -------------------------------------------------------------
 
@@ -57,11 +66,12 @@ end
 local function day(t)
     t = tonumber(t)
     if not t then return "" end
-    return os.date("%b ", t) .. tonumber(os.date("%d", t)) .. (os.date("%Y", t) ~= os.date("%Y") and os.date(", %Y", t) or "")
+    return O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)) .. (os.date("%Y", t) ~= os.date("%Y") and os.date(", %Y", t) or "")
 end
 
 local function hour12(h)
     h = h % 24
+    if O.i18n.clock24() then return T(_("%1h"), h) end
     if h == 0 then return _("12 AM") end
     if h == 12 then return _("noon") end
     return h < 12 and T(_("%1 AM"), h) or T(_("%1 PM"), h - 12)
@@ -375,6 +385,8 @@ function Stats.boFacts(items)
                 local SRC = { ios = _("iPhone"), android = _("Android"), web = _("web reader"), watchos = _("Apple Watch"),
                     koreader = _("KOReader"), kobo = _("Kobo"), manual = _("added by hand") }
                 if type(dev) ~= "string" and type(it.source) == "string" then dev = SRC[it.source] or it.source end
+                -- 2.2.11 (row 87): a friendly name, never BookOrbit's raw code ("Kobo_monza", "palma2_pro_c")
+                if type(dev) == "string" and O.deviceLabel then dev = O.deviceLabel(dev) end
                 list[#list + 1] = { start = s0, stop = s1 or (s0 + secs), secs = secs, endp = tonumber(it.endProgress),
                     delta = tonumber(it.progressDelta), kind = it.sessionType or "read",
                     source = type(dev) == "string" and dev or nil }
@@ -567,7 +579,7 @@ function Stats.derive(f, opts)
         if count >= 2 then
             local a = count >= span and (span == 7 and _("Read every day this week.") or _("Read every day so far."))
                 or T(_("Read %1 of the last %2 days."), count, span)
-            d.summary = a .. " " .. T(_("%1 did the most (%2)."), os.date("%A", top.t), durS(top.secs))
+            d.summary = a .. " " .. T(_("%1 did the most (%2)."), O.i18n.date("%A", top.t), durS(top.secs))
         elseif count == 0 then
             d.summary = T(_("Last read %1."), day(f.last))
         end
@@ -865,7 +877,10 @@ local NIGHT = C(0xEE)
 local function px(v) return Screen:scaleBySize(v) end
 local function face(size) return Font:getFace("cfont", size) end
 local function text(s, size, bold, color, max_w)
-    return W("textwidget"):new{ text = s, face = face(size), bold = bold, fgcolor = color or INK, max_width = max_w }
+    local w = W("textwidget"):new{ text = s, face = face(size), bold = bold, fgcolor = color or INK, max_width = max_w }
+    -- 2.2.11: Translation Diagnostics notes a translated line that didn't fit (CUT)
+    if max_w and O.i18n and O.i18n.diagOn() then pcall(function() if w:isTruncated() then O.i18n.noteCut(s) end end) end
+    return w
 end
 
 -- Colours: on a colour screen with colour on, a few accents (the shapes only; words
@@ -983,7 +998,7 @@ local function barsChart(d, w, h, P)
     local from = math.max(1, #list - 9)
     local top
     for i = from, #list do if not top or list[i].secs > list[top].secs then top = i end end
-    local lab = top and text(os.date("%a ", list[top].t) .. durS(list[top].secs), 11, true, INK) or nil
+    local lab = top and text(O.i18n.date("%a ", list[top].t) .. durS(list[top].secs), 11, true, INK) or nil
     local lab_h = lab and lab:getSize().h + px(2) or 0
     return canvas(w, h, function(bb, x, y)
         local count = #list - from + 1
@@ -1172,6 +1187,11 @@ local function roundFill(bb, x, y, w, h, r, k)
 end
 
 -- a caption that wraps (2 lines at most)
+-- 2.2.11 (row 87): words that wrap instead of being cut (narrow screens, long words)
+local function wrap(s, size, color, w, align)
+    return W("textboxwidget"):new{ text = s, face = face(size), width = w, fgcolor = color or SUB, alignment = align or "left" }
+end
+
 local function caption(s, w, lines)
     local probe = W("textboxwidget"):new{ text = "A\nA", face = face(12), width = w }
     return W("textboxwidget"):new{ text = s, face = face(12), width = w, fgcolor = SUB,
@@ -1179,14 +1199,14 @@ local function caption(s, w, lines)
         height_adjust = true, height_overflow_show_ellipsis = true }
 end
 
-local function dayShort(t) return os.date("%b ", t) .. tonumber(os.date("%d", t)) end
+local function dayShort(t) return O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)) end
 
 -- 2.1.13: the drawing helpers, for the rings (orbitshelf_rings.lua)
 Stats._kit = { px = px, text = text, fill = fill, disc = disc, roundFill = roundFill, canvas = canvas,
     dayKey = dayKey, midnight = midnight, daysBetween = daysBetween, durS = durS, dayShort = dayShort, amount = amount,
     rgb = rgb, grey = grey, C = C, INK = INK, MID = MID, SUB = SUB, SOFT = SOFT, PAPER = PAPER,
     openStore = openStore, openDb = openDb, query = query, fileMd5 = fileMd5, dbMtime = dbMtime, maxSec = statSettings,
-    palette = palette, critter = critter, day = day, hour12 = hour12, line = line,
+    palette = palette, critter = critter, day = day, hour12 = hour12, line = line, wrap = wrap,
     tapPos = function() return Stats._tap_pos end } -- 2.1.28: All Time, and taps inside Your Year
 local function rings()
     local ok, R = pcall(require, "orbitshelf_rings")
@@ -1235,7 +1255,11 @@ local function words(title)
     pcall(function()
         local res = query(conn, "SELECT v.word FROM vocabulary v JOIN title t ON v.title_id = t.id "
             .. "WHERE lower(t.name) = lower(?) ORDER BY v.create_time DESC;", { title })
-        if res and #res[1] > 0 then got = { count = #res[1], latest = tostring(res[1][1]) } end
+        if res and #res[1] > 0 then
+            got = { count = #res[1], latest = tostring(res[1][1]), list = {} }
+            -- 2.2.5: the newest few, for the Words card
+            for i = 1, math.min(6, #res[1]) do got.list[i] = tostring(res[1][i]) end
+        end
     end)
     pcall(conn.close, conn)
     return got
@@ -1263,16 +1287,18 @@ local function xray(d)
         local out, met = {}, 0
         for _i, e in ipairs(type(list) == "table" and list or {}) do
             if type(e) == "table" and type(e.name) == "string" then
-                local seen, secs, any = {}, 0, false
+                local seen, secs, any, pages = {}, 0, false, {}
                 for _j, m in ipairs(type(e.mentions) == "table" and e.mentions or {}) do
                     local pg = type(m) == "table" and tonumber(m.page)
                     if pg and pg <= d.page_now then
                         any = true
-                        if not seen[pg] then seen[pg] = true secs = secs + (ps[pg] or 0) end
+                        if not seen[pg] then seen[pg] = true secs = secs + (ps[pg] or 0) pages[#pages + 1] = pg end
                     end
                 end
                 if any then met = met + 1 end
-                if secs > 0 then out[#out + 1] = { name = e.name, secs = secs } end
+                -- 2.2.5: the pages too (spoiler-free: only up to your page), for Who Shows Up Where
+                table.sort(pages)
+                if secs > 0 then out[#out + 1] = { name = e.name, secs = secs, pages = pages } end
             end
         end
         table.sort(out, function(a, b) return a.secs > b.secs end)
@@ -1309,18 +1335,18 @@ local function moments(d, extra)
     if d.longest then
         out[#out + 1] = { "sitting", _("Couldn't put it down"), T(_("%1 in one go, %2"), d.unit == "pct" and
             (pct1(d.longest.pages) .. "%") or T(_("%1 pages"), d.longest.pages), durS(d.longest.secs)) .. ", "
-            .. os.date("%A", d.longest.start) }
+            .. O.i18n.date("%A", d.longest.start) }
     end
     local rec_day
     for _i, dd in ipairs(d.day_list) do if not rec_day or dd.pages > rec_day.pages then rec_day = dd end end
     if rec_day and #d.day_list > 1 then
-        out[#out + 1] = { "record", _("Record day"), T(_("%1 on %2"), amount(d, rec_day.pages), os.date("%A, ", rec_day.t) .. day(rec_day.t)) }
+        out[#out + 1] = { "record", _("Record day"), T(_("%1 on %2"), amount(d, rec_day.pages), O.i18n.date("%A, ", rec_day.t) .. day(rec_day.t)) }
     end
     for _i, dd in ipairs(d.day_list) do
         if dd.secs >= 1800 then out[#out + 1] = { "clicked", _("When it clicked"), T(_("%1: your first half hour with it"), day(dd.t)) } break end
     end
     if d.brk then
-        out[#out + 1] = { "comeback", _("The comeback"), T(_("Back after %1 away, at %2"), durS(d.brk.secs), math.floor(d.brk.pos * 100 + 0.5) .. "%") }
+        out[#out + 1] = { "comeback", _("The comeback"), T(_("Back after %1 away, at %2"), d.brk.secs >= 2 * 86400 and T(_("%1 days"), math.floor(d.brk.secs / 86400 + 0.5)) or durS(d.brk.secs), math.floor(d.brk.pos * 100 + 0.5) .. "%") }
     end
     if d.hard then
         local nb = #d.trail.b
@@ -1523,6 +1549,58 @@ end
 -- ---- The dashboard --------------------------------------------------------------------------
 
 -- the tiles, filling iw x room; returns the widget and the list of { canvas, card }
+-- 2.2.9 (TK, mockup m23): the stats page's own rows can be moved and switched off in Edit
+-- Cards (Book Stats). The book's line stays first. cfg.stats_rows = { order = {...}, off = {...} }.
+local STAT_ROWS = {
+    { id = "hero", name = _("The book and where you are"), help = _("title, progress line, finish date"), k = "gold", locked = true },
+    { id = "nums", name = _("Time · Days · Pace · Left"), help = _("four small tiles"), k = "blue" },
+    { id = "month", name = _("Day by Day · This Week"), help = _("the month ring and this week's bars"), k = "green" },
+    { id = "mid", name = _("Moments · Chapters"), help = _("what stood out, chapter by chapter"), k = "red" },
+    { id = "small", name = _("Came Back To · X-Ray · Habits"), help = _("three small tiles"), k = "purple" },
+}
+function Stats.rowList()
+    local sv = type(O.cfg.stats_rows) == "table" and O.cfg.stats_rows or {}
+    local order = type(sv.order) == "table" and sv.order or {}
+    local off = type(sv.off) == "table" and sv.off or {}
+    local by, out, seen = {}, {}, {}
+    for i = 1, #STAT_ROWS do by[STAT_ROWS[i].id] = STAT_ROWS[i] end
+    local function add(r)
+        if seen[r.id] then return end
+        seen[r.id] = true
+        out[#out + 1] = { id = r.id, name = r.name, help = r.help, k = r.k, locked = r.locked, on = r.locked or not off[r.id] }
+    end
+    add(STAT_ROWS[1])
+    for i = 1, #order do if by[order[i]] then add(by[order[i]]) end end
+    for i = 1, #STAT_ROWS do add(STAT_ROWS[i]) end
+    return out
+end
+local function saveRows(list)
+    local order, off = {}, {}
+    for i = 1, #list do
+        order[#order + 1] = list[i].id
+        if not list[i].on then off[list[i].id] = true end
+    end
+    O.cfg.stats_rows = { order = order, off = off }
+    pcall(O.saveConfig)
+end
+function Stats.rowMove(id, by)
+    local list = Stats.rowList()
+    local i
+    for k = 1, #list do if list[k].id == id then i = k end end
+    if not i or list[i].locked then return false end
+    local j = i
+    repeat j = j + by until j < 1 or j > #list or list[j].on
+    if j < 2 or j > #list then return false end
+    list[i], list[j] = list[j], list[i]
+    saveRows(list)
+    return true
+end
+function Stats.rowSet(id, on)
+    local list = Stats.rowList()
+    for k = 1, #list do if list[k].id == id and not list[k].locked then list[k].on = on and true or false end end
+    saveRows(list)
+end
+
 local function dashboard(d, rec, iw, room, P, extra)
     local g = px(8)
     local tp = px(12)
@@ -1578,13 +1656,32 @@ local function dashboard(d, rec, iw, room, P, extra)
     end
     local chip_h = #chips > 0 and (chips[1].t:getSize().h + px(10)) or 0
     if #chips > 0 then H.hero = H.hero + chip_h + px(6) end
+    -- 2.2.11 (row 87): the small tiles and the hero as tall as their words need (this device's
+    -- fonts can run taller: the small line fell out of TIME / DAYS / PACE / LEFT on a Palma)
+    local lab_h = text("X", 10, true, SUB):getSize().h + px(4)
+    local need = {
+        nums = 2 * tp + lab_h + text("0", 22, true, INK):getSize().h + text("x", 10, false, SUB):getSize().h,
+        small = 2 * tp + lab_h + text("X", 13, true, INK):getSize().h + 2 * text("x", 10, false, SUB):getSize().h + px(4),
+    }
+    for k, v in pairs(need) do if H[k] < v then H[k] = v end end
+    -- 2.2.9: only the rows that are on count (and they come in their own order, below)
+    local rows_cfg = Stats.rowList()
     local function total()
-        return H.hero + H.nums + H.month + H.mid + H.small + 4 * g
+        local tot, cnt = 0, 0
+        for i = 1, #rows_cfg do if rows_cfg[i].on then tot = tot + H[rows_cfg[i].id] cnt = cnt + 1 end end
+        return tot + math.max(0, cnt - 1) * g
     end
     if total() > room then
-        local k = (room - 4 * g) / (total() - 4 * g)
+        local non = 0
+        for i = 1, #rows_cfg do if rows_cfg[i].on then non = non + 1 end end
+        local k = (room - math.max(0, non - 1) * g) / (total() - math.max(0, non - 1) * g)
         for key, v in pairs(H) do H[key] = math.floor(v * k) end
+        -- 2.2.11: never below what the words need; the month ring gives up the room
+        for key, v in pairs(need) do
+            if H[key] < v then H.month = math.max(px(120), H.month - (v - H[key])) H[key] = v end
+        end
     end
+    local built = {}
 
     local col = VG:new{ align = "left" }
     local function gap() col[#col + 1] = VS:new{ width = g } end
@@ -1651,16 +1748,25 @@ local function dashboard(d, rec, iw, room, P, extra)
         for i = 0, px(8) do fill(bb, x1 + px(2), by - px(22) + i, px(8) - i, 1, P.red) end
         -- 2.1.20 (TK): the campfire's gone; the critter stands where you are
         if crit and not d.finished then crit:paintTo(bb, xn - math.floor(crit.dimen.w / 2), by - crit.dimen.h + px(4)) end
-        if not d.finished then pct_t:paintTo(bb, xn - math.floor(pct_t:getSize().w / 2), by - px(22) - pct_t:getSize().h) end
+        -- 2.2.11 (row 87): the % never sits on the subtitle (or the chips): it goes under them when tight
+        if not d.finished then
+            local floor_y = y + ttl:getSize().h + sub:getSize().h + (#chips > 0 and (chip_h + px(6)) or 0)
+            local py = math.max(by - px(22) - pct_t:getSize().h, floor_y)
+            local px_ = xn - math.floor(pct_t:getSize().w / 2)
+            if py > by - px(22) - pct_t:getSize().h then px_ = xn + px(16) end
+            pct_t:paintTo(bb, px_, py)
+        end
         if fin_t then fin_t:paintTo(bb, x1 + px(16), by - px(22)) end
         if range_t then range_t:paintTo(bb, x1 + px(16), by - px(4)) end
     end, P.tile_hero)
+    local hero_w = col[#col]
+    col[#col] = nil
+    built.hero = hero_w
     for i, c in ipairs(chips) do
         table.insert(taps, i, { c, function()
             if O.BookMore and O.BookMore.chip then O.BookMore.chip(c.id, rec, d, extra) end
         end })
     end
-    gap()
 
     -- four numbers
     local nums = {
@@ -1683,8 +1789,7 @@ local function dashboard(d, rec, iw, room, P, extra)
             end)
         end }
     end
-    col[#col + 1] = row(nlist, H.nums)
-    gap()
+    built.nums = function() return row(nlist, H.nums) end
 
     -- the month | this week (+ your reads)
     local month_amt = 0
@@ -1693,8 +1798,10 @@ local function dashboard(d, rec, iw, room, P, extra)
         local t2 = os.date("*t", dd.t)
         if t2.month == mt.month and t2.year == mt.year then month_amt = month_amt + dd.pages end
     end
+    -- 2.2.11 (row 87): listening and reading the same part (or a re-read) could pass 100%
+    if d.unit == "pct" then month_amt = math.min(month_amt, 100) end
     local month_b = { 56, function(w, h)
-        return tile(w, h, string.upper(os.date("%B", d.finished and d.finish_t or d.now)) .. "  ·  " .. string.upper(amount(d, month_amt)),
+        return tile(w, h, O.i18n.upper(O.i18n.date("%B", d.finished and d.finish_t or d.now)) .. "  ·  " .. O.i18n.upper(amount(d, month_amt)),
             P.green, "month", function(bb, x, y, ww, hh)
                 -- 2.1.13: the small ring (the grid if the rings can't load)
                 local RG = rings()
@@ -1728,7 +1835,7 @@ local function dashboard(d, rec, iw, room, P, extra)
         local reads = d.reads
         local rt = text(T(_("Read %1 times"), #reads), 14, true, INK)
         local r1 = reads[1]
-        local rs = text(T(_("1st: %1, %2 days"), os.date("%b %Y", r1.start),
+        local rs = text(T(_("1st: %1, %2 days"), O.i18n.date("%b %Y", r1.start),
             daysBetween(midnight(r1.start), midnight(r1.done_t or r1.last)) + 1), 10, false, SUB, w - 2 * tp)
         local rtile = tile(w, h - wh - g, _("YOUR READS"), P.gold, "reads", function(bb, x, y, ww, hh)
             rt:paintTo(bb, x, y - px(2))
@@ -1746,8 +1853,7 @@ local function dashboard(d, rec, iw, room, P, extra)
         end)
         return VG:new{ align = "left", week, VS:new{ width = g }, rtile }
     end }
-    col[#col + 1] = row({ month_b, right_b }, H.month)
-    gap()
+    built.month = function() return row({ month_b, right_b }, H.month) end
 
     -- moments | chapters
     local mom = moments(d, extra)
@@ -1795,8 +1901,7 @@ local function dashboard(d, rec, iw, room, P, extra)
         end)
     end } or nil
     if mom_b or ch_b then
-        col[#col + 1] = row({ mom_b, ch_b }, H.mid, 2)
-        gap()
+        built.mid = function() return row({ mom_b, ch_b }, H.mid, 2) end
     end
 
     -- the small ones: came back to | X-Ray | habits
@@ -1837,8 +1942,8 @@ local function dashboard(d, rec, iw, room, P, extra)
     end } or nil
     local hb = habits(d)
     local hab_b = { 1, function(w, h)
-        local first = d.when and T(_("A %1 reader"), d.when) or _("Habits")
-        if d.when == "afternoon" or d.when == "evening" then first = T(_("An %1 reader"), d.when) end
+        local first = d.when and T(_("A %1 reader"), _(d.when)) or _("Habits")
+        if d.when == "afternoon" or d.when == "evening" then first = T(_("An %1 reader"), _(d.when)) end
         local l2 = T(_("%1 quick dips · %2 longer"), hb.dips, hb.mids + hb.dives)
         local l3 = hb.weekend > hb.weekday and _("mostly weekends") or _("mostly weekdays")
         if hb.late > 0 then l3 = l3 .. " · " .. (hb.late == 1 and _("1 late night") or T(_("%1 late nights"), hb.late)) end
@@ -1848,7 +1953,16 @@ local function dashboard(d, rec, iw, room, P, extra)
             text(l3, 10, false, SUB, ww):paintTo(bb, x, y + px(34))
         end)
     end }
-    col[#col + 1] = row({ back_b, xr_b, hab_b }, H.small, 3)
+    built.small = function() return row({ back_b, xr_b, hab_b }, H.small, 3) end
+    -- the rows, in their order (2.2.9)
+    for i = 1, #rows_cfg do
+        local rc = rows_cfg[i]
+        local b = rc.on and built[rc.id]
+        if b then
+            if #col > 0 then gap() end
+            col[#col + 1] = type(b) == "function" and b() or b
+        end
+    end
     return col, taps
 end
 
@@ -1882,7 +1996,7 @@ local function daysCard(d, cw, P, off, go)
             if not best or dd.pages > best.pages then best = dd end
         end
     end
-    g[#g + 1] = text(os.date("%B %Y", at), 22, true, INK, cw)
+    g[#g + 1] = text(O.i18n.date("%B %Y", at), 22, true, INK, cw)
     g[#g + 1] = text(T(_("%1 days read  ·  %2"), days_m, amount(d, amt)) .. "  ·  "
         .. T(_("%1 of %2 days since you started"), d.days_read, d.days_since), 13, false, SUB, cw)
     g[#g + 1] = VS:new{ width = px(12) }
@@ -1918,7 +2032,7 @@ local function daysCard(d, cw, P, off, go)
         local row = HG:new{ align = "center" }
         local used = 0
         for o = math.max(-back, -5), 0 do
-            local label = os.date("%b", os.time{ year = et.year, month = et.month + o, day = 15, hour = 12 })
+            local label = O.i18n.date("%b", os.time{ year = et.year, month = et.month + o, day = 15, hour = 12 })
             local on = o == off
             local fg = INK
             local pills = P.colour and O.Sheet and O.Sheet.pillsColoured and O.Sheet.pillsColoured(P) or false -- 2.1.36
@@ -1998,7 +2112,7 @@ local function bigCard(id, d, rec, cw, P, extra, taps)
         else
             facts[1] = T(_("%1 pages on this device"), d.pages)
         end
-        add(text(table.concat(facts, "  ·  "), 12, false, SUB, cw))
+        add(wrap(table.concat(facts, "  ·  "), 12, SUB, cw))
         -- 2.1.26 (TK, like BookOrbit's web Reading Log): records and where you read it
         sp(14)
         add(secHead(_("RECORDS"), P.gold, cw))
@@ -2169,7 +2283,7 @@ local function bigCard(id, d, rec, cw, P, extra, taps)
             for i, v in ipairs(vals) do
                 local bx = x + math.floor((i - 1) * slot + (slot - bw) / 2)
                 roundFill(bb, bx, Y(v.v), bw, y + gh - Y(v.v), px(3), i == hi and P.red or P.blue)
-                local l = text(os.date("%a", v.t):sub(1, 2), 10, false, SUB)
+                local l = text(O.i18n.usub(O.i18n.date("%a", v.t), 2), 10, false, SUB)
                 l:paintTo(bb, bx + math.floor((bw - l:getSize().w) / 2), y + gh + px(3))
             end
             bb:paintRect(x, y + gh, w, 1, MID)
@@ -2433,6 +2547,8 @@ end
 local ctx -- the page's book (2.1.10): { rec, kobo = this Kobo's data, on_back, close_all }
 
 Stats.pluginOn = pluginOn
+-- 2.2.5: for a book's newer Stats cards (orbitshelf_bookcards.lua)
+Stats._annotations = annotations
 -- 2.1.23: a book's numbers and chapters for the X-Ray popup opened from More or a chip
 function Stats.xrayFor(rec, path, pct)
     -- where you are: what the book's own settings say (so nothing past it shows)
@@ -2479,17 +2595,32 @@ function Stats.closeForBook() if shown then closePage(false) end end
 local render -- below
 
 local function canBookOrbit(rec)
+    if O.boActive and not O.boActive() then return false end
     return tonumber(rec and rec.bookorbit_id) ~= nil and type(O.boApiClient) == "function"
         and type(O.Collections) == "table" and type(O.Collections.get) == "function"
 end
 
 local function orbitKey(rec) return "orbit:" .. tonumber(rec.bookorbit_id) end
 
+-- 2.2.1 (TK): Books › Reading Stats Source: only this device, only BookOrbit, or Both (as
+-- before: a switch to go back and forth). Only what's picked shows.
+local function mode()
+    -- 2.2.7 (TK): Use BookOrbit off (or no BookOrbit): this device only, no switch
+    if O.boActive and not O.boActive() then return "device" end
+    local m = O.cfg and O.cfg.stats_sources
+    if m == "device" then return "device" end
+    if m == "bookorbit" and type(O.boApiClient) == "function" then return "bookorbit" end
+    return "both"
+end
+Stats.mode = mode
+
 local function orbitSaved(rec)
+    if O.boActive and not O.boActive() then return nil end
     local st = openStore()
     local f = st and st:readSetting(orbitKey(rec))
     return (type(f) == "table" and f.v == FACTS_V and f.unit == "pct") and f or nil
 end
+Stats._orbitSaved = orbitSaved
 
 local function orbitData(f)
     local d = Stats.derive(f, { pct = f.reached, finished = ctx and ctx.kobo and ctx.kobo.finished or nil })
@@ -2524,6 +2655,62 @@ local function fetchOrbit(rec, done, label)
         if not started then done(nil, "BookOrbit isn't installed") end
     end
     one()
+end
+
+-- 2.2.12 (TK, WTS 114): the same, quietly in a background worker (no message, the screen
+-- isn't held up), for a saved copy that's being refreshed. done(facts or nil); nil when it
+-- can't run (no Wi-Fi, no key, failed): the saved copy stays.
+local ORBIT_FRESH = 3600 -- a saved book's BookOrbit stats are looked up again after an hour
+local refreshing_orbit = {}
+local function fetchOrbitQuiet(rec, done)
+    local id = tonumber(rec and rec.bookorbit_id)
+    local client = id and O.boApiClient and O.boApiClient()
+    local key = client and O.Collections and O.Collections.quietKey and O.Collections.quietKey(client)
+    if not (key and type(O.runWorker) == "function" and type(O.isWifiOn) == "function" and O.isWifiOn())
+            or refreshing_orbit[id] then
+        return done(nil)
+    end
+    refreshing_orbit[id] = true
+    local t0 = os.time()
+    O.runWorker(client, function()
+        local items = {}
+        for page = 1, 10 do
+            local body = client:requestBlocking("GET", "/books/" .. id .. "/sessions?page=" .. page
+                .. "&pageSize=100&sortBy=startedAt&sortDir=asc", nil, { ["Authorization"] = "Bearer " .. key })
+            if type(body) ~= "table" or type(body.items) ~= "table" then return nil end
+            for k = 1, #body.items do items[#items + 1] = body.items[k] end
+            if #body.items == 0 or #items >= (tonumber(body.total) or #items) then break end
+        end
+        return { f = Stats.boFacts(items), n = #items }
+    end, function(res)
+        refreshing_orbit[id] = nil
+        local f = type(res) == "table" and res.f or nil
+        if f then
+            f.fetched = os.time()
+            pcall(saveFacts, orbitKey(rec), f, nil)
+        end
+        if O.cfg and O.cfg.diagnostics then
+            O.logger.info(O.TAG, "BookOrbit stats: book", id, "refreshed in the background:",
+                type(res) == "table" and (tostring(res.n) .. " sessions") or "failed", "in", os.time() - t0, "s")
+        end
+        done(f)
+    end, 60)
+end
+
+-- a saved copy: shown at once; looked up again in the background when it's over an hour old,
+-- and the page drawn again only if something changed (still this book, BookOrbit's side)
+local function orbitThenRefresh(rec, f)
+    local d0 = orbitData(f)
+    render(d0, "bookorbit")
+    if os.time() - (tonumber(f.fetched) or 0) <= ORBIT_FRESH then return end
+    fetchOrbitQuiet(rec, function(f2)
+        -- only if the page still shows that (not another book, side, card or All Time)
+        if not (f2 and ctx and ctx.shown_d == d0 and not card_shown) then return end
+        local same = (tonumber(f2.secs) or -1) == (tonumber(f.secs) or -2)
+            and #(type(f2.days) == "table" and f2.days or {}) == #(type(f.days) == "table" and f.days or {})
+            and tonumber(f2.reached) == tonumber(f.reached)
+        if not same then render(orbitData(f2), "bookorbit") end
+    end)
 end
 
 -- 2.1.33 (TK): Settings › BookOrbit Account › Save All Stats For Offline. Only by hand:
@@ -2569,6 +2756,27 @@ function Stats.saveAllOffline(done)
     nextBook()
 end
 
+-- 2.2.8 (TK, rows 96 / m22f): the books just downloaded with Bulk Download's tick: their
+-- BookOrbit stats saved for offline (the same as Save All Stats For Offline, these books only).
+-- done(saved)
+function Stats.saveOfflineFor(recs, done)
+    done = done or function() end
+    if not (type(O.isWifiOn) == "function" and O.isWifiOn()) then return done(0) end
+    if type(O.boApiClient) ~= "function" or not O.boApiClient() then return done(0) end
+    local saved, i = 0, 0
+    local function nextBook()
+        i = i + 1
+        if i > #recs then return done(saved) end
+        if not canBookOrbit(recs[i]) then return nextBook() end
+        fetchOrbit(recs[i], function(f, err)
+            if f then saved = saved + 1 end
+            if err == "cancelled" then return done(saved) end
+            nextBook()
+        end, T(_("Saving stats for offline… %1 of %2"), i, #recs))
+    end
+    nextBook()
+end
+
 -- the switch: This Kobo, or BookOrbit (fetched now; the last fetch if that fails)
 local function pick(src)
     if not ctx then return end
@@ -2576,14 +2784,24 @@ local function pick(src)
     if src == "kobo" then
         -- 2.1.17: a book that was never read on this Kobo has only BookOrbit's side
         if not ctx.kobo then
-            UIManager:show(W("infomessage"):new{ text = _("No reading on this device for this book yet: only BookOrbit's."), timeout = 3 })
+            UIManager:show(W("infomessage"):new{ text = T(_("No reading on %1 for this book yet: only BookOrbit's."), O.deviceName()), timeout = 3 })
             return
         end
         O.cfg.stats_source = "kobo"
         pcall(O.saveConfig)
         return render(ctx.kobo, "kobo")
     end
+    if stillLoading() then return end
+    -- 2.2.12 (WTS 114): a saved copy shows at once (refreshed in the background if old)
+    local saved_f = orbitSaved(ctx.rec)
+    if saved_f then
+        O.cfg.stats_source = "bookorbit"
+        pcall(O.saveConfig)
+        return orbitThenRefresh(ctx.rec, saved_f)
+    end
+    loading_bo = true
     fetchOrbit(ctx.rec, function(f, err)
+        loading_bo = false
         if not ctx then return end
         f = f or orbitSaved(ctx.rec)
         if not f then
@@ -2599,26 +2817,33 @@ end
 
 -- 2.1.13: Your Year (all books) on this side: This Kobo from its statistics, BookOrbit
 -- from the server (saved; fetched again after 30 minutes with Wi-Fi on)
-function Stats.openYear(d, src, y)
+function Stats.openYear(d, src, y, ysrc)
     local R = rings()
     if not (ctx and R) then return end
+    -- 2.2.1 (TK): with Both, Your Year keeps its own side (picked on the year's page)
+    if not ysrc then
+        local m = mode()
+        ysrc = (m == "device" and "kobo") or (m == "bookorbit" and "bookorbit")
+            or ((O.cfg.year_source == "kobo" or O.cfg.year_source == "bookorbit") and O.cfg.year_source) or src
+    end
     local function show(Y, err)
         if not ctx then return end
         if not Y then
-            UIManager:show(W("infomessage"):new{ text = src == "bookorbit"
+            UIManager:show(W("infomessage"):new{ text = ysrc == "bookorbit"
                 and T(_("Couldn't load your year from BookOrbit:\n%1"), tostring(err or "?"))
-                or T(_("No reading in %1 on this device."), y), timeout = 4 })
+                or T(_("No reading in %1 on %2."), y, O.deviceName()), timeout = 4 })
             return
         end
         ctx.year = Y
         render(d, src, "year")
     end
-    local ok, err = pcall(R.loadYear, src == "bookorbit" and "bookorbit" or "kobo", y, show)
+    local ok, err = pcall(R.loadYear, ysrc == "bookorbit" and "bookorbit" or "kobo", y, show)
     if not ok then O.logger.warn(O.TAG, "Your Year:", tostring(err)) end
 end
 
 -- 2.1.28 (TK): All Time (all your reading) on this side; the side picked last time
 local function allBookOrbit()
+    if O.boActive and not O.boActive() then return false end
     if type(O.boApiClient) ~= "function" or type(O.Collections) ~= "table"
         or type(O.Collections.get) ~= "function" then return false end
     local R = rings()
@@ -2630,21 +2855,23 @@ function Stats.showAll(src)
     if not ctx then return end
     local okA, AT = pcall(require, "orbitshelf_alltime")
     if not okA then O.logger.warn(O.TAG, "All Time:", tostring(AT)) return end
-    if not src then
+    if mode() == "device" then src = "kobo"
+    elseif mode() == "bookorbit" then src = "bookorbit"
+    elseif not src then
         local bo = O.cfg and O.cfg.stats_source == "bookorbit" and not ctx.wake and allBookOrbit()
         src = bo and "bookorbit" or "kobo"
     end
     ctx.all = ctx.all or {}
     local function go(A, err)
         if not ctx then return end
-        if not A and src == "kobo" and not ctx.all_tried_bo and allBookOrbit() then
+        if not A and src == "kobo" and mode() == "both" and not ctx.all_tried_bo and allBookOrbit() then
             ctx.all_tried_bo = true
             return Stats.showAll("bookorbit")
         end
         if not A then
             UIManager:show(W("infomessage"):new{ text = src == "bookorbit"
                 and T(_("Couldn't load your reading from BookOrbit:\n%1"), tostring(err or "?"))
-                or _("No reading on this device yet."), timeout = 4 })
+                or T(_("No reading on %1 yet."), O.deviceName()), timeout = 4 })
             if not shown then ctx = nil end
             return
         end
@@ -2653,6 +2880,11 @@ function Stats.showAll(src)
         render(nil, src)
     end
     if ctx.all[src] then return go(ctx.all[src]) end
+    if src == "bookorbit" then
+        if stillLoading() then return end
+        loading_bo = true
+        return AT.load(src, function(A, err) loading_bo = false go(A, err) end)
+    end
     AT.load(src, go)
 end
 
@@ -2681,19 +2913,58 @@ end
 
 function Stats.show(rec, d, on_back, close_all, opts)
     opts = opts or {}
-    ctx = { rec = rec, kobo = d, on_back = on_back, close_all = close_all, more = opts.more,
+    ctx = { rec = rec, kobo = d, on_back = on_back, close_all = close_all, more = opts.more, on_book = opts.on_book,
         view = opts.view or "stats",
         has_stats = opts.has_stats ~= false and (d ~= nil or canBookOrbit(rec)), wake = O.stats_after_wake }
     O.stats_after_wake = nil
     -- 2.1.28 (TK): All Time from the Book Page's Book | Stats | All Time
-    if ctx.view == "all" then return Stats.showAll() end
+    if ctx.view == "all" then return Stats.showAll(opts.src) end
+    -- 2.2.12 (TK, plan row 76): a gesture can ask for one side: this device's or BookOrbit's
+    if opts.src == "kobo" then
+        if not d then
+            ctx = nil
+            UIManager:show(W("infomessage"):new{ text = T(_("No reading on %1 for this book yet."), O.deviceName()), timeout = 3 })
+            return
+        end
+        return render(d, "kobo")
+    elseif opts.src == "bookorbit" then
+        if not canBookOrbit(rec) then
+            ctx = nil
+            UIManager:show(W("infomessage"):new{ text = _("BookOrbit has no stats for this book."), timeout = 3 })
+            return
+        end
+        -- 2.2.14 (TK): this device's side stays (the switch shows, and which side is on)
+        if d and mode() == "both" then
+            local f = orbitSaved(rec)
+            if f then return orbitThenRefresh(rec, f) end
+            return fetchOrbit(rec, function(f2)
+                if not ctx then return end
+                if f2 then render(orbitData(f2), "bookorbit") else render(d, "kobo") end
+            end)
+        end
+        ctx.kobo, d = nil, nil
+    end
+    -- 2.2.1: only this device's stats
+    if mode() == "device" then
+        if not d then
+            ctx = nil
+            UIManager:show(W("infomessage"):new{ text = T(_("No reading on %1 for this book yet."), O.deviceName()), timeout = 3 })
+            return
+        end
+        return render(d, "kobo")
+    end
+    -- 2.2.1: only BookOrbit's (this device's stats aren't shown, so no switch)
+    if mode() == "bookorbit" and canBookOrbit(rec) then
+        ctx.kobo, d = nil, nil
+    end
     -- 2.1.17 (TK): not read on this Kobo (not downloaded): BookOrbit's side, saved per book
     -- for offline (orbit:<id>, fetched again after 30 minutes with Wi-Fi on)
     if not d then
         if not canBookOrbit(rec) then return end
         local f = orbitSaved(rec)
         local wifi = type(O.isWifiOn) == "function" and O.isWifiOn()
-        if f and not (wifi and os.time() - (tonumber(f.fetched) or 0) > 1800) then return render(orbitData(f), "bookorbit") end
+        -- 2.2.12 (WTS 114): saved: shown at once, refreshed in the background if old
+        if f then return orbitThenRefresh(rec, f) end
         if not wifi and not f then
             ctx = nil
             UIManager:show(W("infomessage"):new{ text = _("No stats saved for this book yet. Turn Wi-Fi on to get BookOrbit's."), timeout = 4 })
@@ -2711,7 +2982,7 @@ function Stats.show(rec, d, on_back, close_all, opts)
     if O.cfg and O.cfg.stats_source == "bookorbit" and canBookOrbit(rec) and not ctx.wake then
         local f = orbitSaved(rec)
         local wifi = type(O.isWifiOn) == "function" and O.isWifiOn()
-        if f and not (wifi and os.time() - (tonumber(f.fetched) or 0) > 1800) then return render(orbitData(f), "bookorbit") end
+        if f then return orbitThenRefresh(rec, f) end
         if wifi then
             return fetchOrbit(rec, function(f2)
                 f2 = f2 or f
@@ -2739,7 +3010,7 @@ local function extraFor(d, src, rec)
 end
 
 -- 2.1.28 (TK): All Time's tiles, and where each one goes
-local function allDashboard(A, src, iw, room, P)
+local function allDashboard(A, src, iw, room, P, page)
     local AT = require("orbitshelf_alltime")
     local R = rings()
     local pd
@@ -2835,10 +3106,16 @@ local function allDashboard(A, src, iw, room, P)
             math.floor(h.list[i].secs / h.total * 100 + 0.5) .. "% · " .. durS(h.list[i].secs), "green" } end
         AT.listSheet(_("Habits"), rows)
     end
-    local col, taps
-    col, taps, N = AT.dashboard(A, iw, room, P, nav)
+    -- 2.2.2 (TK): a newer card's own big card (over the page, like the others)
+    function nav.card(id, title)
+        ctx.at_big = { A = A, N = N, nav = nav, title = title }
+        render(pd, src, "at:" .. id)
+    end
+    nav.sub = function(filter) return sub(filter, N) end
+    local col, taps, info
+    col, taps, N, info = AT.dashboard(A, iw, room, P, nav, page)
     pd = AT.pseudo(A, N)
-    return col, taps
+    return col, taps, info
 end
 
 local showCard -- below
@@ -2846,6 +3123,7 @@ render = function(d, src, card)
     -- 2.1.20 (TK): a tile's card is a popup sized to fit, over the page (✕ closes just it)
     if card then return showCard(d, src, card) end
     closeCard(false)
+    ctx.shown_d = d -- 2.2.12: what the page shows (a background refresh checks it's still that)
     local rec, close_all = ctx.rec, ctx.close_all
     local Device = require("device")
     local GestureRange = require("ui/gesturerange")
@@ -2875,15 +3153,25 @@ render = function(d, src, card)
         local xb = canvas(xt:getSize().w + px(16), bh, function(bb, x0, y0)
             xt:paintTo(bb, x0 + px(8), y0 + math.floor((bh - xt:getSize().h) / 2))
         end)
-        local seg_w3, seg_h3 = px(270), px(34)
-        local third = math.floor(seg_w3 / 3)
         local on_k = all and 3 or 2
         -- 2.1.36 (TK): Look › Pill Colours: off, the picked one is black with white words
         local PILLS = P.colour and O.Sheet and O.Sheet.pillsColoured and O.Sheet.pillsColoured(P) or false
         local ON = PILLS and (P.night and PAPER or INK) or PAPER
-        local labs = { text(_("Book"), 14, true, INK), text(_("Stats"), 14, true,
-            on_k == 2 and ON or (ctx.has_stats and INK or SOFT)),
-            text(_("All Time"), 14, true, on_k == 3 and ON or INK) }
+        -- 2.2.11: each third as wide as its longest word needs (a translation can be longer), smaller
+        -- words if that would crowd the top row
+        local labs, widest
+        local SIZES = { 14, 12, 11 }
+        for si = 1, #SIZES do
+            local fsz = SIZES[si]
+            labs = { text(_("Book"), fsz, true, INK), text(_("Stats"), fsz, true,
+                on_k == 2 and ON or (ctx.has_stats and INK or SOFT)),
+                text(_("All Time"), fsz, true, on_k == 3 and ON or INK) }
+            widest = 0
+            for k = 1, 3 do widest = math.max(widest, labs[k]:getSize().w) end
+            if 3 * (widest + px(28)) <= px(330) then break end
+        end
+        local third = math.max(px(90), widest + px(28))
+        local seg_w3, seg_h3 = 3 * third, px(34)
         local seg3 = canvas(seg_w3, seg_h3, function(bb, x0, y0)
             roundFill(bb, x0, y0, seg_w3, seg_h3, math.floor(seg_h3 / 2), P.colour and P.cell or grey(NIGHT))
             roundFill(bb, x0 + (on_k - 1) * third + px(3), y0 + px(3),
@@ -2918,7 +3206,9 @@ render = function(d, src, card)
             local pos = Stats._tap_pos
             local sx = seg3.dimen and seg3.dimen.x
             local k = (pos and sx) and math.floor((pos.x - sx) / third) + 1 or on_k
-            if k <= 1 then goBack()
+            -- 2.2.14 (TK): opened by a gesture (no Book Page under it): Book opens it
+            if k <= 1 and ctx.on_book then local ob = ctx.on_book closePage(false) ob()
+            elseif k <= 1 then goBack()
             elseif k == 2 and all then backToStats()
             elseif k >= 3 and not all then Stats.showAll() end
         end }
@@ -2926,8 +3216,8 @@ render = function(d, src, card)
     -- This Kobo | BookOrbit, under the top bar (the tiles only)
     local switch, seg_w
     -- 2.1.31 (TK): a book with no reading on this device has only BookOrbit's side: no switch
-    if (all and allBookOrbit()) or (not all and canBookOrbit(rec) and ctx.kobo ~= nil) then
-        local l1 = text(_("Device"), 13, true, src == "kobo" and PAPER or INK)
+    if mode() == "both" and ((all and allBookOrbit()) or (not all and canBookOrbit(rec) and ctx.kobo ~= nil)) then
+        local l1 = text(O.deviceName(), 13, true, src == "kobo" and PAPER or INK) -- 2.2.1 (TK): its name
         local l2 = text(_("BookOrbit"), 13, true, src == "bookorbit" and PAPER or INK)
         seg_w = math.max(l1:getSize().w, l2:getSize().w) + px(28)
         local seg_h = l1:getSize().h + px(10)
@@ -2947,7 +3237,7 @@ render = function(d, src, card)
         col[#col + 1] = HG:new{ align = "center", HS:new{ width = math.floor((iw - switch:getSize().w) / 2) }, switch }
         col[#col + 1] = VS:new{ width = px(8) }
     end
-    local taps
+    local taps, at_info, bk_info
     do
         -- the foot: where BookOrbit's numbers came from, or the tap hint
         local foot
@@ -2957,23 +3247,48 @@ render = function(d, src, card)
                 bits[1] = T(_("from BookOrbit · as of %1"), dayShort(A.fetched) .. os.date(" %I:%M %p",
                     A.fetched):gsub(" 0", " "))
             end
-            bits[#bits + 1] = _("Tap a tile for more")
-            foot = text(table.concat(bits, "  ·  "), 11, false, SUB, iw)
+            bits[#bits + 1] = _("Tap a card for more")
+            foot = wrap(table.concat(bits, "  ·  "), 11, SUB, iw, "center")
         elseif d.unit == "pct" then
             local bits = {}
             if d.sources and #d.sources > 0 then bits[1] = T(_("From %1"), table.concat(d.sources, ", ")) end
             if d.fetched then bits[#bits + 1] = T(_("as of %1"), dayShort(d.fetched) .. os.date(" %I:%M %p", d.fetched):gsub(" 0", " ")) end
             bits[#bits + 1] = _("tap a tile for more")
-            foot = text(table.concat(bits, "  ·  "), 11, false, SUB, iw)
+            -- 2.2.11 (row 87): wraps instead of being cut
+            foot = wrap(table.concat(bits, "  ·  "), 11, SUB, iw, "center")
         else
             foot = text(_("Tap a tile for more"), 11, false, SUB, iw)
         end
         local room = sh - 2 * pad - col:getSize().h - foot:getSize().h - px(8)
         local dash
         if all then
-            dash, taps = allDashboard(A, src, iw, room, P)
+            dash, taps, at_info = allDashboard(A, src, iw, room, P, ctx.at_page)
+            -- 2.2.1: more pages of cards: 1 / 3 in the foot, swipe for the others
+            if at_info and at_info.pages > 1 then
+                ctx.at_page = at_info.page
+                -- 2.2.12 (TK): holding a card no longer edits the cards (for now)
+                foot = text(T(_("%1 / %2 · swipe for more"), at_info.page, at_info.pages), 11, false, SUB, iw)
+            end
         else
-            dash, taps = dashboard(d, rec, iw, room, P, extra)
+            -- 2.2.5 (TK): the book's newer cards on the pages after this one (swipe left)
+            local okB, BK = pcall(require, "orbitshelf_bookcards")
+            local bnav = {}
+            function bnav.card(id, title)
+                ctx.bk_big = { d = d, extra = extra, rec = rec, nav = bnav, title = title }
+                render(d, src, "bk:" .. id)
+            end
+            local bcol, btaps
+            if okB and BK.pages then
+                local okP, c1, t1, i1 = pcall(BK.pages, d, rec, extra, iw, room, P, bnav, ctx.bk_page)
+                if okP then bcol, btaps, bk_info = c1, t1, i1
+                else O.logger.warn(O.TAG, "Book cards:", tostring(c1)) end
+            end
+            if bcol then dash, taps = bcol, btaps
+            else dash, taps = dashboard(d, rec, iw, room, P, extra) end
+            if bk_info and bk_info.pages > 1 then
+                ctx.bk_page = bk_info.page
+                foot = text(T(_("%1 / %2 · swipe for more"), bk_info.page, bk_info.pages), 11, false, SUB, iw)
+            end
         end
         for k = 1, #top_taps do table.insert(taps, k, top_taps[k]) end
         col[#col + 1] = dash
@@ -2994,6 +3309,34 @@ render = function(d, src, card)
     -- swipe right: back to the Book Page; down: KOReader's top menu (2.1.23)
     widget.ges_events = { Swipe = { GestureRange:new{ ges = "swipe", range = widget.dimen } },
         TapTile = { GestureRange:new{ ges = "tap", range = widget.dimen } } }
+    -- 2.2.1 (TK): hold an All Time card: Edit Cards with it picked up. 2.2.5: on a book's
+    -- stats page, its own Edit Cards (the card held, or the stats page itself)
+    -- 2.2.12 (TK, Nov 27): off for now; Edit Cards stays in Settings › Books (All Time Cards,
+    -- Book Stats Cards). In-place editing is planned instead (WTS 113).
+    if HOLD_EDIT and ((all and at_info) or (not all and d)) then
+        widget.ges_events.HoldCard = { GestureRange:new{ ges = "hold", range = widget.dimen } }
+        function widget:onHoldCard(_arg, ges)
+            local pos = ges and ges.pos
+            if not pos then return false end
+            if O.cfg.diagnostics then O.logger.info(O.TAG, "diag: stats: hold at", pos.x, pos.y, all and "all time" or "book") end
+            local cards = all and at_info.cards or (bk_info and bk_info.cards or {})
+            local chosen
+            for k = 1, #cards do
+                local c = cards[k]
+                local dm = c.w.dimen
+                if dm and dm.x and dm.y and pos.x >= dm.x and pos.x < dm.x + dm.w and pos.y >= dm.y and pos.y < dm.y + dm.h then chosen = c.id end
+            end
+            if all then
+                if not chosen then return false end
+                require("orbitshelf_alltime").cardMenu(chosen, function() if ctx then render(nil, src) end end)
+                return true
+            end
+            local okB, BK = pcall(require, "orbitshelf_bookcards")
+            if not (okB and BK.editCards) then return false end
+            BK.editCards(function() if ctx then d._bkm = nil render(d, src) end end, chosen or "page")
+            return true
+        end
+    end
     if switch then
         widget.ges_events.TapSwitch = { GestureRange:new{ ges = "tap", range = function() return switch.dimen or Geom:new{ w = 0, h = 0 } end } }
         function widget:onTapSwitch(_arg, ges)
@@ -3019,7 +3362,7 @@ render = function(d, src, card)
         Stats._tap_pos = pos
         for _i, tp in ipairs(taps) do
             local dm = tp[1].dimen
-            if dm and pos.x >= dm.x and pos.x < dm.x + dm.w and pos.y >= dm.y and pos.y < dm.y + dm.h then
+            if dm and dm.x and dm.y and pos.x >= dm.x and pos.x < dm.x + dm.w and pos.y >= dm.y and pos.y < dm.y + dm.h then
                 -- a tile: its card; on a card (2.1.13), its own buttons
                 if type(tp[2]) == "function" then tp[2]() else render(d, src, tp[2]) end
                 return true
@@ -3029,6 +3372,30 @@ render = function(d, src, card)
     end
     function widget:onSwipe(_arg, ges)
         local dir = ges and ges.direction
+        -- 2.2.1: All Time's other pages of cards
+        if all and at_info and at_info.pages > 1 then
+            if dir == "west" and at_info.page < at_info.pages then
+                ctx.at_page = at_info.page + 1
+                render(nil, src)
+                return true
+            elseif dir == "east" and at_info.page > 1 then
+                ctx.at_page = at_info.page - 1
+                render(nil, src)
+                return true
+            end
+        end
+        -- 2.2.5: the book's pages of newer cards
+        if not all and bk_info and bk_info.pages > 1 then
+            if dir == "west" and bk_info.page < bk_info.pages then
+                ctx.bk_page = bk_info.page + 1
+                render(d, src)
+                return true
+            elseif dir == "east" and bk_info.page > 1 then
+                ctx.bk_page = bk_info.page - 1
+                render(d, src)
+                return true
+            end
+        end
         if dir == "east" then
             goBack()
             return true
@@ -3082,27 +3449,42 @@ showCard = function(d, src, card)
     local x = btn("\u{2715}", function() ctx.month_off = nil closeCard() end, 20)
     local back = (card == "year" and not d.alltime) and btn(_("‹ Month"), goBack) or nil
     local back_w = back and back:getSize().w or x:getSize().w
-    local ttl = text(CARD_TITLE[card] or "", 18, true, INK, iw - back_w - x:getSize().w - px(16))
+    local at_id = type(card) == "string" and card:match("^at:(.+)$") or nil
+    local bk_id = type(card) == "string" and card:match("^bk:(.+)$") or nil
+    local ttl = text(CARD_TITLE[card] or (at_id and ctx.at_big and ctx.at_big.title) or (bk_id and ctx.bk_big and ctx.bk_big.title) or "", 18, true, INK,
+        iw - back_w - x:getSize().w - px(16))
     local mid_gap = math.max(0, math.floor((iw - ttl:getSize().w) / 2) - back_w)
     local top = HG:new{ align = "center", back or HS:new{ width = back_w }, HS:new{ width = mid_gap }, ttl,
         HS:new{ width = math.max(0, iw - back_w - x:getSize().w - mid_gap - ttl:getSize().w) }, x }
     local body, taps = nil, {}
     local R = (card == "month" or card == "year") and rings() or nil
     if R and card == "month" then
+        -- 2.2.8: the room the page has, so Your Year › stays inside a coloured edge
+        local mroom = sh - 2 * margin - 2 * pad - 2 * border - top:getSize().h - px(13)
         local ok, b, t = pcall(R.monthCard, d, rec, iw, P, extra, {
             off = ctx.month_off,
             go = function(off) ctx.month_off = off render(d, src, "month") end,
             year = function() Stats.openYear(d, src, tonumber(os.date("%Y", d.now))) end,
-        })
+        }, mroom)
         if ok then body, taps = b, t or {} else O.logger.warn(O.TAG, "Reading Stats month:", tostring(b)) end
     elseif R and card == "year" and ctx.year then
+        -- 2.2.7: the room the page has, so the ring fits it (it ran over on a Libra Colour)
+        local yroom = sh - 2 * margin - 2 * pad - 2 * border - top:getSize().h - px(13)
         local ok, b, t = pcall(R.yearCard, ctx.year, d, rec, iw, P, {
-            go = function(y) Stats.openYear(d, src, y) end,
+            go = function(y) Stats.openYear(d, src, y, ctx.year.src == "bookorbit" and "bookorbit" or "kobo") end,
+            -- 2.2.1 (TK): with Both, the year's own side: tap its name to change it (kept)
+            side = ctx.year.src == "bookorbit" and "BookOrbit" or O.deviceName(),
+            flip = (mode() == "both" and allBookOrbit()) and function()
+                local other = ctx.year.src == "bookorbit" and "kobo" or "bookorbit"
+                O.cfg.year_source = other
+                pcall(O.saveConfig)
+                Stats.openYear(d, src, ctx.year.year, other)
+            end or nil,
             -- 2.1.28 (TK): ‹ 2025 · 2026 · All Time
             all = function()
                 if ctx.view == "all" then closeCard() else closeCard(false) Stats.showAll(src) end
             end,
-        })
+        }, yroom)
         if ok then body, taps = b, t or {} else O.logger.warn(O.TAG, "Reading Stats year:", tostring(b)) end
     end
     if card == "days" then
@@ -3111,6 +3493,31 @@ showCard = function(d, src, card)
         local function go(o) ctx.cal_off, ctx.cal_keep = o, true render(d, src, "days") end
         local ok, b, t = pcall(daysCard, d, iw, P, off, go)
         if ok then body, taps = b, t or {} else O.logger.warn(O.TAG, "Reading Stats calendar:", tostring(b)) end
+    end
+    if bk_id then
+        local okB, BK = pcall(require, "orbitshelf_bookcards")
+        local big = ctx.bk_big
+        local room = sh - 2 * margin - 2 * pad - 2 * border - top:getSize().h - px(13)
+        local ok, b, t = false, nil, nil
+        if okB and big and BK.bigCard then ok, b, t = pcall(BK.bigCard, bk_id, big.d, big.extra, big.rec, iw, P, big.nav, room) end
+        if ok and b then body, taps = b, t or {}
+        else
+            if not ok then O.logger.warn(O.TAG, "Book card", bk_id, tostring(b)) end
+            body = text(_("Nothing to show here yet."), 15, false, SUB, iw)
+        end
+    end
+    if at_id then
+        local AT = require("orbitshelf_alltime")
+        local big = ctx.at_big
+        local ok, b, t = false, nil, nil
+        -- 2.2.3: the room the card has (what doesn't fit is left off)
+        local room = sh - 2 * margin - 2 * pad - 2 * border - top:getSize().h - px(13)
+        if big and AT.bigCard then ok, b, t = pcall(AT.bigCard, at_id, big.A, big.N, iw, P, big.nav, room) end
+        if ok and b then body, taps = b, t or {}
+        else
+            if not ok then O.logger.warn(O.TAG, "All Time card", at_id, tostring(b)) end
+            body = text(_("Nothing to show here yet."), 15, false, SUB, iw)
+        end
     end
     if not body then
         local ctaps = {}
@@ -3369,16 +3776,16 @@ function Stats.showDay(d, t)
                 text = _("No reading that day.") } } }
         end
         local pills = {
-            { text = "‹ " .. os.date("%b ", t0 - 43200) .. tonumber(os.date("%d", t0 - 43200)), keep = true,
+            { text = "‹ " .. O.i18n.date("%b ", t0 - 43200) .. tonumber(os.date("%d", t0 - 43200)), keep = true,
                 callback = function() widget:rebuild(spec(t0 - 43200)) end },
         }
         if t1 <= d.now then
-            pills[#pills + 1] = { text = os.date("%b ", t1 + 43200) .. tonumber(os.date("%d",
+            pills[#pills + 1] = { text = O.i18n.date("%b ", t1 + 43200) .. tonumber(os.date("%d",
                 t1 + 43200)) .. " ›", keep = true, callback = function() widget:rebuild(spec(t1 + 43200)) end }
         end
         pills[#pills + 1] = { text = _("Day View"), colour = "blue", callback = function() koreaderDayView(t0) end }
         sections[#sections + 1] = { colour = "teal", plain = true, items = { { kind = "pills", list = pills } } }
-        return { title = os.date("%A, %B ", t0 + 43200) .. tonumber(os.date("%d", t0 + 43200)),
+        return { title = O.i18n.date("%A, %B ", t0 + 43200) .. tonumber(os.date("%d", t0 + 43200)),
             subtitle = _("from KOReader's statistics"),
                 cancel = false, sections = sections }
     end

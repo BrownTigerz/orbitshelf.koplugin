@@ -290,6 +290,7 @@ local function bookshelfHardcover(path)
 end
 
 local function bookOrbitPlugin()
+    if O.boActive and not O.boActive() then return nil end -- 2.2.7: Use BookOrbit off
     local inst = select(2, fm())
     local bo = type(inst) == "table" and inst.bookorbit
     if type(bo) ~= "table" or type(bo.onBookOrbitSyncNow) ~= "function" then return nil end
@@ -401,12 +402,10 @@ function BM.more(rec, path, opts)
     if O.showSettingsMenu then
         pills[#pills + 1] = { text = _("Settings"), fill = true, callback = run(function() O.showSettingsMenu() end) }
     end
-    if opts.legend then
-        pills[#pills + 1] = { text = _("What's On This Page"), callback = run(function() opts.legend() end) }
-    end
+    -- 2.2.14 (TK): What's On This Page left out: Settings › Help › About has it all
     if #pills > 0 then last[#last + 1] = { kind = "pills", list = pills } end
     if #last > 0 then
-        local title = opts.downloads and _("Downloads And Settings") or _("Settings And Help")
+        local title = opts.downloads and _("Downloads And Settings") or _("Settings")
         sections[#sections + 1] = { title = title, colour = "teal", items = last }
     end
     widget = O.Sheet.show{ title = tostring(rec.display_title or rec.title or _("This book")), sections = sections, cancel = false }

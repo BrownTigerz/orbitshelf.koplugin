@@ -32,14 +32,45 @@ local STATUS_TEXT = {
 
 local similarBooks -- below
 
+-- 2.2.7 (TK): any book on the device has a page, BookOrbit or not. A BookOrbit book keeps
+-- BookOrbit's id; any other (and every book while Use BookOrbit is off) gets a negative id
+-- of its own from its path (orbitshelf_library), and its details from KOReader.
+local function boOn() return not O.boActive or O.boActive() end
+local function rid(r)
+    if type(r) ~= "table" then return nil end
+    return r.local_id or tonumber(r.bookorbit_id)
+end
+
 local function idOf(book)
     if type(book) ~= "table" then return nil end
-    return tonumber(book.bookorbit_id) or tonumber(book.id)
-        or (O.bookIdForPath and tonumber(O.bookIdForPath(book.filepath)))
+    if book.local_id then return book.local_id end
+    if boOn() then
+        local id = tonumber(book.bookorbit_id) or tonumber(book.id)
+            or (O.bookIdForPath and tonumber(O.bookIdForPath(book.filepath)))
+        if id then return id end
+    end
+    local path = book.filepath or book.file or book.path
+    if not path and tonumber(book.bookorbit_id) and O.liveBookPath then path = O.liveBookPath(tonumber(book.bookorbit_id)) end
+    local rec = O.Library and path and O.Library.record(path, true)
+    return rec and rec.local_id or nil
+end
+
+-- where a book's file is (nil: not on this device)
+local function pathOf(id)
+    if not id then return nil end
+    if id < 0 then
+        local p = O.Library and O.Library.pathOf(id)
+        return (p and O.lfs.attributes(p, "mode") == "file") and p or nil
+    end
+    return O.liveBookPath and O.liveBookPath(id) or nil
 end
 
 -- the fullest saved copy of a book (Bookshelf may hand over a trimmed one)
 local function recordFor(id, fallback)
+    if id and id < 0 then
+        local p = O.Library and O.Library.pathOf(id)
+        return (p and O.Library.record(p, true)) or fallback
+    end
     local best
     for _k, entry in pairs(O.page_cache or {}) do
         for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
@@ -53,23 +84,28 @@ local function recordFor(id, fallback)
 end
 
 -- every saved book once (the library list first: it has them all)
+local cur_dev = false -- 2.2.7: the shown page is a device book's: its strips are the device's books
 local function allBooks()
     local out, seen = {}, {}
     local function take(items)
         for _i, r in ipairs(items or {}) do
-            local id = type(r) == "table" and not r.is_folder and tonumber(r.bookorbit_id)
+            local id = type(r) == "table" and not r.is_folder and rid(r)
             if id and not seen[id] then seen[id] = true out[#out + 1] = r end
         end
     end
-    local lib = O.page_cache and O.page_cache["sort=title"]
-    take(type(lib) == "table" and lib.items)
-    for _k, entry in pairs(O.page_cache or {}) do take(type(entry) == "table" and entry.items) end
+    if boOn() then
+        local lib = O.page_cache and O.page_cache["sort=title"]
+        take(type(lib) == "table" and lib.items)
+        for _k, entry in pairs(O.page_cache or {}) do take(type(entry) == "table" and entry.items) end
+    end
+    if cur_dev and O.Library then take(O.Library.all()) end
     return out
 end
 
 local function lower(s) return type(s) == "string" and s ~= "" and s:lower() or nil end
 
 local function onDevice(id)
+    if id and id < 0 then return pathOf(id) ~= nil end
     if O.liveBookPath and O.liveBookPath(id) then return true end
     local set = O.onDeviceIdSet and O.onDeviceIdSet() or {}
     return set[id] == true
@@ -81,7 +117,7 @@ local device_state = {} -- path -> { s, pct } (false: no status)
 local KO_STATUS = { complete = "read", abandoned = "on_hold", reading = "reading" }
 
 local function deviceStatus(id)
-    local path = id and O.liveBookPath and O.liveBookPath(id)
+    local path = pathOf(id)
     if not path then return nil end
     local got = device_state[path]
     if got == nil then
@@ -106,9 +142,10 @@ end
 
 -- status + progress (0-1): KOReader's on this Kobo, else the queued one, else BookOrbit's
 local function statusOf(rec)
-    local id = tonumber(rec.bookorbit_id)
+    local id = rid(rec)
     local ds, dp, dday = deviceStatus(id)
     if ds then return ds, dp, dday end
+    if rec.local_id then return nil end
     local q = O.Queue and id and O.Queue.statusOf(id)
     local s = q or rec.bookorbit_status
     if s == "" then s = nil end
@@ -130,10 +167,10 @@ local function badgeText(rec)
 end
 
 -- On device or Queued for a strip book (1.3.16: shown on its cover, at the top)
-local function stripLines(rec, rid)
+local function stripLines(_rec, book_id)
     local lines = {}
-    if rid and onDevice(rid) then lines[#lines + 1] = _("On device")
-    elseif rid and O.Queue and O.Queue.has(rid) then lines[#lines + 1] = _("Queued") end
+    if book_id and onDevice(book_id) then lines[#lines + 1] = _("On device")
+    elseif book_id and O.Queue and O.Queue.has(book_id) then lines[#lines + 1] = _("Queued") end
     return lines
 end
 
@@ -144,7 +181,7 @@ end
 local function shortDate(t)
     t = tonumber(t)
     if not t or t <= 0 then return nil end
-    return os.date("%b ", t) .. tonumber(os.date("%d", t)) .. (os.date("%Y", t) ~= os.date("%Y") and os.date(", %Y", t) or "")
+    return O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)) .. (os.date("%Y", t) ~= os.date("%Y") and os.date(", %Y", t) or "")
 end
 
 local function seriesKey(rec) return lower(rec.series) end
@@ -183,11 +220,11 @@ end
 local function moreByAuthor(rec, max, skip_series)
     local mine = authorsOf(rec)
     if next(mine) == nil then return {} end
-    local id = tonumber(rec.bookorbit_id)
+    local id = rid(rec)
     local key = skip_series and seriesKey(rec) or nil
     local out = {}
     for _i, r in ipairs(allBooks()) do
-        if tonumber(r.bookorbit_id) ~= id and not (key and lower(r.series) == key) then
+        if rid(r) ~= id and not (key and lower(r.series) == key) then
             for a in pairs(authorsOf(r)) do
                 if mine[a] then
                     out[#out + 1] = r
@@ -240,10 +277,10 @@ end
 local function localSimilar(rec, max)
     local mine, n = genreSet(rec)
     if n == 0 then return {} end
-    local id = tonumber(rec.bookorbit_id)
+    local id = rid(rec)
     local scored = {}
     for _i, r in ipairs(allBooks()) do
-        if tonumber(r.bookorbit_id) ~= id then
+        if rid(r) ~= id then
             local score = 0
             for g in pairs(genreSet(r)) do if mine[g] then score = score + 1 end end
             if score > 0 then
@@ -294,6 +331,7 @@ local function fetchSimilar(id)
 end
 
 similarBooks = function(rec, max)
+    if rec.local_id then return localSimilar(rec, max) end
     local id = tonumber(rec.bookorbit_id)
     local st = similarStore()
     local saved = st and id and st:readSetting(tostring(id))
@@ -324,6 +362,11 @@ local function coverWidget(rec, w, h, thick, plain, badge_size, show_where)
     local FrameContainer = W("container/framecontainer")
     local inner
     local path = rec.cover_image_path
+    -- 2.2.7: a device book: its cover from KOReader's book info (strip books fetch theirs now)
+    if rec.local_id and not rec.cover_bb and O.Library then
+        local full = O.Library.record(rec.filepath, true)
+        if full and full.cover_bb then rec = full end
+    end
     if not fileExists(path) and O.coverPathFor and rec.bookorbit_id then
         local p = O.coverPathFor(rec.bookorbit_id, rec.bookorbit_cv)
         if fileExists(p) then path = p end
@@ -334,8 +377,10 @@ local function coverWidget(rec, w, h, thick, plain, badge_size, show_where)
     local border = 0
     local Geom = require("ui/geometry")
     local pic_w, pic_h = w, h -- the picture's own size, for the status badge
-    if fileExists(path) then
-        local img = W("imagewidget"):new{ file = path, width = w, height = h,
+    if rec.cover_bb or fileExists(path) then
+        local img = rec.cover_bb and W("imagewidget"):new{ image = rec.cover_bb, image_disposable = false,
+            width = w, height = h, scale_factor = 0 }
+            or W("imagewidget"):new{ file = path, width = w, height = h,
             scale_factor = 0, file_do_cache = false }
         pcall(function()
             img:getSize() -- renders it, scaled to fit
@@ -364,11 +409,11 @@ local function coverWidget(rec, w, h, thick, plain, badge_size, show_where)
         }
     end
     local framed = FrameContainer:new{ bordersize = border, padding = 0, margin = 0,
-        background = (not fileExists(path)) and Blitbuffer.COLOR_LIGHT_GRAY or nil, inner }
+        background = (not (rec.cover_bb or fileExists(path))) and Blitbuffer.COLOR_LIGHT_GRAY or nil, inner }
     local text = badge_size and badgeText(rec)
     -- 1.3.16 (TK): On device / Queued is on the cover too (top), not a line under it,
     -- so a strip with a book on the device is no taller than one without
-    local where = badge_size and show_where and stripLines(rec, tonumber(rec.bookorbit_id))[1]
+    local where = badge_size and show_where and not rec.local_id and stripLines(rec, tonumber(rec.bookorbit_id))[1]
     if not text and not where then return framed, pic_h end
     local Font = require("ui/font")
     local inset = Screen:scaleBySize(4)
@@ -453,7 +498,7 @@ end
 local function again()
     if page and page_id then
         local id, ctx = page_id, page_ctx
-        render(recordFor(id, { bookorbit_id = id }), ctx, true)
+        render(recordFor(id, id < 0 and { local_id = id } or { bookorbit_id = id }), ctx, true)
     end
 end
 
@@ -465,12 +510,12 @@ again_for = function(id)
 end
 
 -- 2.1.0: Reading Stats for this book (Books > Book Page: Reading Stats), or nil
-local function statsFor(rec)
+local function statsFor(rec, path_o)
     if not (O.cfg and O.cfg.bookpage_stats) then return nil end
     local ok, Stats = pcall(require, "orbitshelf_stats")
     if not ok then logger.warn(TAG, "Reading Stats:", tostring(Stats)) return nil end
-    local id = tonumber(rec.bookorbit_id)
-    local path = id and O.liveBookPath and O.liveBookPath(id)
+    local id = rid(rec)
+    local path = path_o or pathOf(id) -- 2.2.12: a gesture knows the open book's file
     local st, pct, kobo_day = statusOf(rec)
     local finished = st == "read" or st == "skimmed"
     local fin_t
@@ -518,7 +563,9 @@ render = function(rec, ctx, replace)
     local TextBoxWidget = W("textboxwidget")
     local Button = W("button")
 
-    local id = tonumber(rec.bookorbit_id)
+    local id = rid(rec)
+    local dev = rec.local_id ~= nil -- 2.2.7: a device book (not BookOrbit's, or BookOrbit is off)
+    cur_dev = dev
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local pad = Screen:scaleBySize(14)
     local gap = Screen:scaleBySize(10)
@@ -598,7 +645,7 @@ render = function(rec, ctx, replace)
     end
     -- a section's coloured tag and its name
     local function tagHead(text, hue, w, right)
-        local t = tw(string.upper(text), 11, true, P.colour and INK or INK)
+        local t = tw(O.i18n.upper(text), 11, true, P.colour and INK or INK)
         local r = right and tw(right, 11, false, SUB) or nil
         local hh = math.max(t:getSize().h, r and r:getSize().h or 0)
         return canvas(w, hh, function(bb, x, y)
@@ -609,7 +656,7 @@ render = function(rec, ctx, replace)
     end
 
     local here = onDevice(id)
-    local path = here and O.liveBookPath and O.liveBookPath(id) or nil
+    local path = here and pathOf(id) or nil
     local Q = O.Queue
     local queued = Q and Q.has(id)
     local wifi = O.isWifiOn()
@@ -622,16 +669,25 @@ render = function(rec, ctx, replace)
         back_t:paintTo(bb, x + px(2), y + math.floor((px(40) - back_t:getSize().h) / 2))
     end), function() close() end)
     -- 2.1.17 (TK): a book not read on this Kobo (not downloaded) still has BookOrbit's stats
-    local bo_stats = not sdata and O.cfg and O.cfg.bookpage_stats and O.Stats and O.Stats.hasBookOrbit
+    local bo_stats = not dev and not sdata and O.cfg and O.cfg.bookpage_stats and O.Stats and O.Stats.hasBookOrbit
+        and not (O.Stats.mode and O.Stats.mode() == "device") -- 2.2.1: only this device's, if picked
         and O.Stats.hasBookOrbit(rec) or false
     -- 2.1.28 (TK): Book | Stats | All Time
-    local seg_w, seg_h = px(270), px(34)
-    local b_t, s_t = tw(_("Book"), 14, true, PILL_ON), tw(_("Stats"), 14, true, (sdata or bo_stats) and INK or SOFT)
-    local a_t = tw(_("All Time"), 14, true, INK)
+    -- 2.2.11: each third as wide as its longest word needs (a translation can be longer)
+    local b_t, s_t, a_t, widest
+    local SIZES = { 14, 12, 11 }
+    for si = 1, #SIZES do
+        local fsz = SIZES[si]
+        b_t, s_t = tw(_("Book"), fsz, true, PILL_ON), tw(_("Stats"), fsz, true, (sdata or bo_stats) and INK or SOFT)
+        a_t = tw(_("All Time"), fsz, true, INK)
+        widest = math.max(b_t:getSize().w, s_t:getSize().w, a_t:getSize().w)
+        if 3 * (widest + px(28)) <= px(330) then break end
+    end
+    local seg_w, seg_h = 3 * math.max(px(90), widest + px(28)), px(34)
     local function openMore()
         if O.BookMore and O.BookMore.more then
             O.BookMore.more(rec, path or rec.filepath, { legend = legend, close = function() close() end,
-                downloads = (O.Bulk and O.Bulk.manage and id) and function()
+                downloads = (O.Bulk and O.Bulk.manage and id and not dev) and function()
                     O.Bulk.manage(rec, page_ctx and page_ctx.widget, function() pcall(again) end)
                 end or nil })
         else
@@ -679,13 +735,27 @@ render = function(rec, ctx, replace)
     local bx = tapBox(canvas(x_t:getSize().w + px(16), px(40), function(bb, x, y)
         x_t:paintTo(bb, x + px(8), y + math.floor((px(40) - x_t:getSize().h) / 2))
     end), function() close() end)
-    local right_w = more_b:getSize().w + px(8) + bx:getSize().w
+    -- 2.2.7 (TK): opened in place of a home screen's book menu (Hold opens the Book Page) or
+    -- from Aleph's book page: a pill back to that (Book menu… / Aleph ⇄), beside More ▾
+    local pctx = ctx or page_ctx
+    local xp = type(pctx) == "table" and type(pctx.extra_pill) == "table" and pctx.extra_pill or nil
+    local xp_b = xp and tapBox(pillW(xp.label, xp.hue or "orange", false, nil, px(34), 13), function()
+        local fn = xp.fn
+        close()
+        UIManager:nextTick(fn)
+    end) or nil
+    local right_w = more_b:getSize().w + px(8) + bx:getSize().w + (xp_b and (xp_b:getSize().w + px(8)) or 0)
     local mid_l = math.floor((inner_w - seg_w) / 2) - back_b:getSize().w
+    -- the segment moves left when the right side needs the room
+    mid_l = math.max(px(4), math.min(mid_l, inner_w - back_b:getSize().w - seg_w - right_w - px(4)))
     local top = HorizontalGroup:new{ align = "center",
         back_b, HorizontalSpan:new{ width = math.max(0, mid_l) }, seg,
         HorizontalSpan:new{ width = math.max(0, inner_w - back_b:getSize().w - mid_l - seg_w - right_w) },
-        more_b, HorizontalSpan:new{ width = px(8) }, bx,
     }
+    if xp_b then top[#top + 1] = xp_b top[#top + 1] = HorizontalSpan:new{ width = px(8) } end
+    top[#top + 1] = more_b
+    top[#top + 1] = HorizontalSpan:new{ width = px(8) }
+    top[#top + 1] = bx
     local function hline()
         return VerticalSpan:new{ width = 1 }
     end
@@ -777,7 +847,7 @@ render = function(rec, ctx, replace)
         end))
     end
     local sub_bits = {}
-    local bo_t = tonumber(rec.last_read_time)
+    local bo_t = (not dev) and tonumber(rec.last_read_time) or nil
     local ko_t
     local RH = path and package.loaded["readhistory"]
     if RH and type(RH.hist) == "table" then
@@ -834,7 +904,7 @@ render = function(rec, ctx, replace)
     end
     local function savePick(p2) if O.setBookPick then O.setBookPick(id, p2) end pcall(again) end
     for _i, f in ipairs(type(rec.files) == "table" and rec.files or {}) do
-        local FMT = string.upper(f.fmt)
+        local FMT = O.i18n.upper(f.fmt)
         local size = f.size and O.mb and O.mb(f.size) or nil
         if AUDIO[f.fmt] then
             file_chips[#file_chips + 1] = { label = FMT .. " · " .. _("can't play"), hue = "orange", off = true }
@@ -902,7 +972,13 @@ render = function(rec, ctx, replace)
         local p2 = pillW(label, hue, false, row_w, px(32), 13, enabled)
         acts[#acts + 1] = enabled and tapBox(p2, fn) or p2
     end
-    if here then
+    if dev then
+        -- 2.2.7 (TK): a device book: Delete (KOReader's own, with its question), its status
+        -- (KOReader's), its collections (KOReader's) and KOReader's whole book menu
+        act(1, _("Delete"), "red", path ~= nil, function()
+            if O.HomeScreens and O.HomeScreens.deleteBook(path, function() close() end) then return end
+        end)
+    elseif here then
         act(1, _("Remove"), "red", true, function()
             O.removeFromDevice({ bookorbit_id = id, filepath = path or rec.filepath, title = rec.title }, again)
         end)
@@ -912,16 +988,39 @@ render = function(rec, ctx, replace)
             again()
         end)
     end
-    act(2, _("Status ▾"), "gold", O.pickReadStatus ~= nil, function() O.pickReadStatus(id, rec.display_title or rec.title) end)
-    act(3, _("Collection +"), "pink", O.canAddToCollection and O.canAddToCollection(rec) and true or false,
-        function() O.addToCollection(rec) end)
-    act(4, _("BookOrbit ↗"), "blue", true, function() O.openInBookOrbit(rec) end)
+    if dev then
+        local HS2 = O.HomeScreens
+        act(2, _("Status ▾"), "gold", HS2 ~= nil and path ~= nil, function() HS2.pickStatus(path, function() device_state = {} pcall(again) end) end)
+        act(3, _("Collection +"), "pink", HS2 ~= nil and path ~= nil and HS2.canCollect(), function() HS2.collect(path) end)
+        act(4, _("Book menu…"), "blue", HS2 ~= nil and path ~= nil, function() HS2.bookMenu(path, function() close() end) end)
+    else
+        act(2, _("Status ▾"), "gold", O.pickReadStatus ~= nil, function() O.pickReadStatus(id, rec.display_title or rec.title) end)
+        act(3, _("Collection +"), "pink", O.canAddToCollection and O.canAddToCollection(rec) and true or false,
+            function() O.addToCollection(rec) end)
+        -- 2.2.7: Use BookOrbit off never gets here (every book is a device book then)
+        act(4, _("BookOrbit ↗"), "blue", true, function() O.openInBookOrbit(rec) end)
+    end
 
     -- the Files line
     local free = O.freeBytes and O.freeBytes()
     local BT_NAMES = { text = _("Text Only"), narration = _("With Narration"), both = _("Both"), bookorbit = _("Same As BookOrbit") }
     local files_box
-    do
+    if dev then
+        local fw = inner_w - px(24)
+        local fmt = path and path:match("%.([^./]+)$")
+        local size = path and O.lfs.attributes(path, "size")
+        local folder = path and (path:match("^(.*)/[^/]+$") or "")
+        local right = free and T(_("%1 free"), O.mb(free)) or nil
+        local g2 = VerticalGroup:new{ align = "left", tagHead(_("File"), "blue", fw, right) }
+        g2[#g2 + 1] = VerticalSpan:new{ width = px(6) }
+        local bits = {}
+        if fmt then bits[#bits + 1] = O.i18n.upper(fmt) end
+        if size and O.mb then bits[#bits + 1] = O.mb(size) end
+        if folder and folder ~= "" then bits[#bits + 1] = folder end
+        g2[#g2 + 1] = tw(#bits > 0 and table.concat(bits, "  ·  ") or _("On this device"), 12, false, SUB, fw)
+        files_box = card(g2, inner_w, "blue", P.night and 0.16 or 0.1)
+    end
+    if not dev then
         local fw = inner_w - px(24)
         local right = T(_("Book Type: %1"), BT_NAMES[bt] or bt) .. (free and ("  ·  " .. T(_("%1 free"), O.mb(free))) or "")
             .. (#file_chips > 0 and ("  ·  " .. _("tap a file: this book only")) or "")
@@ -967,10 +1066,11 @@ render = function(rec, ctx, replace)
     local t_sims = O.perfNow and O.perfNow()
     do
         local in_series = {}
-        for _i, r in ipairs(series or {}) do in_series[tonumber(r.bookorbit_id) or -1] = true end
+        local sl = series or {}
+        for k = 1, #sl do in_series[rid(sl[k]) or 0] = true end
         for _i, r in ipairs(similarBooks(rec, 12) or {}) do
-            local rid = tonumber(r.bookorbit_id)
-            if rid and rid ~= id and not in_series[rid] then sims[#sims + 1] = r end
+            local r_id = rid(r)
+            if r_id and r_id ~= id and not in_series[r_id] then sims[#sims + 1] = r end
             if #sims >= 8 then break end
         end
     end
@@ -1000,7 +1100,7 @@ render = function(rec, ctx, replace)
     if series and #series > 1 and not sim_mode then
         local key = seriesKey(rec)
         local mine = 1
-        for i, r in ipairs(series) do if tonumber(r.bookorbit_id) == id then mine = i end end
+        for i, r in ipairs(series) do if rid(r) == id then mine = i end end
         -- around this book when its page opens; after that where the swipes / arrows
         -- put it (not back around this book, or a page without it could never show)
         local from = strip_from[key]
@@ -1031,13 +1131,13 @@ render = function(rec, ctx, replace)
         end
         for i = from, math.min(#series, from + SHOW - 1) do
             local r = series[i]
-            local rid = tonumber(r.bookorbit_id)
+            local r_id = rid(r)
             -- 1.3.9: BookOrbit's status words (Read, On Hold, Abandoned, Want To Read ...)
             -- on their own line under #N, then On device / Queued
             local label = "#" .. tostring(tonumber(r.series_index))
             if i > from then row[#row + 1] = HorizontalSpan:new{ width = gap } end
-            row[#row + 1] = miniBook(r, mw, mh, label, rid == id, function()
-                if rid ~= id then render(recordFor(rid, r), page_ctx, true) end
+            row[#row + 1] = miniBook(r, mw, mh, label, r_id == id, function()
+                if r_id ~= id then render(recordFor(r_id, r), page_ctx, true) end
             end)
         end
         if many then
@@ -1108,9 +1208,9 @@ render = function(rec, ctx, replace)
             for i = a, math.min(b, #more_books) do
                 local r = more_books[i]
                 if i > a then row[#row + 1] = HorizontalSpan:new{ width = gap } end
-                local rid = tonumber(r.bookorbit_id)
+                local r_id = rid(r)
                 row[#row + 1] = miniBook(r, mw, mh, tostring(r.title or ""), false, function()
-                    render(recordFor(rid, r), page_ctx, true)
+                    render(recordFor(r_id, r), page_ctx, true)
                 end)
             end
             return row
@@ -1162,8 +1262,9 @@ render = function(rec, ctx, replace)
         body = TextBoxWidget:new{ text = text, face = desc_face, width = inner_w, height = lines * line_h,
             height_overflow_show_ellipsis = true }
     else
-        body = TextWidget:new{ text = O.isWifiOn() and _("Tap here to look up the description in BookOrbit.")
-            or _("No description saved (Offline Library keeps them)."), face = Font:getFace("cfont", 14),
+        body = TextWidget:new{ text = dev and _("No description in this book's details.")
+            or (O.isWifiOn() and _("Tap here to look up the description in BookOrbit.")
+            or _("No description saved (Offline Library keeps them).")), face = Font:getFace("cfont", 14),
             fgcolor = Blitbuffer.Color8(0x33), max_width = inner_w }
     end
 
@@ -1274,13 +1375,55 @@ end
 function BookPage.show(book, ctx)
     local id = idOf(book)
     if not id then return false end
+    -- 2.2.7: a page opened fresh starts with its own ctx (not the last one's pills)
+    if not page then page_ctx = nil end
+    -- 2.2.12: with Diagnostics on, each open is logged before and after (TK's freeze, Nov 27)
+    local diag = O.cfg and O.cfg.diagnostics
+    local t0 = diag and os.clock()
+    if diag then logger.info(TAG, "diag: bookpage: opening", tostring(id), book and book.filepath and "file" or "bookorbit") end
     local ok, err = pcall(render, recordFor(id, book), ctx, page ~= nil)
+    if diag then logger.info(TAG, string.format("diag: bookpage: %s in %d ms", ok and "shown" or "failed", math.floor((os.clock() - t0) * 1000))) end
     if not ok then
         logger.warn(TAG, "Book Page:", tostring(err))
         page, page_id = nil, nil
         if O.showNotOnDevice then O.showNotOnDevice(book, ctx) end
         return false
     end
+    return true
+end
+
+-- 2.2.12 (TK, plan row 76): Reading Stats (or All Time) from a gesture while reading, for the
+-- open book, over the reader; closing it is back to the page. view: "stats" | "all"; src: nil
+-- (Reading Stats Source, the side picked last) | "kobo" | "bookorbit". path nil: All Time only.
+function BookPage.statsForPath(path, view, src, props, quiet)
+    -- 2.2.14 (TK): Reading Stats wasn't loaded yet until opened once by hand ("Reading Stats is off")
+    if O.cfg and O.cfg.bookpage_stats and not O.Stats then pcall(require, "orbitshelf_stats") end
+    if not (O.cfg and O.cfg.bookpage_stats and O.Stats) then
+        if quiet then return false end -- quiet (Quick Shelf's hold): the caller opens the Book Page instead
+        UIManager:show(W("infomessage"):new{ text = _("Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Books › Book Page: Reading Stats."), timeout = 4 })
+        return false
+    end
+    local rec, sdata = {}, nil
+    if type(path) == "string" then
+        local book = { filepath = path }
+        local id = idOf(book)
+        rec = id and recordFor(id, book) or book
+        -- the book's own title and author (KOReader's) when nothing else knows it
+        if type(props) == "table" and not rec.title then
+            rec.title = props.display_title or props.title
+            rec.author = rec.author or props.authors
+        end
+        if view ~= "all" then sdata = statsFor(rec, path) end
+    end
+    local has = sdata ~= nil or (rec.bookorbit_id ~= nil and O.Stats.hasBookOrbit(rec))
+    if view ~= "all" and not has then
+        if quiet then return false end
+        UIManager:show(W("infomessage"):new{ text = _("No reading stats for this book yet (on this device or saved from BookOrbit)."), timeout = 3 })
+        return false
+    end
+    -- Book (the first tab) opens this book's Book Page (there's none under a gesture's stats)
+    local on_book = type(path) == "string" and function() BookPage.show({ filepath = path, bookorbit_id = rec.bookorbit_id }) end or nil
+    O.Stats.show(rec, sdata, nil, nil, { view = view, src = src, has_stats = has, on_book = on_book })
     return true
 end
 

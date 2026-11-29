@@ -1,7 +1,7 @@
 -- Part of the OrbitShelf plugin (orbitshelf.koplugin); see main.lua.
 local O = require("orbitshelf_core")
 local Genres, SOURCE_ID, T, TAG, UIManager, _ = O.Genres, O.SOURCE_ID, O.T, O.TAG, O.UIManager, O._
-local boApiClient, bookOrbitInstalled, bookOrbitSignedIn, cfg, fetchBoPage, getBookshelf = O.boApiClient, O.bookOrbitInstalled, O.bookOrbitSignedIn, O.cfg, O.fetchBoPage, O.getBookshelf
+local boApiClient, bookOrbitSignedIn, cfg, fetchBoPage, getBookshelf = O.boApiClient, O.bookOrbitSignedIn, O.cfg, O.fetchBoPage, O.getBookshelf
 local isWifiOn, lfs, liveBookPath, logger, showNotOnDevice = O.isWifiOn, O.lfs, O.liveBookPath, O.logger, O.showNotOnDevice
 
 -- ---- Grouping (Series / Authors / Genres) from the BookOrbit library -------------
@@ -591,7 +591,7 @@ local function buildSpec()
         spines = true,
         label = function() return _("BookOrbit") end,
         available = function()
-            return cfg.use_bookorbit and bookOrbitInstalled() and bookOrbitSignedIn()
+            return cfg.use_bookorbit and O.boActive() and bookOrbitSignedIn()
         end,
         remote_prefix = "bookorbit://",
         -- fetch mode: server-style paging + folder drill for Series/Authors/Genres
@@ -972,7 +972,7 @@ local function applyAutoRewrite()
     end
     if type(tabs) ~= "table" then return end
 
-    if cfg.auto_rewrite_stock and cfg.use_bookorbit then
+    if cfg.auto_rewrite_stock and cfg.use_bookorbit and O.boActive() then
         -- Save originals once
         if not G_reader_settings:readSetting(ORIG_TABS_KEY) then
             local orig = {}
@@ -1047,7 +1047,7 @@ local function unregisterSource()
 end
 
 local function registerSource(ui)
-    if not cfg.use_bookorbit or not bookOrbitInstalled() then
+    if not cfg.use_bookorbit or not O.boActive() then
         unregisterSource()
         pcall(applyAutoRewrite)
         return false
@@ -1087,7 +1087,7 @@ local function hookSearch()
     local orig = BW._searchAndDrill
     if type(orig) ~= "function" then return end
     BW._searchAndDrill = function(self, query, ...)
-        if not (cfg.search_bookorbit and cfg.use_bookorbit and bookOrbitInstalled() and bookOrbitSignedIn())
+        if not (cfg.search_bookorbit and cfg.use_bookorbit and O.boActive() and bookOrbitSignedIn())
                 or type(self._drillInto) ~= "function" then
             return orig(self, query, ...)
         end

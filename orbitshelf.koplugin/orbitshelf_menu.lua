@@ -13,6 +13,7 @@ local function rebuildShelf()
     local bs = getBookshelf()
     if bs and type(bs._rebuild) == "function" then pcall(bs._rebuild, bs) end
 end
+O.rebuildShelf = rebuildShelf
 
 local function toggle(key, label, help, after, enabled_func)
     return {
@@ -519,9 +520,7 @@ local function helpMenu()
             end,
         }
     end
-    -- 2.2.0: Quick Setup again, first
-    table.insert(sub, 1, { text = _("Quick Setup"), keep_menu_open = true, help_text = _("The main picks in one popup: Hold A Book Opens, Reading Stats, Colour, Popup Style, Cover Marks, Hero Buttons, Footer Critter."),
-        callback = function() if O.quickSetup then O.quickSetup() end end })
+    -- 2.2.7 (TK): Quick Setup became Settings › Advanced › Get Setup
     return { text = _("Help"), help_text = _("How OrbitShelf works, one topic at a time."), sub_item_table = sub }
 end
 
@@ -632,6 +631,41 @@ local function radioList(opts, get, set)
     return out
 end
 
+-- 2.2.11 (TK, plan row 89): Settings › Advanced › Language. KOReader's (Automatic) or one of
+-- the languages OrbitShelf has a file for; a draft is one no native speaker has checked yet.
+-- The words change after a restart (they're read once, at start-up).
+function O.languageItem()
+    local I = O.i18n
+    local function label(id)
+        for k = 1, #I.LANGS do
+            local l = I.LANGS[k]
+            if l[1] == id then
+                if id == "auto" then return T(_("Automatic (KOReader's: %1)"), I.koLang()) end
+                return l[2] .. (l.draft and (" · " .. _("draft")) or "")
+            end
+        end
+        return id
+    end
+    local opts = {}
+    for k = 1, #I.LANGS do opts[#opts + 1] = { I.LANGS[k][1], label(I.LANGS[k][1]) } end
+    return {
+        text_func = function() return T(_("Language: %1"), label(cfg.language or "auto")) end,
+        help_text = _("The language OrbitShelf's words are in. Automatic uses KOReader's. A line with no translation shows in English. Draft: not checked by a native speaker yet. Changes after a restart. Translators: turn on Translation Diagnostics to see what's missing."),
+        sub_item_table_func = function()
+            return radioList(opts, function() return cfg.language or "auto" end, function(v)
+                if (cfg.language or "auto") == v then return end
+                cfg.language = v
+                pcall(O.saveConfig)
+                if UIManager.askForRestart then
+                    UIManager:askForRestart(_("OrbitShelf's language changes after a restart."))
+                else
+                    UIManager:show(require("ui/widget/infomessage"):new{ text = _("OrbitShelf's language changes after a restart.") })
+                end
+            end)
+        end,
+    }
+end
+
 -- 2.1.33 (TK): Save All Stats For Offline. Only by hand, from here: every book you've
 -- read in BookOrbit and your years, fetched now and saved (otherwise each is saved the
 -- first time you look at it)
@@ -641,7 +675,7 @@ local function saveAllStatsItem()
         text_func = function()
             local t = G_reader_settings and tonumber(G_reader_settings:readSetting(STATS_SAVED_KEY))
             if not t then return _("Save All Stats For Offline") end
-            return T(_("Save All Stats For Offline: %1"), os.date("%b ", t) .. tonumber(os.date("%d", t)))
+            return T(_("Save All Stats For Offline: %1"), O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)))
         end,
         help_text = _("Fetches BookOrbit's stats for every book you've read there, and Your Year / All Time, and saves them on this device, so they all open with Wi-Fi off. Without this, each book's stats are saved the first time you look at them. Needs Wi-Fi; it takes a little while (one look-up per book). It only runs when you tap it."),
         enabled_func = function()
@@ -684,12 +718,75 @@ local function popupStyle()
     return (st == "rainbow" or st == "solid") and st or "standard"
 end
 
+-- 2.2.1 (TK): Books › Reading Stats Source: this device (by its name), BookOrbit, or Both
+local function statsSourceMenu()
+    local function dev() return O.deviceName and O.deviceName() or _("This device") end
+    local names = function(v)
+        if v == "device" then return dev() end
+        if v == "bookorbit" then return "BookOrbit" end
+        return _("Both")
+    end
+    return {
+        text_func = function() return T(_("Reading Stats Source: %1"), names(cfg.stats_sources or "both")) end,
+        help_text = _("Where Reading Stats, All Time and Your Year come from, and only that shows. This device: its own KOReader statistics only (no BookOrbit, no switch). BookOrbit: BookOrbit's reading sessions only (every device, listening too). Both (as before): a switch at the top to go back and forth; Your Year keeps its own side (tap its name on the year's page)."),
+        sub_item_table_func = function()
+            return radioList({ { "device", dev() }, { "bookorbit", "BookOrbit" }, { "both", _("Both") } },
+                function() return cfg.stats_sources or "both" end, function(v) cfg.stats_sources = v end)
+        end,
+    }
+end
+
+-- 2.2.7 (TK, mockups m15 / m17): where the Book Page shows in each home screen's book menu
+local BP_MENU = { bottom = _("At The Bottom"), top = _("At The Top"), hold = _("Hold Opens The Book Page") }
+local function bookPageMenus()
+    local HS = O.HomeScreens
+    local rows = {
+        {
+            text_func = function() return T(_("Book Page In The Book Menu: %1"), BP_MENU[cfg.bookpage_menu] or BP_MENU.bottom) end,
+            help_text = _("KOReader's own book menu (holding a book in the file browser, Cover Browser or Project: Title). At The Bottom (as before): Book Page under KOReader's buttons. At The Top: the first row. Hold Opens The Book Page: holding a book goes straight to its Book Page; KOReader's menu is its Book menu… button. Folders always keep KOReader's menu. SimpleUI and Bookshelf have their own menus with the Book Page in them."),
+            sub_item_table_func = function()
+                return radioList({ { "bottom", BP_MENU.bottom }, { "top", BP_MENU.top }, { "hold", BP_MENU.hold } },
+                    function() return cfg.bookpage_menu or "bottom" end, function(v) cfg.bookpage_menu = v end)
+            end,
+        },
+    }
+    if HS and HS.has("cyberui") then
+        rows[#rows + 1] = {
+            text_func = function() return T(_("CyberUI: %1"), cfg.bookpage_cyberui == "hold" and _("Hold Opens The Book Page") or _("Book Page Button")) end,
+            help_text = _("Holding a book in CyberUI. Book Page Button (the default): a Book Page tile in CyberUI's own sheet. Hold Opens The Book Page: straight to the Book Page; its CyberUI ⇄ button opens CyberUI's sheet."),
+            sub_item_table_func = function()
+                return radioList({ { "button", _("Book Page Button") }, { "hold", _("Hold Opens The Book Page") } },
+                    function() return cfg.bookpage_cyberui or "button" end, function(v) cfg.bookpage_cyberui = v end)
+            end,
+        }
+    end
+    if HS and HS.has("aleph") then
+        rows[#rows + 1] = {
+            text_func = function() return T(_("Aleph: %1"), cfg.bookpage_aleph == "hold" and _("Hold Opens The Book Page") or _("Aleph's Page + Switch")) end,
+            help_text = _("Holding a book in Aleph. Aleph's Page + Switch (the default): Aleph's own book page stays, with a Book Page ⇄ button at its top to switch over (and Aleph ⇄ back). Hold Opens The Book Page: straight to the Book Page; Aleph ⇄ goes to Aleph's page."),
+            sub_item_table_func = function()
+                return radioList({ { "switch", _("Aleph's Page + Switch") }, { "hold", _("Hold Opens The Book Page") } },
+                    function() return cfg.bookpage_aleph or "switch" end, function(v) cfg.bookpage_aleph = v end)
+            end,
+        }
+    end
+    if HS and HS.has("zen") then
+        rows[#rows + 1] = { text = _("ZenOS: Plugin Actions"), keep_menu_open = true,
+            help_text = _("ZenOS has its own book menu: other plugins' rows (the Book Page among them) show when its Library › Context Menu › Plugin actions is on. It's off in ZenOS by default."),
+            callback = function()
+                UIManager:show(require("ui/widget/infomessage"):new{ text = _("In ZenOS: Library › Context Menu › Plugin actions, on. The Book Page then shows when you hold a book.") })
+            end }
+    end
+    return rows
+end
+
 local function menuItems()
     local bo_ok = function() return bookOrbitInstalled() end
+    -- 2.2.7 (TK): Use BookOrbit off (or no BookOrbit): its groups and rows aren't here at all
+    local bo = O.boActive()
+    local has_bs = O.HomeScreens and O.HomeScreens.has("bookshelf") or getBookshelf() ~= nil
     local items = {}
-    if not bookOrbitInstalled() then
-        items[#items + 1] = { text = _("BookOrbit plugin not found"), enabled_func = function() return false end, separator = true }
-    elseif not bookOrbitSignedIn() then
+    if bo and not bookOrbitSignedIn() then
         items[#items + 1] = { text = _("Sign in to BookOrbit first"), enabled_func = function() return false end, separator = true }
     end
     local function clearPages()
@@ -700,7 +797,7 @@ local function menuItems()
 
 
     -- BookOrbit Account (the API key; was Books › BookOrbit Sign-In)
-    items[#items + 1] = {
+    if bo then items[#items + 1] = {
         text_func = function()
             if O.Collections and O.Collections.hasSaved and O.Collections.hasSaved() then
                 return _("BookOrbit Account · API key active")
@@ -741,15 +838,18 @@ local function menuItems()
             },
             saveAllStatsItem(),
         },
-    }
+    } end
 
     -- Books
     items[#items + 1] = group(_("Books"), sorted({
         toggle("bookpage_stats", _("Book Page: Reading Stats"),
             _("The Book Page's Book | Stats switch: one screen of tiles (the book and where you are, time, days, pace, time left, Day by Day, this week, your reads, moments, chapters, pages you came back to, X-Ray, habits); tap a tile for its own page, and Your Year. From KOReader's statistics on this device, saved when a book closes; a book not read here shows BookOrbit's (saved per book). Off by default."),
             nil),
-    }, {
-        {
+    }, (function()
+        local rest = {}
+        local bpm = bookPageMenus()
+        for k = 1, #bpm do rest[#rest + 1] = bpm[k] end
+        if bo then rest[#rest + 1] = {
             text_func = function()
                 return T(_("Hold A Book Opens: %1"), cfg.hold_opens == "page" and _("Book Page") or _("Quick Menu"))
             end,
@@ -760,9 +860,34 @@ local function menuItems()
                     radio(_("Quick Menu"), function() return (cfg.hold_opens or "menu") == "menu" end, function() cfg.hold_opens = "menu" end),
                 }
             end,
+        } end
+        if bo then rest[#rest + 1] = nextSeriesMenu() end
+        if bo then rest[#rest + 1] = statsSourceMenu() end
+        local more_rows = {
+        -- 2.2.3 (TK): Edit Cards (presets, the pages, what's hidden), not a list of switches
+        {
+            text = _("All Time Cards"),
+            help_text = _("Edit Cards: pick a preset (Classic, Quick Look, Habits, Books, Everything), or tap a card to pick it up and move it up or down, to another page, hide it, or make it half or full width. A card with nothing to show (BookOrbit's cards without BookOrbit, ReadMastery without it) stays hidden."),
+            keep_menu_open = true,
+            callback = function()
+                local okA, AT = pcall(require, "orbitshelf_alltime")
+                if okA and AT.editCards then AT.editCards() end
+            end,
         },
-        nextSeriesMenu(),
-    }))
+        -- 2.2.5 (TK): the cards after a book's stats page (Classic, Progress, Story, Everything)
+        {
+            text = _("Book Stats Cards"),
+            help_text = _("Edit Cards for a book's Stats page: the page as it was stays first; the newer cards (Vs Your Usual, Pace Through the Book, When You Read This One, Breaks, Highlight Map, Who Shows Up Where, Finish Forecast, This vs Last Read, Words, Pictures, Where You Read It) go on the pages after it. Pick a preset or move them yourself. A card with nothing for the book stays hidden; X-Ray and Glimpse only up to your page."),
+            keep_menu_open = true,
+            callback = function()
+                local okB, BK = pcall(require, "orbitshelf_bookcards")
+                if okB and BK.editCards then BK.editCards() end
+            end,
+        },
+        }
+        for k = 1, #more_rows do rest[#rest + 1] = more_rows[k] end
+        return rest
+    end)()))
 
     -- Downloads: Book Type, the Queue, Remove Finished Books
     local ra_names = { text = _("Text Only"), narration = _("With Narration"), both = _("Both"), bookorbit = _("Same As BookOrbit") }
@@ -814,8 +939,8 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
             }
         end,
     }
-    items[#items + 1] = { text = _("Downloads"), help_text = O.Queue and O.Queue.menu().help_text or nil,
-        sub_item_table = downloads }
+    if bo then items[#items + 1] = { text = _("Downloads"), help_text = O.Queue and O.Queue.menu().help_text or nil,
+        sub_item_table = downloads } end
 
     -- Footer
     local function critterSub()
@@ -826,7 +951,7 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
             critterSays("critter_say_witty", _("Witty")),
         }
     end
-    items[#items + 1] = group(_("Footer"), sorted({
+    if has_bs then items[#items + 1] = group(_("Footer"), sorted({
         switchWith(_("Footer Critter"),
             _("Your SimpleUI critter in place of the page numbers at the bottom. Tap it for another line; the left and right edges still turn the page. Its settings: what it says."),
             function() return cfg.footer_critter and true or false end,
@@ -837,21 +962,38 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
                 rebuildShelf()
                 if tm then tm:updateItems() end
             end, critterSub),
-    }, { closeXMenu(), homeMenu() }))
+    }, { closeXMenu(), homeMenu() })) end
 
     -- Look
     local hero_size_rows = function()
-        return radioList({ { "large", _("Large") }, { "medium", _("Medium") }, { "small", _("Small") } },
-            function() return cfg.hero_button_size or "small" end,
-            function(v) cfg.hero_button_size = v rebuildShelf() end)
+        local sizes = { large = _("Large"), medium = _("Medium"), small = _("Small") }
+        local rows = { {
+            text_func = function() return T(_("Button Size: %1"), sizes[cfg.hero_button_size or "small"] or _("Small")) end,
+            sub_item_table = radioList({ { "large", _("Large") }, { "medium", _("Medium") }, { "small", _("Small") } },
+                function() return cfg.hero_button_size or "small" end,
+                function(v) cfg.hero_button_size = v rebuildShelf() end),
+        } }
+        -- 2.2.14 (TK, m28): what the middle icon of a book on the device opens (BookOrbit on)
+        if bo then
+            rows[#rows + 1] = {
+                text_func = function()
+                    return T(_("Book Icon Opens: %1"), cfg.hero_open == "bookpage" and _("Book Page") or _("BookOrbit"))
+                end,
+                help_text = _("The middle icon on the hero of a book on this device: BookOrbit (as before) or its Book Page."),
+                sub_item_table = radioList({ { "bookorbit", _("BookOrbit") }, { "bookpage", _("Book Page") } },
+                    function() return cfg.hero_open == "bookpage" and "bookpage" or "bookorbit" end,
+                    function(v) cfg.hero_open = v saveConfig() rebuildShelf() end),
+            }
+        end
+        return rows
     end
     local mark_rows = function()
         return radioList({ { "auto", _("Auto Black / White") }, { "badge", _("Badge") } },
             function() return cfg.mark_style == "badge" and "badge" or "auto" end,
             function(v) cfg.mark_style = v clearPages() end)
     end
-    items[#items + 1] = group(_("Look"), sorted({
-        switchWith(_("Cover Marks"),
+    local look_sw = {}
+    if bo and has_bs then look_sw[#look_sw + 1] = switchWith(_("Cover Marks"),
             _("A small mark on the bottom-left of a BookOrbit cover whose book isn't on the device, and a clock on a queued one. Covers view only. Its settings: Mark Style (Auto Black / White, or Badge). Off by default."),
             function() return cfg.mark_not_on_device and true or false end,
             function(on, tm)
@@ -860,20 +1002,20 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
                 O.Extras.hookNotOnDeviceMark()
                 clearPages()
                 if tm then tm:updateItems() end
-            end, mark_rows),
-        switchWith(_("Hero Buttons"),
-            _("On the hero of a BookOrbit book: Download (Queue with Wi-Fi off) and Open In BookOrbit for one not on the device; small Remove, Open In BookOrbit and Sync icons for one that is. Its settings: Button Size."),
+            end, mark_rows) end
+    if has_bs then look_sw[#look_sw + 1] = switchWith(_("Hero Buttons"),
+            _("On the hero of a BookOrbit book: Download (Queue with Wi-Fi off), Status and Manage Downloads for one not on the device; small Remove, Open In BookOrbit (or its Book Page) and Sync icons for one that is. Its settings: Button Size, Book Icon Opens."),
             function() return (cfg.hero_pills or cfg.hero_sync) and true or false end,
             function(on, tm)
                 cfg.hero_pills, cfg.hero_sync = on, on
                 saveConfig()
                 rebuildShelf()
                 if tm then tm:updateItems() end
-            end, hero_size_rows),
-        -- 2.1.36 (TK): off is standard
-        toggle("pill_colours", _("Colour"),
-            _("Colour on a colour screen: the pill buttons (Sync, Show, Book | Stats | All Time, Your Year, …), the popups' sections, the Book Page's boxes and this window, each in its own colour (or Solid's with Popup Style Solid), whatever the edge. Off: everything standard, no colours: plain pills (black with white words, white with black at night), sections outlined. The edge is still Popup Style's, and charts and rings keep their colours. Off by default.")),
-    }, {
+            end, hero_size_rows) end
+    -- 2.1.36 (TK): off is standard
+    look_sw[#look_sw + 1] = toggle("pill_colours", _("Colour"),
+            _("Colour on a colour screen: the pill buttons (Sync, Show, Book | Stats | All Time, Your Year, …), the popups' sections, the Book Page's boxes and this window, each in its own colour (or Solid's with Popup Style Solid), whatever the edge. Off: everything standard, no colours: plain pills (black with white words, white with black at night), sections outlined. The edge is still Popup Style's, and charts and rings keep their colours. Off by default."))
+    items[#items + 1] = group(_("Look"), sorted(look_sw, {
         {
             text_func = function() return T(_("Colour Theme: %1"), O.Theme and O.Theme.name() or _("Vibrant")) end,
             help_text = _("The colours of OrbitShelf's popups, the stats page and its rings, and the Book Page on a colour screen: Vibrant (as before), Pastel, Ocean, Sunset, Forest, Kobo Mono, or Custom (tap any colour to change it). Grey screens stay grey."),
@@ -952,12 +1094,12 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
             })
         end,
     }
-    items[#items + 1] = group(_("Offline"), sorted({
+    if bo then items[#items + 1] = group(_("Offline"), sorted({
         switchWith(_("Keep Library Offline"), keep.help_text,
             function() return cfg.offline_library and true or false end,
             function(_on, tm) keep.callback(tm) if tm then tm:updateItems() end end,
             off_rows, keep.enabled_func),
-    }, { genres_build, genres_rebuild }))
+    }, { genres_build, genres_rebuild })) end
 
     -- Shelves
     local return_to = {
@@ -994,7 +1136,7 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
             return out
         end,
     }
-    items[#items + 1] = group(_("Shelves"), sorted({
+    local shelf_sw = not bo and {} or {
         toggle("auto_rewrite_stock", _("Rewrite Stock Series / Authors / Genres"),
             _("Points Bookshelf's own Series, Authors, Genres, Recent and Latest chips at BookOrbit. Off puts the stock chips back."),
             function()
@@ -1010,14 +1152,48 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
             function()
                 if cfg.use_bookorbit then registerSource() else unregisterSource() end
             end, bo_ok),
-    }, { return_to }))
+    }
+    if has_bs then items[#items + 1] = group(_("Shelves"), sorted(shelf_sw, { return_to })) end
 
     -- Advanced: second to last, above Help (TK, Nov 22; the patch-pass order)
-    items[#items + 1] = group(_("Advanced"), sorted({
-        toggle("diagnostics", _("Diagnostics"),
+    local adv_sw = {}
+    -- 2.2.7 (TK, mockup m14): the one BookOrbit switch, when BookOrbit is installed
+    if bookOrbitInstalled() then
+        adv_sw[#adv_sw + 1] = {
+            text = _("Use BookOrbit"),
+            help_text = _("Everything works the same without BookOrbit. Stats and All Time use what's on this Kobo, like offline. Book Page, X-Ray, Glimpse, ShelfSync and Bookshelf don't change.\n\nOff: nothing from BookOrbit shows (its shelves, Sync / Link / Download, the BookOrbit side of Stats / All Time / Your Year, BookOrbit's own cards, these settings) and nothing waits on Wi-Fi for it. What it saved stays on the device; on again, everything is back as you had it."),
+            checked_func = function() return cfg.bookorbit_on ~= false end,
+            keep_menu_open = true,
+            callback = function(tm)
+                cfg.bookorbit_on = cfg.bookorbit_on == false
+                saveConfig()
+                pcall(O.applyBookOrbitSwitch)
+                if tm and tm.updateItems then tm:updateItems() end
+            end,
+        }
+    end
+    -- 2.2.11 (TK, plan row 89): Translation Diagnostics, its own switch and file
+    adv_sw[#adv_sw + 1] = toggle("lang_diag", _("Translation Diagnostics"),
+            _("For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."),
+            function()
+                cfg.lang_diag_since = cfg.lang_diag and os.time() or false
+                pcall(O.saveConfig)
+                if O.i18n then O.i18n.setDiag(cfg.lang_diag) end
+            end)
+    adv_sw[#adv_sw + 1] = toggle("diagnostics", _("Diagnostics"),
             _("For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."),
-            function() if cfg.diagnostics then O.startDiag(true) end end),
-    }, { cleanUpCacheItem() }))
+            function() if cfg.diagnostics then O.startDiag(true) end end)
+    local adv_rest = {}
+    if bo then adv_rest[#adv_rest + 1] = cleanUpCacheItem() end
+    adv_rest[#adv_rest + 1] = O.languageItem()
+    -- 2.2.7 (TK): Get Setup, first (moved from Help › Quick Setup)
+    local get_setup = { text = _("Get Setup"), keep_menu_open = true,
+        help_text = _("The setup walk-through again: each page shows what a part of OrbitShelf does, with its switches. Nothing changes unless you pick it."),
+        callback = function() if O.Setup and O.Setup.show then O.Setup.show() end end }
+    local adv = sorted(adv_sw, adv_rest)
+    table.insert(adv, 1, get_setup)
+    get_setup.separator = true
+    items[#items + 1] = group(_("Advanced"), adv)
 
     -- Help, last
     local h = helpMenu()
@@ -1026,6 +1202,15 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
     return items
 end
 O.menuItems = menuItems
+
+-- 2.2.7 (TK): Use BookOrbit turned on or off: the shelves, the stock chips and the shelf
+-- follow at once (nothing saved is touched)
+function O.applyBookOrbitSwitch()
+    if cfg.use_bookorbit and O.boActive() then pcall(registerSource) else pcall(unregisterSource) end
+    pcall(applyAutoRewrite)
+    pcall(rebuildShelf)
+    if O.Library then O.Library.forget() end
+end
 
 -- 2.2.0 (TK, mockup m7): Quick Setup. The main picks in one popup, each showing what you
 -- have now; a tap changes it at once (and saves it). Shown once (first start with BookOrbit
@@ -1126,6 +1311,8 @@ local WHATS_NEW_ID = "2.2.0"
 local STATS_NOTE = _("New in 2.2: Reading Stats (Book | Stats | All Time at the top of the Book Page: turn it on in Settings › Books › Book Page: Reading Stats if it's off), Your Year, a Settings window, and Look › Colour, Colour Theme, Popup Style and Screen Flashes. Help › What's New has the rest.")
 function O.whatsNew()
     if not cfg.use_bookorbit then return end
+    -- 2.2.7: Get Setup comes first (and in place of this note)
+    if not cfg.setup_walk_seen then return end
     -- 2.2.0: Quick Setup once, in place of the What's New note
     if not cfg.setup_seen then
         cfg.setup_seen, cfg.whats_new_seen = true, WHATS_NEW_ID

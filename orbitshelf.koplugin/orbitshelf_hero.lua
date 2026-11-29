@@ -82,10 +82,19 @@ local function heroActionsFor(book)
             callback = function() O.pickReadStatus(sid, book.display_title or book.title) end,
         }
     end
-    actions[#actions + 1] = {
-        text = _("Open In BookOrbit"),
-        callback = function() openInBookOrbit(book) end,
-    }
+    -- 2.2.14 (TK): Manage Downloads (Bulk Download / Remove a tap away) in place of Open In
+    -- BookOrbit: holding the book opens its Book Page, and BookOrbit is a tap away there
+    if O.Bulk and O.Bulk.manage then
+        actions[#actions + 1] = {
+            text = _("Manage Downloads"),
+            callback = function() O.Bulk.manage(book) end,
+        }
+    else
+        actions[#actions + 1] = {
+            text = _("Open In BookOrbit"),
+            callback = function() openInBookOrbit(book) end,
+        }
+    end
     return actions
 end
 
@@ -207,6 +216,7 @@ local function makeIconButton(glyph_char, on_tap)
 end
 
 local ICON_SYNC, ICON_REMOVE, ICON_ORBIT = "\u{F021}", "\u{F1F8}", "\u{F08E}"
+local ICON_BOOKPAGE = "\u{F02D}" -- 2.2.7: the Book Page (a book), with Use BookOrbit off
 
 -- The hero's own font (Bookshelf's metadata / description region face, or its
 -- infofont), at our size, so the buttons and the status line match the rest of the
@@ -330,11 +340,20 @@ end
 -- device Remove From Device and Open In BookOrbit, and Sync for any BookOrbit book.
 local function heroIconsFor(book)
     local icons = {}
+    -- 2.2.7 (TK): Use BookOrbit off: the BookOrbit icon is the Book Page's, and no Sync
+    local bo = O.boActive()
     if cfg.hero_pills and bookOnDevice(book) then
         icons[#icons + 1] = makeIconButton(ICON_REMOVE, function() removeFromDevice(book) end)
-        icons[#icons + 1] = makeIconButton(ICON_ORBIT, function() openInBookOrbit(book) end)
+        -- 2.2.14 (TK): Look › Hero Buttons › Book Icon Opens: BookOrbit (default) or the Book Page
+        if bo and cfg.hero_open == "bookpage" and O.HomeScreens and book.filepath then
+            icons[#icons + 1] = makeIconButton(ICON_BOOKPAGE, function() O.HomeScreens.openPage(book.filepath) end)
+        elseif bo then
+            icons[#icons + 1] = makeIconButton(ICON_ORBIT, function() openInBookOrbit(book) end)
+        elseif O.BookPage then
+            icons[#icons + 1] = makeIconButton(ICON_BOOKPAGE, function() openInBookOrbit(book) end)
+        end
     end
-    if cfg.hero_sync then
+    if cfg.hero_sync and bo then
         icons[#icons + 1] = makeIconButton(ICON_SYNC, syncBookOrbit)
     end
     if #icons == 0 then return nil end

@@ -3,7 +3,7 @@
 -- the left, the picked group's options on the right, each option in its own box, the
 -- window only as tall as it needs. The same rows as before (menuItems in orbitshelf_menu.lua):
 -- switches as switches, a value at the right, › for a page of its own (‹ Back). It stays
--- open until ✕ or Back (or sleep); a tap outside does nothing. Swipe left / right for the
+-- open until ✕, Back, a tap outside it (2.2.8, TK) or sleep. Swipe left / right for the
 -- next / last page or group, hold an option or a group for what it does. Edges and the
 -- picked group follow Look › Popup Style (Standard plain, Rainbow, Solid).
 local O = require("orbitshelf_core")
@@ -22,8 +22,11 @@ local SUB = C(0x33)
 
 local function px(v) return Screen:scaleBySize(v) end
 local function text(s, size, bold, colour, max_w)
-    return W("textwidget"):new{ text = s, face = Font:getFace("cfont", size), bold = bold, fgcolor = colour or INK,
+    local w = W("textwidget"):new{ text = s, face = Font:getFace("cfont", size), bold = bold, fgcolor = colour or INK,
         max_width = max_w }
+    -- 2.2.11: Translation Diagnostics notes a translated line that didn't fit (CUT)
+    if max_w and O.i18n and O.i18n.diagOn() then pcall(function() if w:isTruncated() then O.i18n.noteCut(s) end end) end
+    return w
 end
 
 -- the colours of the cards, one per group, in order
@@ -119,7 +122,7 @@ function Settings.show(items_fn)
         if not enabled(it) then return end
         local sub = pageOf(it)
         if sub then
-            stack[#stack + 1] = { title = (nameValue(it)), items = sub, page = 1, hue = hue }
+            stack[#stack + 1] = { title = (nameValue(it)), items = sub, page = 1, hue = hue, src = it }
             return refresh()
         end
         if it.callback then call(it.callback, tm) end
@@ -212,6 +215,9 @@ function Settings.show(items_fn)
     local sel = 1 -- the picked group
     local GH, GGAP = px(40), px(6)
     local function readGroups()
+        -- 2.2.8 (TK): the picked group is kept by its name, so a switch that adds or drops a
+        -- group (Use BookOrbit) doesn't land you in another one
+        local was = cards and cards[sel] and cards[sel].title
         local items = call(items_fn) or {}
         cards, notes = {}, {}
         for i = 1, #items do
@@ -226,6 +232,9 @@ function Settings.show(items_fn)
                     notes[#notes + 1] = it
                 end
             end
+        end
+        if was then
+            for c = 1, #cards do if cards[c].title == was then sel = c break end end
         end
         sel = math.max(1, math.min(sel, #cards))
     end
@@ -297,6 +306,9 @@ function Settings.show(items_fn)
                 local card = cards[c]
                 local on = c == sel
                 local hue = styleHue(P, card.hue)
+                -- 2.2.6 (TK): the group's dot keeps its colour while Colour is on, whatever
+                -- Popup Style says (Standard makes the rest plain)
+                local dot = Sheet.pillsColoured and Sheet.pillsColoured(P) and (Sheet.solid(P) or P.hue(card.hue)) or nil
                 local t = text(card.title, 12, on, on and (hue and P.on or PAPER) or INK, left_w - px(40))
                 local g = Sheet.canvas(left_w, GH, function(bb, x, y)
                     local r = px(12)
@@ -305,7 +317,7 @@ function Settings.show(items_fn)
                         t:paintTo(bb, x + px(14), y + math.floor((GH - t:getSize().h) / 2))
                     else
                         bb:paintBorder(x, y, left_w, GH, px(1), P.colour and SOFT or INK, r)
-                        Sheet.roundFill(bb, x + px(12), y + math.floor(GH / 2) - px(4), px(8), px(8), px(4), hue or { v = INK })
+                        Sheet.roundFill(bb, x + px(12), y + math.floor(GH / 2) - px(4), px(8), px(8), px(4), dot or hue or { v = INK })
                         t:paintTo(bb, x + px(28), y + math.floor((GH - t:getSize().h) / 2))
                     end
                 end)
@@ -322,6 +334,11 @@ function Settings.show(items_fn)
             local per, head = select(2, budget())
             local list, title, hue
             if #stack > 1 then
+                -- 2.2.1: asked again each time (a list that changes, like the cards' order)
+                if top.src and top.src.sub_item_table_func then
+                    local fresh = pageOf(top.src)
+                    if fresh then top.items = fresh end
+                end
                 list, title, hue = top.items, top.title, top.hue or (card and card.hue)
             else
                 list = {}
@@ -334,7 +351,7 @@ function Settings.show(items_fn)
             local rg = VG:new{ align = "left" }
             -- the heading: ‹ Back on a page of its own, the name, a dash in the group's colour
             local hh = head - px(6)
-            local lab = text(string.upper(title), 11, true, SUB, right_w - px(140))
+            local lab = text(O.i18n.upper(title), 11, true, SUB, right_w - px(140))
             local back_t = #stack > 1 and text("‹ " .. _("Back"), 13, true, INK) or nil
             local back_w = back_t and (back_t:getSize().w + px(24)) or 0
             local dash = styleHue(P, hue)
@@ -393,6 +410,7 @@ function Settings.show(items_fn)
         local s = content()
         -- 2.1.36 (TK): compact, as tall as its content (the same for every group)
         s.cancel, s.modal, s.full = false, true, false
+        s.outside_closes = true
         -- swipe left: the next page (or group); right: the last page, back out of a page, or the last group
         s.on_swipe = function(dir)
             local top = stack[#stack]

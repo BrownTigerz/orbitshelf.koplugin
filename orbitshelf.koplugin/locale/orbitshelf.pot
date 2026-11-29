@@ -1,0 +1,7325 @@
+# OrbitShelf translation: template
+# The English lines. Copy to <language>.po (pt_BR.po, de.po, …) and fill in msgstr.
+# Keep %1 %2 … exactly; \n is a new line. An empty msgstr shows the English.
+msgid ""
+msgstr ""
+"Project-Id-Version: OrbitShelf 2.2.11\n"
+"POT-Creation-Date: 2026-11-27 18:00+0000\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: _meta.lua:3 orbitshelf_bookpage.lua:667 orbitshelf_homescreens.lua:291 orbitshelf_menu.lua:1299 orbitshelf_menu.lua:1357 orbitshelf_menu.lua:1371 …
+msgid "OrbitShelf"
+msgstr ""
+
+#: _meta.lua:4
+msgid "BookOrbit shelves inside Bookshelf: your whole BookOrbit library on the shelf, Series / Authors / Genres, download and remove, Offline Library, footer critter."
+msgstr ""
+
+#: main.lua:224 orbitshelf_setup.lua:185
+msgid "this device"
+msgstr ""
+
+#: main.lua:230
+msgid "OrbitShelf: Reading Stats · %1"
+msgstr ""
+
+#: main.lua:231
+msgid "OrbitShelf: Reading Stats · BookOrbit"
+msgstr ""
+
+#: main.lua:232
+msgid "OrbitShelf: All Time · %1"
+msgstr ""
+
+#: main.lua:233
+msgid "OrbitShelf: All Time · BookOrbit"
+msgstr ""
+
+#: main.lua:250
+msgid "Open a book first."
+msgstr ""
+
+#: main.lua:266 main.lua:274
+msgid "BookOrbit is off: Settings › Advanced › Use BookOrbit."
+msgstr ""
+
+#: orbitshelf_alltime.lua:407
+msgid "morning"
+msgstr ""
+
+#: orbitshelf_alltime.lua:407
+msgid "afternoon"
+msgstr ""
+
+#: orbitshelf_alltime.lua:407
+msgid "evening"
+msgstr ""
+
+#: orbitshelf_alltime.lua:408
+msgid "night"
+msgstr ""
+
+#: orbitshelf_alltime.lua:582
+msgid "All Your Reading"
+msgstr ""
+
+#: orbitshelf_alltime.lua:582
+msgid "your reading so far, the books, Your Year"
+msgstr ""
+
+#: orbitshelf_alltime.lua:583
+msgid "Time · Days · Books · Pages"
+msgstr ""
+
+#: orbitshelf_alltime.lua:583 orbitshelf_stats.lua:1556
+msgid "four small tiles"
+msgstr ""
+
+#: orbitshelf_alltime.lua:584
+msgid "Months · This Week"
+msgstr ""
+
+#: orbitshelf_alltime.lua:584
+msgid "the months ring and this week's bars"
+msgstr ""
+
+#: orbitshelf_alltime.lua:585
+msgid "Moments · Books"
+msgstr ""
+
+#: orbitshelf_alltime.lua:585
+msgid "best day, longest read, your books"
+msgstr ""
+
+#: orbitshelf_alltime.lua:586
+msgid "Authors · Genres · Habits"
+msgstr ""
+
+#: orbitshelf_alltime.lua:586 orbitshelf_stats.lua:1559
+msgid "three small tiles"
+msgstr ""
+
+#: orbitshelf_alltime.lua:592 orbitshelf_bookcards.lua:437
+msgid "Classic"
+msgstr ""
+
+#: orbitshelf_alltime.lua:592
+msgid "The five cards from 2.2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:594
+msgid "Quick Look"
+msgstr ""
+
+#: orbitshelf_alltime.lua:594
+msgid "One page: the totals, your streak, this week"
+msgstr ""
+
+#: orbitshelf_alltime.lua:596 orbitshelf_alltime.lua:611 orbitshelf_stats.lua:1945 orbitshelf_stats.lua:1974 orbitshelf_stats.lua:3107
+msgid "Habits"
+msgstr ""
+
+#: orbitshelf_alltime.lua:596
+msgid "Building a routine: streaks, when and how long you read"
+msgstr ""
+
+#: orbitshelf_alltime.lua:598 orbitshelf_alltime.lua:608 orbitshelf_alltime.lua:610 orbitshelf_menu.lua:844 orbitshelf_stats.lua:3689
+msgid "Books"
+msgstr ""
+
+#: orbitshelf_alltime.lua:598
+msgid "What you read: records, milestones, finishing, series, authors"
+msgstr ""
+
+#: orbitshelf_alltime.lua:601 orbitshelf_bookcards.lua:442 orbitshelf_menu.lua:299
+msgid "Everything"
+msgstr ""
+
+#: orbitshelf_alltime.lua:601
+msgid "Every card that has something to show"
+msgstr ""
+
+#: orbitshelf_alltime.lua:605 orbitshelf_bookpage.lua:682 orbitshelf_rings.lua:1631 orbitshelf_setup.lua:238 orbitshelf_setup.lua:267 orbitshelf_stats.lua:3168
+msgid "All Time"
+msgstr ""
+
+#: orbitshelf_alltime.lua:608
+msgid "Time"
+msgstr ""
+
+#: orbitshelf_alltime.lua:608 orbitshelf_rings.lua:1504
+msgid "Days"
+msgstr ""
+
+#: orbitshelf_alltime.lua:608 orbitshelf_rings.lua:1501 orbitshelf_stats.lua:3690
+msgid "Pages"
+msgstr ""
+
+#: orbitshelf_alltime.lua:609
+msgid "Months"
+msgstr ""
+
+#: orbitshelf_alltime.lua:609
+msgid "This Week"
+msgstr ""
+
+#: orbitshelf_alltime.lua:610 orbitshelf_stats.lua:1973 orbitshelf_stats.lua:3067
+msgid "Moments"
+msgstr ""
+
+#: orbitshelf_alltime.lua:611 orbitshelf_source.lua:358 orbitshelf_source.lua:816 orbitshelf_source.lua:865 orbitshelf_source.lua:890 orbitshelf_stats.lua:3092
+msgid "Authors"
+msgstr ""
+
+#: orbitshelf_alltime.lua:611 orbitshelf_source.lua:359 orbitshelf_source.lua:817 orbitshelf_source.lua:865 orbitshelf_source.lua:891 orbitshelf_stats.lua:3101
+msgid "Genres"
+msgstr ""
+
+#: orbitshelf_alltime.lua:825
+msgid "Page %1 is full: %2 went to Page %3."
+msgstr ""
+
+#: orbitshelf_alltime.lua:880 orbitshelf_setup.lua:312
+msgid "Cards"
+msgstr ""
+
+#: orbitshelf_alltime.lua:882
+msgid "Preview"
+msgstr ""
+
+#: orbitshelf_alltime.lua:884 orbitshelf_alltime.lua:914 orbitshelf_theme.lua:123
+msgid "Presets"
+msgstr ""
+
+#: orbitshelf_alltime.lua:895 orbitshelf_alltime.lua:904
+msgid "in use"
+msgstr ""
+
+#: orbitshelf_alltime.lua:896
+msgid "Use"
+msgstr ""
+
+#: orbitshelf_alltime.lua:904 orbitshelf_theme.lua:74 orbitshelf_theme.lua:124
+msgid "Custom"
+msgstr ""
+
+#: orbitshelf_alltime.lua:904
+msgid "Your own cards"
+msgstr ""
+
+#: orbitshelf_alltime.lua:907
+msgid "Undo last preset"
+msgstr ""
+
+#: orbitshelf_alltime.lua:915
+msgid "Presets · tap Use: your pages change at once"
+msgstr ""
+
+#: orbitshelf_alltime.lua:929
+msgid "Page %1 · the stats page"
+msgstr ""
+
+#: orbitshelf_alltime.lua:929 orbitshelf_setup.lua:467
+msgid "Page %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:930 orbitshelf_alltime.lua:1098 orbitshelf_alltime.lua:1146
+msgid "full"
+msgstr ""
+
+#: orbitshelf_alltime.lua:930 orbitshelf_alltime.lua:1098
+msgid "room for 1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:930 orbitshelf_alltime.lua:1098
+msgid "room"
+msgstr ""
+
+#: orbitshelf_alltime.lua:954 orbitshelf_menu.lua:298 orbitshelf_menu.lua:305 orbitshelf_menu.lua:330 orbitshelf_menu.lua:383 orbitshelf_menu.lua:1223 …
+msgid "Off"
+msgstr ""
+
+#: orbitshelf_alltime.lua:954
+msgid "1 card"
+msgstr ""
+
+#: orbitshelf_alltime.lua:954
+msgid "%1 cards"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1038 orbitshelf_alltime.lua:1098 orbitshelf_alltime.lua:1221
+msgid "always first"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1055
+msgid "Half"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1055
+msgid "Full"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1074
+msgid "on · nothing to show yet"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1084 orbitshelf_atcards.lua:1453 orbitshelf_stats.lua:1065
+msgid "%1 of %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1089
+msgid "switch a card on or off, ↑ ↓ to move it"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1099
+msgid "Page %1 · %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1146
+msgid "half"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1196
+msgid "↑ Up"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1198
+msgid "↓ Down"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1202
+msgid "New page"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1202
+msgid "Page %1 ›"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1210
+msgid "Full width"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1210
+msgid "Half width"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1216
+msgid "Hide"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1221
+msgid "half width"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1221 orbitshelf_alltime.lua:1221
+msgid "full width"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1222
+msgid "tap it again to let go"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1236
+msgid "No cards here."
+msgstr ""
+
+#: orbitshelf_alltime.lua:1244
+msgid "Page %1 of %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1248
+msgid "how the pages look now · tap a card to find it on Cards"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1250
+msgid "Edit Cards"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1250 orbitshelf_alltime.lua:1501 orbitshelf_atcards.lua:1157 orbitshelf_atcards.lua:1264 orbitshelf_bookcards.lua:731 orbitshelf_bulk.lua:795 …
+msgid "%1 · %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1340
+msgid "All your reading"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1341 orbitshelf_bookcards.lua:691 orbitshelf_stats.lua:1066
+msgid "since %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1343 orbitshelf_rings.lua:430 orbitshelf_rings.lua:692 orbitshelf_rings.lua:722 orbitshelf_rings.lua:1723
+msgid "%1 days read"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1343
+msgid "%1 books opened"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1355 orbitshelf_rings.lua:822
+msgid "Your Year ›"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1356 orbitshelf_rings.lua:1511 orbitshelf_stats.lua:2099
+msgid "Finished %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1358
+msgid "Reading %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1372
+msgid "now %1%"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1481 orbitshelf_rings.lua:1730 orbitshelf_stats.lua:1064 orbitshelf_stats.lua:1773
+msgid "TIME"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1481 orbitshelf_stats.lua:1064
+msgid "%1 a reading day"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1482 orbitshelf_stats.lua:1065 orbitshelf_stats.lua:1775
+msgid "DAYS"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1482 orbitshelf_stats.lua:1775
+msgid "days read"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1483 orbitshelf_alltime.lua:1625 orbitshelf_alltime.lua:1656 orbitshelf_atcards.lua:1148
+msgid "BOOKS"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1483
+msgid "finished · %1 reading"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1485
+msgid "PAGES"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1486 orbitshelf_atcards.lua:847 orbitshelf_atcards.lua:1385 orbitshelf_atcards.lua:1386 orbitshelf_bookcards.lua:569 orbitshelf_bookcards.lua:569 …
+msgid "%1 pages an hour"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1486
+msgid "read"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1486
+msgid "not on BookOrbit"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1504
+msgid "your biggest month"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1505
+msgid "this month %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1506
+msgid "MONTHS · %1"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1528
+msgid "month"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1528
+msgid "months"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Mon"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Tue"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Wed"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Thu"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Fri"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Sat"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1542 orbitshelf_atcards.lua:49 orbitshelf_atcards.lua:1239 orbitshelf_stats.lua:1455 orbitshelf_stats.lua:1525
+msgid "Sun"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1543 orbitshelf_rings.lua:800 orbitshelf_rings.lua:1725 orbitshelf_stats.lua:1824
+msgid "THIS WEEK"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1578
+msgid "Best day: %1, %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1582
+msgid "Longest read: %1, %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1587
+msgid "%1 days in a row, %2–%3"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1589
+msgid "Fastest: %1 in %2 days"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1591
+msgid "Most in one go: %1, %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1593
+msgid "%1 finished since %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1594 orbitshelf_alltime.lua:1701 orbitshelf_atcards.lua:25 orbitshelf_bulk.lua:187 orbitshelf_bulk.lua:756 orbitshelf_bulkpick.lua:34 …
+msgid "1 book"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1594 orbitshelf_alltime.lua:1701 orbitshelf_atcards.lua:25 orbitshelf_bulk.lua:187 orbitshelf_bulk.lua:756 orbitshelf_bulkpick.lua:34 …
+msgid "%1 books"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1601 orbitshelf_stats.lua:1863
+msgid "MOMENTS"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1617
+msgid "1 book finished"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1617 orbitshelf_atcards.lua:135
+msgid "%1 books finished"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1647 orbitshelf_stats.lua:1881
+msgid "Longest: %1, %2"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1705
+msgid "AUTHORS"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1709
+msgid "GENRES"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1710
+msgid "%1 of %2 finished"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1717
+msgid "%1 next"
+msgstr ""
+
+#: orbitshelf_alltime.lua:1718 orbitshelf_stats.lua:1950
+msgid "HABITS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Sundays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Mondays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Tuesdays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Wednesdays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Thursdays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Fridays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:50
+msgid "Saturdays"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Sunday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Monday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Tuesday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Wednesday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Thursday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Friday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:51
+msgid "Saturday"
+msgstr ""
+
+#: orbitshelf_atcards.lua:52 orbitshelf_atcards.lua:744 orbitshelf_stats.lua:2143
+msgid "1 day"
+msgstr ""
+
+#: orbitshelf_atcards.lua:52 orbitshelf_atcards.lua:744 orbitshelf_atcards.lua:1367 orbitshelf_atcards.lua:1368 orbitshelf_atcards.lua:1373 orbitshelf_atcards.lua:1383 …
+msgid "%1 days"
+msgstr ""
+
+#: orbitshelf_atcards.lua:122 orbitshelf_atcards.lua:780 orbitshelf_atcards.lua:1150 orbitshelf_atcards.lua:1176 orbitshelf_bookcards.lua:682 orbitshelf_bookpage.lua:797 …
+msgid "%1 pages"
+msgstr ""
+
+#: orbitshelf_atcards.lua:125 orbitshelf_atcards.lua:785 orbitshelf_atcards.lua:1181
+msgid "%1 hours"
+msgstr ""
+
+#: orbitshelf_atcards.lua:128
+msgid "%1 reading days"
+msgstr ""
+
+#: orbitshelf_atcards.lua:134
+msgid "First book finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:438
+msgid "this year, from BookOrbit"
+msgstr ""
+
+#: orbitshelf_atcards.lua:759
+msgid "Records"
+msgstr ""
+
+#: orbitshelf_atcards.lua:759 orbitshelf_stats.lua:2118
+msgid "RECORDS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:760
+msgid "Longest sitting, biggest day and week, fastest and longest book"
+msgstr ""
+
+#: orbitshelf_atcards.lua:765 orbitshelf_atcards.lua:1144
+msgid "In one go"
+msgstr ""
+
+#: orbitshelf_atcards.lua:766 orbitshelf_atcards.lua:1145
+msgid "In a day"
+msgstr ""
+
+#: orbitshelf_atcards.lua:767 orbitshelf_atcards.lua:1146
+msgid "In a week"
+msgstr ""
+
+#: orbitshelf_atcards.lua:767 orbitshelf_atcards.lua:1146
+msgid "from %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:768
+msgid "Fastest book"
+msgstr ""
+
+#: orbitshelf_atcards.lua:769
+msgid "tap for the top sittings, days and weeks"
+msgstr ""
+
+#: orbitshelf_atcards.lua:772
+msgid "Milestones"
+msgstr ""
+
+#: orbitshelf_atcards.lua:772
+msgid "MILESTONES"
+msgstr ""
+
+#: orbitshelf_atcards.lua:773
+msgid "Pages as books of War and Peace, and the next round number"
+msgstr ""
+
+#: orbitshelf_atcards.lua:781
+msgid "%1 of War and Peace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:782 orbitshelf_atcards.lua:1178
+msgid "About one War and Peace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:782 orbitshelf_atcards.lua:1178
+msgid "War and Peace %1 times over"
+msgstr ""
+
+#: orbitshelf_atcards.lua:783 orbitshelf_atcards.lua:1184
+msgid "pages"
+msgstr ""
+
+#: orbitshelf_atcards.lua:786 orbitshelf_atcards.lua:1184
+msgid "hours"
+msgstr ""
+
+#: orbitshelf_atcards.lua:788
+msgid "%1 %2 to %3"
+msgstr ""
+
+#: orbitshelf_atcards.lua:791
+msgid "%1 of the way"
+msgstr ""
+
+#: orbitshelf_atcards.lua:794 orbitshelf_atcards.lua:1227
+msgid "Streaks"
+msgstr ""
+
+#: orbitshelf_atcards.lua:794
+msgid "STREAKS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:795
+msgid "Days in a row: now, your longest, and this month"
+msgstr ""
+
+#: orbitshelf_atcards.lua:798
+msgid "1 day so far"
+msgstr ""
+
+#: orbitshelf_atcards.lua:798 orbitshelf_rings.lua:1550
+msgid "%1 days in a row"
+msgstr ""
+
+#: orbitshelf_atcards.lua:798
+msgid "No streak right now"
+msgstr ""
+
+#: orbitshelf_atcards.lua:799
+msgid "Longest %1 · %2 of %3 days this month"
+msgstr ""
+
+#: orbitshelf_atcards.lua:800
+msgid "read today to keep it going"
+msgstr ""
+
+#: orbitshelf_atcards.lua:807
+msgid "Reading Clock"
+msgstr ""
+
+#: orbitshelf_atcards.lua:807
+msgid "READING CLOCK"
+msgstr ""
+
+#: orbitshelf_atcards.lua:808
+msgid "When you read: each weekday by the hour"
+msgstr ""
+
+#: orbitshelf_atcards.lua:811 orbitshelf_atcards.lua:1271
+msgid "%1 around %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:812
+msgid "your most common time to read"
+msgstr ""
+
+#: orbitshelf_atcards.lua:812
+msgid "%1 is your biggest day"
+msgstr ""
+
+#: orbitshelf_atcards.lua:816
+msgid "Year vs Year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:816
+msgid "YEAR VS YEAR"
+msgstr ""
+
+#: orbitshelf_atcards.lua:817
+msgid "This year so far against last year by the same day"
+msgstr ""
+
+#: orbitshelf_atcards.lua:820
+msgid "%1% more than last year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:820
+msgid "%1% less than last year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:822
+msgid "%1 so far · %2 by now last year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:823
+msgid "%1 finished · %2 by now last year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:836
+msgid "Pace Trend"
+msgstr ""
+
+#: orbitshelf_atcards.lua:836
+msgid "PACE TREND"
+msgstr ""
+
+#: orbitshelf_atcards.lua:837
+msgid "Pages an hour, month by month"
+msgstr ""
+
+#: orbitshelf_atcards.lua:841 orbitshelf_atcards.lua:1315
+msgid "%1% faster than the months before"
+msgstr ""
+
+#: orbitshelf_atcards.lua:842 orbitshelf_atcards.lua:1316
+msgid "%1% slower than the months before"
+msgstr ""
+
+#: orbitshelf_atcards.lua:843
+msgid "Fastest month: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:855
+msgid "Sitting Lengths"
+msgstr ""
+
+#: orbitshelf_atcards.lua:855
+msgid "SITTING LENGTHS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:856
+msgid "Quick dips, medium and long sittings, and your usual one"
+msgstr ""
+
+#: orbitshelf_atcards.lua:860
+msgid "Usually %1 a sitting"
+msgstr ""
+
+#: orbitshelf_atcards.lua:860
+msgid "Mostly quick dips"
+msgstr ""
+
+#: orbitshelf_atcards.lua:861
+msgid "%1 sittings · %2 quick dips"
+msgstr ""
+
+#: orbitshelf_atcards.lua:871
+msgid "under 10m · 10–30m · 30m+"
+msgstr ""
+
+#: orbitshelf_atcards.lua:876
+msgid "Finish Rate"
+msgstr ""
+
+#: orbitshelf_atcards.lua:876
+msgid "FINISH RATE"
+msgstr ""
+
+#: orbitshelf_atcards.lua:877
+msgid "Books started against finished, and where you usually stop"
+msgstr ""
+
+#: orbitshelf_atcards.lua:880
+msgid "%1 of the %2 books you started"
+msgstr ""
+
+#: orbitshelf_atcards.lua:881
+msgid "You usually stop around %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:882
+msgid "%1 half-read"
+msgstr ""
+
+#: orbitshelf_atcards.lua:883 orbitshelf_atcards.lua:1289
+msgid "%1 finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:887
+msgid "Time to Finish"
+msgstr ""
+
+#: orbitshelf_atcards.lua:887
+msgid "TIME TO FINISH"
+msgstr ""
+
+#: orbitshelf_atcards.lua:888
+msgid "How many days a book usually takes; the quickest and slowest"
+msgstr ""
+
+#: orbitshelf_atcards.lua:892
+msgid "Quickest: %1 in %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:893
+msgid "Slowest: %1 in %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:894
+msgid "Usually %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:894
+msgid "%1 timed so far"
+msgstr ""
+
+#: orbitshelf_atcards.lua:897
+msgid "Long vs Short"
+msgstr ""
+
+#: orbitshelf_atcards.lua:897
+msgid "LONG VS SHORT"
+msgstr ""
+
+#: orbitshelf_atcards.lua:898
+msgid "Books of 400+ pages against ones under 250"
+msgstr ""
+
+#: orbitshelf_atcards.lua:901
+msgid "finished, of the ones you started"
+msgstr ""
+
+#: orbitshelf_atcards.lua:902
+msgid "Long ones take %1, short %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:903
+msgid "Long %1 · short %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:906 orbitshelf_source.lua:357 orbitshelf_source.lua:815 orbitshelf_source.lua:865 orbitshelf_source.lua:889
+msgid "Series"
+msgstr ""
+
+#: orbitshelf_atcards.lua:906
+msgid "SERIES"
+msgstr ""
+
+#: orbitshelf_atcards.lua:907
+msgid "Series you've started or finished, and the next one (BookOrbit's library)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:910 orbitshelf_atcards.lua:1394
+msgid "%1 read · %2 finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:911 orbitshelf_atcards.lua:1395
+msgid "Next: #%1 %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:912
+msgid "%1 series in all"
+msgstr ""
+
+#: orbitshelf_atcards.lua:916
+msgid "Comebacks"
+msgstr ""
+
+#: orbitshelf_atcards.lua:916
+msgid "COMEBACKS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:917
+msgid "Books you came back to after a month or more, and re-reads"
+msgstr ""
+
+#: orbitshelf_atcards.lua:924
+msgid "Back to %1 after %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:925
+msgid "%1 picked up again after a month or more"
+msgstr ""
+
+#: orbitshelf_atcards.lua:928
+msgid "Read again: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:929
+msgid "%1 read again"
+msgstr ""
+
+#: orbitshelf_atcards.lua:934
+msgid "Author Loyalty"
+msgstr ""
+
+#: orbitshelf_atcards.lua:934
+msgid "AUTHOR LOYALTY"
+msgstr ""
+
+#: orbitshelf_atcards.lua:935
+msgid "How much of your reading your top 3 authors take; new authors this year (from 8 books on)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:941
+msgid "Top 3 authors: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:942
+msgid "%1 new this year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:942
+msgid "1 author"
+msgstr ""
+
+#: orbitshelf_atcards.lua:942 orbitshelf_bulkpick.lua:224 orbitshelf_bulkpick.lua:296
+msgid "%1 authors"
+msgstr ""
+
+#: orbitshelf_atcards.lua:955
+msgid "Where You Read"
+msgstr ""
+
+#: orbitshelf_atcards.lua:955
+msgid "WHERE YOU READ"
+msgstr ""
+
+#: orbitshelf_atcards.lua:956
+msgid "BookOrbit's sources: this device, the web, other apps"
+msgstr ""
+
+#: orbitshelf_atcards.lua:962 orbitshelf_atcards.lua:965 orbitshelf_atcards.lua:1191 orbitshelf_bookcards.lua:419 orbitshelf_bookcards.lua:420 orbitshelf_stats.lua:2518
+msgid "%1 %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:968
+msgid "Goal"
+msgstr ""
+
+#: orbitshelf_atcards.lua:968
+msgid "GOAL"
+msgstr ""
+
+#: orbitshelf_atcards.lua:969
+msgid "Your BookOrbit reading goal against your pace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:973
+msgid "%1 of %2 books"
+msgstr ""
+
+#: orbitshelf_atcards.lua:975 orbitshelf_rings.lua:1859
+msgid "Goal reached"
+msgstr ""
+
+#: orbitshelf_atcards.lua:975
+msgid "%1 ahead of pace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:976
+msgid "%1 behind pace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:976
+msgid "On pace for %1 this year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:986
+msgid "Notes and Words"
+msgstr ""
+
+#: orbitshelf_atcards.lua:986
+msgid "NOTES AND WORDS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:987
+msgid "Highlights, notes and words looked up, and the books with the most"
+msgstr ""
+
+#: orbitshelf_atcards.lua:991 orbitshelf_bookcards.lua:332 orbitshelf_bookcards.lua:635 orbitshelf_bookmore.lua:120 orbitshelf_bookmore.lua:366 orbitshelf_stats.lua:811 …
+msgid "%1 highlights"
+msgstr ""
+
+#: orbitshelf_atcards.lua:992
+msgid "%1 words"
+msgstr ""
+
+#: orbitshelf_atcards.lua:994
+msgid "Most highlighted: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:995
+msgid "%1 words looked up this year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:999 orbitshelf_stats.lua:3768 orbitshelf_xray.lua:543
+msgid "ReadMastery"
+msgstr ""
+
+#: orbitshelf_atcards.lua:999
+msgid "READMASTERY"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1000
+msgid "Your level and XP, and achievements month by month"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1004 orbitshelf_atcards.lua:1509 orbitshelf_xray.lua:423
+msgid "Level %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1004
+msgid "%1 achievements"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1005 orbitshelf_atcards.lua:1494 orbitshelf_atcards.lua:1521 orbitshelf_xray.lua:629
+msgid "%1 XP"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1005
+msgid "%1 achievements this year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1149
+msgid "Fastest: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1150
+msgid "Longest finished: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1151
+msgid "Most time: %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1153
+msgid "LONGEST SITTINGS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1160
+msgid "BIGGEST DAYS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1166
+msgid "BIGGEST WEEKS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1169
+msgid "Week of %1 · %2 days"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1177
+msgid "%1 of the way through War and Peace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1179
+msgid "(%1 pages)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1183
+msgid "NEXT"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1184 orbitshelf_rings.lua:1856
+msgid "books finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1185
+msgid "reading days"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1191 orbitshelf_atcards.lua:1453 orbitshelf_stats.lua:1072 orbitshelf_stats.lua:1779
+msgid "%1 to go"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1196
+msgid "REACHED"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1207 orbitshelf_bulk.lua:708
+msgid "Now"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1207
+msgid "read today"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1207
+msgid "read today to keep it"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1207
+msgid "no streak"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1208
+msgid "Longest"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1209
+msgid "This month"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1209
+msgid "of %1 so far"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1213
+msgid "THE LAST %1 WEEKS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1213
+msgid "%1 WEEKS, %2 WEEKS BACK"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1214
+msgid "‹ older"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1215
+msgid "newer ›"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1257
+msgid "a run of dots is a streak · ring: today"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1259
+msgid "LONGEST STREAKS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1264
+msgid "now"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1272
+msgid "your most common time to read · a bigger square: more reading"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1275 orbitshelf_bookcards.lua:608
+msgid "BY WEEKDAY"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1281 orbitshelf_atcards.lua:1447
+msgid "%1 · %2%"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1287 orbitshelf_atcards.lua:1288
+msgid "%1 days · %2 finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1288
+msgid "%1 by now"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1289
+msgid "All %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1290 orbitshelf_atcards.lua:1456
+msgid "MONTH BY MONTH"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1309
+msgid "green %1 · blue %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1314
+msgid "%1 pages an hour lately"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1325
+msgid "EACH MONTH"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1329
+msgid "%1 an hour · %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1335
+msgid "Dips"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1335
+msgid "%1 under 10 min"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1336 orbitshelf_menu.lua:969 orbitshelf_menu.lua:972
+msgid "Medium"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1336
+msgid "%1 of 10–45 min"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1337
+msgid "Long"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1337
+msgid "%1 over 45 min"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1339
+msgid "Your usual sitting is %1 · %2 sittings in all (a break of 10 minutes starts a new one)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1341 orbitshelf_rings.lua:1731
+msgid "LONGEST"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1352
+msgid "Started"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1352
+msgid "books, 30 min or more"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1353 orbitshelf_atcards.lua:1453 orbitshelf_bulkpick.lua:219 orbitshelf_homescreens.lua:140
+msgid "Finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1354
+msgid "Put down"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1354
+msgid "usually, when you stop"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1356
+msgid "HALF-READ (NOT OPENED IN 30 DAYS)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1359
+msgid "%1% · %2"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1366
+msgid "Usually"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1366
+msgid "Timed"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1366
+msgid "%1 timed"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1366
+msgid "so far"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1367
+msgid "Quickest"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1368
+msgid "Slowest"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1369
+msgid "QUICKEST FIRST"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1379
+msgid "%1 started · %2 finished"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1380
+msgid "Long (400+ pages)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1381
+msgid "Short (under 250)"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1382
+msgid "HOW THEY GO"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1383
+msgid "Long books take"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1384
+msgid "Short books take"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1385
+msgid "Pace in long books"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1386
+msgid "Pace in short books"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1394
+msgid "%1 in BookOrbit"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1406
+msgid "PICKED UP AGAIN"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1409
+msgid "after %1 days"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1413
+msgid "READ AGAIN"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1416
+msgid "finished %1 times"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1416
+msgid "%1 days after finishing"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1423
+msgid "Your top 3 authors: %1% of your reading"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1424
+msgid "by time read"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1424
+msgid "by books"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1425
+msgid "TOP AUTHORS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1433
+msgid "NEW THIS YEAR"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1442 orbitshelf_bookcards.lua:726 orbitshelf_rings.lua:1552
+msgid "Mostly %1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1443
+msgid "all your reading, from BookOrbit"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1444
+msgid "SOURCES"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1453
+msgid "goal reached"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1454 orbitshelf_bookcards.lua:260 orbitshelf_bookcards.lua:569
+msgid "Pace"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1454
+msgid "+%1"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1454 orbitshelf_stats.lua:2432
+msgid "ahead"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1454
+msgid "behind"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1455
+msgid "On pace for"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1455
+msgid "%1 days left"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1466
+msgid "%1 a month keeps you on track"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1471 orbitshelf_bookmore.lua:146 orbitshelf_bookmore.lua:365
+msgid "Highlights"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1471
+msgid "%1 with notes"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1472
+msgid "Words"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1472
+msgid "looked up"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1473 orbitshelf_atcards.lua:1496
+msgid "This year"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1473
+msgid "words"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1475
+msgid "MOST HIGHLIGHTED"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1478
+msgid "%1 · %2 notes"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1482
+msgid "MOST WORDS LOOKED UP"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1489
+msgid "highlights: the books in your history"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1494
+msgid "Level"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1495
+msgid "Achievements"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1495
+msgid "in all"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1496
+msgid "unlocked"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1497
+msgid "ACHIEVEMENTS BY MONTH"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1506
+msgid "LEVELS"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1513
+msgid "LATEST"
+msgstr ""
+
+#: orbitshelf_atcards.lua:1520
+msgid "MOST XP FROM"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:129
+msgid "Mornings"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:129
+msgid "Afternoons"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:129
+msgid "Evenings"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:129
+msgid "Nights"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:226
+msgid "unknown"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:255
+msgid "Vs Your Usual"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:255
+msgid "VS YOUR USUAL"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:256
+msgid "This book's pace, sittings and days against all your reading on this device"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:260 orbitshelf_bookcards.lua:581 orbitshelf_bookcards.lua:594
+msgid "%1 / hr"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:261 orbitshelf_bookcards.lua:263
+msgid "usual %1 · %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:261
+msgid "faster"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:261
+msgid "slower"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:262 orbitshelf_rings.lua:1505
+msgid "Sitting"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:263
+msgid "longer"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:263
+msgid "shorter"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:264
+msgid "Took"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:264 orbitshelf_bookcards.lua:575
+msgid "Days so far"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:265
+msgid "usual %1 to finish"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:266
+msgid "Rank"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:266
+msgid "most time of %1 books"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:267 orbitshelf_bookcards.lua:562
+msgid "against all your reading on this device"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:270
+msgid "Pace Through the Book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:270
+msgid "PACE THROUGH THE BOOK"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:271
+msgid "Pages an hour, chapter by chapter, up to where you are"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
+msgid "Faster in the second half"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
+msgid "Slower in the second half"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
+msgid "A steady pace"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:277
+msgid "pages an hour, chapter by chapter · fastest: chapter %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:291
+msgid "When You Read This One"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:291
+msgid "WHEN YOU READ THIS ONE"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:292
+msgid "The time of day and the weekday you read this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:296
+msgid "mostly %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:297 orbitshelf_bookcards.lua:601 orbitshelf_stats.lua:1949
+msgid "1 late night"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:297 orbitshelf_bookcards.lua:601 orbitshelf_stats.lua:1949
+msgid "%1 late nights"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:305 orbitshelf_bookcards.lua:622
+msgid "Breaks"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:305
+msgid "BREAKS"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:306
+msgid "Days off between your reading days in this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:310
+msgid "%1 off, %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:310
+msgid "No days off"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:311
+msgid "your longest break in this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:311
+msgid "read every day for %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:312
+msgid "%1 of %2 days read"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:327
+msgid "Highlight Map"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:327
+msgid "HIGHLIGHT MAP"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:328
+msgid "Where your highlights sit in the book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:332 orbitshelf_bookcards.lua:635 orbitshelf_bookmore.lua:120 orbitshelf_bookmore.lua:366 orbitshelf_stats.lua:811 orbitshelf_stats.lua:3762
+msgid "1 highlight"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:333
+msgid "most in %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:344
+msgid "Who Shows Up Where"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:344 orbitshelf_bookcards.lua:662
+msgid "WHO SHOWS UP WHERE"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:345
+msgid "X-Ray's people and where they appear, only up to your page"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:351
+msgid "%1, most"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:351
+msgid "X-Ray · up to your page"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:366
+msgid "Finish Forecast"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:366
+msgid "FINISH FORECAST"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:367
+msgid "When you'll likely finish at your pace"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:371
+msgid "%1 pages · %2 left"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:372 orbitshelf_stats.lua:2100
+msgid "Done around %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:388
+msgid "This vs Last Read"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:388
+msgid "THIS VS LAST READ"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:389
+msgid "When you read a book again: this read against the last"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:393 orbitshelf_bookcards.lua:691
+msgid "Read #%1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:393
+msgid "%1 so far · last time %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:394
+msgid "last read took %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:397
+msgid "Words From This Book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:397
+msgid "WORDS FROM THIS BOOK"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:398
+msgid "The words you looked up in this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:402 orbitshelf_bookcards.lua:702
+msgid "1 word looked up"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:402 orbitshelf_bookcards.lua:702
+msgid "%1 words looked up"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:403
+msgid "latest: %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:406
+msgid "Pictures Along the Book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:406
+msgid "PICTURES ALONG THE BOOK"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:407
+msgid "Glimpse's pictures, up to your page"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:410 orbitshelf_bookcards.lua:711
+msgid "1 picture so far"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:410 orbitshelf_bookcards.lua:711
+msgid "%1 pictures so far"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:411
+msgid "Glimpse · up to your page"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:411 orbitshelf_xray.lua:529
+msgid "%1 still ahead"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:414
+msgid "Where You Read It"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:414 orbitshelf_stats.lua:2173
+msgid "WHERE YOU READ IT"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:415
+msgid "Where your BookOrbit sessions for this book came from (2 places or more)"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:427
+msgid "This Book's Stats"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:434 orbitshelf_setup.lua:240 orbitshelf_setup.lua:268
+msgid "Book Stats"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:437
+msgid "The stats page as it was"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:438
+msgid "Progress"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:438
+msgid "How it's going: forecast, pace through the book, your usual, breaks"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:440
+msgid "Story"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:440
+msgid "The story so far, spoiler-free: who shows up, pictures, highlights, words"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:442
+msgid "Every card that has something for this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:565
+msgid "usual: %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:567
+msgid "THIS BOOK AND YOUR USUAL"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:571
+msgid "Usual sitting"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:573
+msgid "Time a reading day"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:575
+msgid "Days to finish"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:576
+msgid "Rank by time"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:576 orbitshelf_bookpage.lua:793
+msgid "#%1 of %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:578
+msgid "SAME AUTHOR"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:590
+msgid "pages an hour in each chapter you've read (%1 of %2)"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:591
+msgid "CHAPTER BY CHAPTER"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:594 orbitshelf_queue.lua:498
+msgid "%1. %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:600 orbitshelf_bookcards.lua:692
+msgid "%1, %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:601
+msgid "mostly %1 · %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:601
+msgid "never past 11 PM"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:602
+msgid "BY THE HOUR"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:620 orbitshelf_bookpage.lua:28 orbitshelf_bulkpick.lua:104 orbitshelf_bulkpick.lua:104 orbitshelf_bulkpick.lua:104 orbitshelf_extras.lua:26 …
+msgid "Read"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:620 orbitshelf_rings.lua:1736
+msgid "of %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:621
+msgid "Longest break"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:622
+msgid "of a day or more"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:624
+msgid "LONGEST BREAKS"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:636
+msgid "most in %1 (%2)"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:645
+msgid "start · your page (the dot) · end"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:647
+msgid "BY CHAPTER"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:653
+msgid "Chapter %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:660 orbitshelf_bookmore.lua:189
+msgid "%1 people met so far"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:661
+msgid "X-Ray · only up to your page · each mark is a page they're on"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:681
+msgid "Done around"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:682 orbitshelf_menu.lua:330 orbitshelf_menu.lua:1334
+msgid "Left"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:683
+msgid "A day"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:683
+msgid "at your pace"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:685
+msgid "from your pace and how often you've been reading it lately"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:692
+msgid "Last time"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:693
+msgid "EVERY READ"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:696
+msgid "Read #%1 · %2"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:703
+msgid "THE NEWEST"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:706
+msgid "from KOReader's vocabulary builder"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:712
+msgid "%1 still ahead (not shown: no spoilers)"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:713
+msgid "SO FAR"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:719 orbitshelf_bookmore.lua:132 orbitshelf_stats.lua:1911 orbitshelf_stats.lua:1915 orbitshelf_stats.lua:2456 orbitshelf_stats.lua:3737 …
+msgid "p. %1"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:721
+msgid "open Glimpse from the book's chip for the pictures themselves"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:727
+msgid "BookOrbit's sessions for this book"
+msgstr ""
+
+#: orbitshelf_bookcards.lua:728
+msgid "WHERE"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:106
+msgid "No bookmarks in this book yet."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:106
+msgid "No highlights in this book yet."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:111 orbitshelf_bookmore.lua:370 orbitshelf_stats.lua:815
+msgid "1 bookmark"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:111 orbitshelf_bookmore.lua:370 orbitshelf_stats.lua:815
+msgid "%1 bookmarks"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:121 orbitshelf_bookmore.lua:367 orbitshelf_stats.lua:812
+msgid "1 note"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:121 orbitshelf_bookmore.lua:367 orbitshelf_stats.lua:812
+msgid "%1 notes"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:122
+msgid "most on p. %1"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:131
+msgid "In %1"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:131
+msgid "Bookmark"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:134
+msgid "tap to open the book here"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:140 orbitshelf_bulkpick.lua:742 orbitshelf_setup.lua:363 orbitshelf_sheet.lua:732
+msgid "‹ Back"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:142 orbitshelf_bulkpick.lua:743 orbitshelf_sheet.lua:734
+msgid "More ›"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:146 orbitshelf_bookmore.lua:369
+msgid "Bookmarks"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:179 orbitshelf_xray.lua:500 orbitshelf_xray.lua:798
+msgid "Most time with"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:182
+msgid "Most time in"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:185 orbitshelf_bookmore.lua:189 orbitshelf_bookmore.lua:381 orbitshelf_stats.lua:823 orbitshelf_stats.lua:1974 orbitshelf_xray.lua:771 …
+msgid "X-Ray"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:186
+msgid "Open X-Ray"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:186 orbitshelf_xray.lua:772
+msgid "Fetch X-Ray"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:187
+msgid "Opens the book, then X-Ray's menu."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:187
+msgid "Not fetched for this book yet. Opens the book, then X-Ray's menu to fetch it."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:188 orbitshelf_bookmore.lua:399 orbitshelf_bookorbit.lua:1349 orbitshelf_extras.lua:194
+msgid "Open"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:188 orbitshelf_bookmore.lua:384 orbitshelf_xray.lua:773
+msgid "Fetch"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:238
+msgid "ShelfSync: waiting updates sent."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:238
+msgid "ShelfSync: nothing sent (no Wi-Fi, or nothing waiting)."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:271 orbitshelf_bookmore.lua:342
+msgid "linked"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:277
+msgid "Link this book to"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:277
+msgid "The book opens, then ShelfSync's Link."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:319
+msgid "Sync This Book"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:319 orbitshelf_bookmore.lua:331 orbitshelf_bookmore.lua:335
+msgid "Sync"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:320
+msgid "Opens the book, then sends its progress to %1."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:321
+msgid "Not linked on ShelfSync yet: link it below first."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:325
+msgid "Send Waiting Updates"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:325
+msgid "Send"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:326
+msgid "1 book waiting"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:326
+msgid "%1 books waiting"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:327
+msgid " (this one too)"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:327
+msgid "Nothing waiting · ShelfSync"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:331
+msgid "Sync With BookOrbit"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:332
+msgid "BookOrbit's library sync: your reading, progress and highlights, this book too."
+msgstr ""
+
+#: orbitshelf_bookmore.lua:343 orbitshelf_bookmore.lua:351
+msgid "not linked"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:346
+msgid "Link Book"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:346 orbitshelf_bookmore.lua:351 orbitshelf_bookmore.lua:359
+msgid "Link"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:351
+msgid "Hardcover · Bookshelf"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:351
+msgid "Change"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:365 orbitshelf_bookmore.lua:369 orbitshelf_bookmore.lua:384
+msgid "Show"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:366 orbitshelf_bookmore.lua:370
+msgid "none yet"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:382
+msgid "%1 people, %2 places so far"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:383
+msgid "fetched"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:383
+msgid "not fetched yet · opens the book, then X-Ray's menu"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:388 orbitshelf_bulk.lua:114
+msgid "This Book"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:398 orbitshelf_bulk.lua:795 orbitshelf_extras.lua:144 orbitshelf_extras.lua:235 orbitshelf_hero.lua:89
+msgid "Manage Downloads"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:398
+msgid "Running now · this shelf, the queue, the space"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:399
+msgid "This shelf's books, the queue, the space"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:403 orbitshelf_bookmore.lua:408 orbitshelf_settings.lua:405
+msgid "Settings"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:408
+msgid "Downloads And Settings"
+msgstr ""
+
+#: orbitshelf_bookmore.lua:411 orbitshelf_bulk.lua:742 orbitshelf_extras.lua:239 orbitshelf_stats.lua:3678
+msgid "This book"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:699
+msgid "Untitled"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1042
+msgid "No BookOrbit id"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1044 orbitshelf_extras.lua:46
+msgid "BookOrbit is not signed in"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1075
+msgid "Already downloading"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1082
+msgid "Set a download folder in BookOrbit first."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1084
+msgid "Couldn't download it."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1086 orbitshelf_bulk.lua:132 orbitshelf_queue.lua:86
+msgid "book"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1088
+msgid "Downloading %1"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1250
+msgid "Couldn't download it. Check Wi-Fi and try again."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1254
+msgid "Could not load book details"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1255
+msgid "No file this reader can open"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1256
+msgid "This BookOrbit version can't download from here."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1258
+msgid "No narration file for this book."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1261
+msgid "This BookOrbit server can't send the narration. Update BookOrbit, or set Downloads › Book Type to Text Only."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1265
+msgid "Not enough space: needs %1, %2 free"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1268
+msgid ""
+"Couldn't download it:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1270
+msgid "Cancelled"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1333
+msgid ""
+"Downloaded %1:\n"
+"• Text\n"
+"• With Narration"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1335
+msgid ""
+"Downloaded %1:\n"
+"• Text\n"
+"• Narration: none for this book"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1337
+msgid ""
+"Downloaded %1:\n"
+"• Text\n"
+"• Narration: failed"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1339
+msgid ""
+"Downloaded %1:\n"
+"• Text"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1342 orbitshelf_bookorbit.lua:1345
+msgid "Downloaded %1."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1343
+msgid "This book has no narration, so only the regular EPUB was downloaded."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1348
+msgid "Open it now?"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1350 orbitshelf_genres.lua:466 orbitshelf_menu.lua:118
+msgid "Later"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1451 orbitshelf_bookpage.lua:835 orbitshelf_bulk.lua:744 orbitshelf_extras.lua:210
+msgid "Not on this device"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1455
+msgid ""
+"Remove %1 from this device?\n"
+"\n"
+"It stays in BookOrbit."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1456 orbitshelf_bookorbit.lua:1538 orbitshelf_bookpage.lua:982 orbitshelf_bulk.lua:582 orbitshelf_bulk.lua:725 orbitshelf_extras.lua:198 …
+msgid "Remove"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1462
+msgid "Removed from device"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1528
+msgid "No finished books here that you haven't opened in %1 days."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1529
+msgid "No finished books on this device."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1535
+msgid "…and %1 more"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1537
+msgid ""
+"Remove %1 finished books from this device?\n"
+"\n"
+"%2\n"
+"\n"
+"They stay in BookOrbit."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1545
+msgid "Removed %1 books from this device."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1611 orbitshelf_bookorbit.lua:1667 orbitshelf_bulkpick.lua:802 orbitshelf_hero.lua:53
+msgid "Remove From Device"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1632 orbitshelf_bookorbit.lua:1658 orbitshelf_bookorbit.lua:1997 orbitshelf_extras.lua:219 orbitshelf_hero.lua:413 orbitshelf_homescreens.lua:290 …
+msgid "Book Page"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1641 orbitshelf_menu.lua:1235 orbitshelf_setup.lua:278 orbitshelf_setup.lua:310
+msgid "Reading Stats"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1794 orbitshelf_bookpage.lua:681 orbitshelf_hero.lua:421 orbitshelf_stats.lua:3166 orbitshelf_stats.lua:3689
+msgid "Book"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1888
+msgid "No description for this book."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1892
+msgid "No description saved: Wi-Fi is off"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1903
+msgid "No description in BookOrbit"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1937 orbitshelf_bookorbit.lua:1943
+msgid "Couldn't open your BookOrbit collections."
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1959 orbitshelf_bulkpick.lua:540 orbitshelf_extras.lua:188
+msgid "%1 #%2"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1961 orbitshelf_hero.lua:498 orbitshelf_source.lua:902 orbitshelf_source.lua:923
+msgid "Not On Device"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1968
+msgid "Not On Device · Queued"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1969 orbitshelf_bookpage.lua:952 orbitshelf_bulk.lua:729 orbitshelf_extras.lua:208 orbitshelf_queue.lua:510
+msgid "Remove From Queue"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1973
+msgid "Move To Top Of Queue"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1978 orbitshelf_bulk.lua:739 orbitshelf_extras.lua:214 orbitshelf_menu.lua:305 orbitshelf_menu.lua:1336
+msgid "Add To Queue"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1983 orbitshelf_bulk.lua:778 orbitshelf_extras.lua:204 orbitshelf_extras.lua:211
+msgid "Download Now"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1983 orbitshelf_bulk.lua:612 orbitshelf_bulk.lua:734 orbitshelf_extras.lua:211 orbitshelf_extras.lua:340 orbitshelf_hero.lua:70
+msgid "Download"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1988 orbitshelf_extras.lua:223 orbitshelf_hero.lua:94
+msgid "Open In BookOrbit"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:1992 orbitshelf_hero.lua:405
+msgid "Book Description"
+msgstr ""
+
+#: orbitshelf_bookorbit.lua:2006 orbitshelf_bulk.lua:566 orbitshelf_bulkpick.lua:416 orbitshelf_bulkpick.lua:783 orbitshelf_collections.lua:421 orbitshelf_collections.lua:457 …
+msgid "Cancel"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:28 orbitshelf_bulkpick.lua:104
+msgid "Skimmed"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:28 orbitshelf_bulkpick.lua:104 orbitshelf_extras.lua:24 orbitshelf_homescreens.lua:140 orbitshelf_rings.lua:637
+msgid "Reading"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:28 orbitshelf_bulkpick.lua:105
+msgid "Rereading"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:29 orbitshelf_bulkpick.lua:105 orbitshelf_extras.lua:25
+msgid "On Hold"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:29 orbitshelf_bulkpick.lua:105 orbitshelf_extras.lua:27
+msgid "Abandoned"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:29 orbitshelf_bulkpick.lua:105 orbitshelf_extras.lua:23
+msgid "Want To Read"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:29 orbitshelf_bulkpick.lua:106 orbitshelf_bulkpick.lua:106 orbitshelf_bulkpick.lua:289 orbitshelf_extras.lua:28 orbitshelf_homescreens.lua:141
+msgid "Unread"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:172
+msgid "On device"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:173 orbitshelf_bulk.lua:744 orbitshelf_extras.lua:203
+msgid "Queued"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:533
+msgid "On covers"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:534
+msgid "• Arrow: not on this device"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:535
+msgid "• Clock: waiting in the Queue (a download or a status, sent on the next Wi-Fi)"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:536
+msgid "• Bookshelf's own badges: progress bar, bookmark = reading, tick = read, pause = on hold"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:537
+msgid "In the series strip"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:538
+msgid "Under each book: its number and status (Read, Reading, On Hold, Want), and On device or Queued. This book's number is in bold. Arrows show when the series has more than 5."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:539
+msgid "On this page"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:540
+msgid "• Grey buttons don't apply to this book right now (Open and Remove need it on the device)."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:541
+msgid "• Tap a book in a strip to see it here; swipe the series strip (or the arrows) for more."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:542
+msgid "• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:681 orbitshelf_glimpse.lua:481 orbitshelf_rings.lua:1561 orbitshelf_stats.lua:3166
+msgid "Stats"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:700 orbitshelf_bookpage.lua:1403
+msgid ""
+"Reading Stats is off.\n"
+"\n"
+"Turn it on in OrbitShelf's Settings › Books › Book Page: Reading Stats."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:704 orbitshelf_bookpage.lua:1421 orbitshelf_stats.lua:2896
+msgid "No reading stats for this book yet (on this device or saved from BookOrbit)."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:733 orbitshelf_stats.lua:3189
+msgid "More ▾"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:833 orbitshelf_bookpage.lua:1020 orbitshelf_bulk.lua:744 orbitshelf_extras.lua:193
+msgid "On this device"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:863 orbitshelf_rings.lua:729
+msgid "finished %1"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:867
+msgid "last read %1"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:869
+msgid "last read %1 (BookOrbit)"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:871
+msgid "queued for Wi-Fi"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:874
+msgid "text only"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:874
+msgid "with narration"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:874
+msgid "text + with narration"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:876
+msgid "this book only: %1"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:876
+msgid "another file"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:910
+msgid "can't play"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:925
+msgid "Read-along"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:938
+msgid "can't open"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:946
+msgid "▶  Continue Reading"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:946
+msgid "▶  Start Reading"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:954
+msgid "Queue Download"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:954
+msgid "no Wi-Fi"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:957
+msgid "↓  Download"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:958
+msgid "↓  Download 2 files"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:978 orbitshelf_homescreens.lua:113 orbitshelf_menu.lua:187 orbitshelf_menu.lua:256
+msgid "Delete"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:986
+msgid "Unqueue"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:986 orbitshelf_bulk.lua:774 orbitshelf_hero.lua:65 orbitshelf_source.lua:363
+msgid "Queue"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:993 orbitshelf_bookpage.lua:997
+msgid "Status ▾"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:994 orbitshelf_bookpage.lua:998
+msgid "Collection +"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:995 orbitshelf_homescreens.lua:252
+msgid "Book menu…"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1001
+msgid "BookOrbit ↗"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1006 orbitshelf_menu.lua:893
+msgid "Text Only"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1006 orbitshelf_menu.lua:893
+msgid "With Narration"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1006 orbitshelf_menu.lua:225 orbitshelf_menu.lua:233 orbitshelf_menu.lua:727 orbitshelf_menu.lua:733 orbitshelf_menu.lua:893 …
+msgid "Both"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1006 orbitshelf_menu.lua:893
+msgid "Same As BookOrbit"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1013 orbitshelf_bookpage.lua:1025 orbitshelf_bulk.lua:605 orbitshelf_bulk.lua:786 orbitshelf_bulk.lua:795 orbitshelf_bulkpick.lua:778 …
+msgid "%1 free"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1014
+msgid "File"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1025 orbitshelf_menu.lua:896
+msgid "Book Type: %1"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1026
+msgid "tap a file: this book only"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1027
+msgid "Files"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1030
+msgid "BookOrbit's list of files shows here after the shelf next refreshes."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1157
+msgid "%1 of %2 read"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1158
+msgid "%1–%2 of %3"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1159 orbitshelf_bookpage.lua:1199
+msgid "Similar ›"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1172 orbitshelf_extras.lua:221
+msgid "Description"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1183 orbitshelf_bookpage.lua:1196
+msgid "Similar books"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1184
+msgid "‹ Series"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1184
+msgid "‹ More by"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1193
+msgid "More by %1"
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1265
+msgid "No description in this book's details."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1266
+msgid "Tap here to look up the description in BookOrbit."
+msgstr ""
+
+#: orbitshelf_bookpage.lua:1267
+msgid "No description saved (Offline Library keeps them)."
+msgstr ""
+
+#: orbitshelf_bulk.lua:116
+msgid "Search: %1"
+msgstr ""
+
+#: orbitshelf_bulk.lua:120 orbitshelf_menu.lua:980 orbitshelf_menu.lua:983 orbitshelf_setup.lua:166 orbitshelf_setup.lua:275 orbitshelf_setup.lua:303 …
+msgid "BookOrbit"
+msgstr ""
+
+#: orbitshelf_bulk.lua:163
+msgid "%1 were already on the device."
+msgstr ""
+
+#: orbitshelf_bulk.lua:166
+msgid "Not downloaded:"
+msgstr ""
+
+#: orbitshelf_bulk.lua:171
+msgid "… and %1 more"
+msgstr ""
+
+#: orbitshelf_bulk.lua:181
+msgid "Downloaded 1 book"
+msgstr ""
+
+#: orbitshelf_bulk.lua:181
+msgid "Downloaded %1 books"
+msgstr ""
+
+#: orbitshelf_bulk.lua:187
+msgid "%1 downloaded, stats saved for %2"
+msgstr ""
+
+#: orbitshelf_bulk.lua:194
+msgid "Bulk download stopped: %1"
+msgstr ""
+
+#: orbitshelf_bulk.lua:196
+msgid "Downloaded %1 of %2."
+msgstr ""
+
+#: orbitshelf_bulk.lua:206
+msgid ""
+"Bulk download stopped: %1.\n"
+"%2 of %3 downloaded."
+msgstr ""
+
+#: orbitshelf_bulk.lua:224 orbitshelf_extras.lua:210
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: orbitshelf_bulk.lua:226
+msgid "Downloading %1 of %2: %3"
+msgstr ""
+
+#: orbitshelf_bulk.lua:285
+msgid "Stopping after this book"
+msgstr ""
+
+#: orbitshelf_bulk.lua:309
+msgid ""
+"Bulk download paused while the device slept.\n"
+"%1 of %2 downloaded.\n"
+"\n"
+"Continue?"
+msgstr ""
+
+#: orbitshelf_bulk.lua:310 orbitshelf_collections.lua:456
+msgid "Continue"
+msgstr ""
+
+#: orbitshelf_bulk.lua:311 orbitshelf_bulk.lua:712 orbitshelf_bulkpick.lua:365
+msgid "Stop"
+msgstr ""
+
+#: orbitshelf_bulk.lua:362 orbitshelf_bulk.lua:485
+msgid "Checking sizes…"
+msgstr ""
+
+#: orbitshelf_bulk.lua:432 orbitshelf_bulkpick.lua:375
+msgid "Removed 1 book"
+msgstr ""
+
+#: orbitshelf_bulk.lua:432 orbitshelf_bulkpick.lua:375
+msgid "Removed %1 books"
+msgstr ""
+
+#: orbitshelf_bulk.lua:434
+msgid "Removed %1 of %2."
+msgstr ""
+
+#: orbitshelf_bulk.lua:434
+msgid "Not removed:"
+msgstr ""
+
+#: orbitshelf_bulk.lua:454
+msgid "No book here is on the device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:454
+msgid "Every book here is on the device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:487
+msgid "(tick some books)"
+msgstr ""
+
+#: orbitshelf_bulk.lua:489
+msgid "Remove 1 Book"
+msgstr ""
+
+#: orbitshelf_bulk.lua:489
+msgid "Remove %1 Books"
+msgstr ""
+
+#: orbitshelf_bulk.lua:491
+msgid "Download 1 Book"
+msgstr ""
+
+#: orbitshelf_bulk.lua:491
+msgid "Download %1 Books"
+msgstr ""
+
+#: orbitshelf_bulk.lua:495
+msgid "Select…"
+msgstr ""
+
+#: orbitshelf_bulk.lua:553
+msgid "All"
+msgstr ""
+
+#: orbitshelf_bulk.lua:559
+msgid "Finished Books (%1)"
+msgstr ""
+
+#: orbitshelf_bulk.lua:561
+msgid "Same Series"
+msgstr ""
+
+#: orbitshelf_bulk.lua:563
+msgid "Same Author"
+msgstr ""
+
+#: orbitshelf_bulk.lua:565 orbitshelf_source.lua:866
+msgid "None"
+msgstr ""
+
+#: orbitshelf_bulk.lua:567
+msgid "Select"
+msgstr ""
+
+#: orbitshelf_bulk.lua:580
+msgid "Remove 1 book from this device?"
+msgstr ""
+
+#: orbitshelf_bulk.lua:580
+msgid "Remove %1 books from this device?"
+msgstr ""
+
+#: orbitshelf_bulk.lua:581
+msgid "They stay in BookOrbit."
+msgstr ""
+
+#: orbitshelf_bulk.lua:598
+msgid "Not enough space: these need about %1 and %2 is free."
+msgstr ""
+
+#: orbitshelf_bulk.lua:601
+msgid "Download 1 book?"
+msgstr ""
+
+#: orbitshelf_bulk.lua:601
+msgid "Download %1 books?"
+msgstr ""
+
+#: orbitshelf_bulk.lua:604
+msgid "About %1"
+msgstr ""
+
+#: orbitshelf_bulk.lua:604
+msgid " (%1 without a size)"
+msgstr ""
+
+#: orbitshelf_bulk.lua:607
+msgid "%1 free on the device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:611
+msgid "They download one at a time. To stop, hold a book that isn't on the device and tap Stop Bulk Download."
+msgstr ""
+
+#: orbitshelf_bulk.lua:625
+msgid "1 book on this device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:625
+msgid "%1 books on this device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:627
+msgid "1 book not on this device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:627
+msgid "%1 books not on this device"
+msgstr ""
+
+#: orbitshelf_bulk.lua:630
+msgid "Bulk Remove: %1"
+msgstr ""
+
+#: orbitshelf_bulk.lua:630
+msgid "Bulk Download: %1"
+msgstr ""
+
+#: orbitshelf_bulk.lua:659
+msgid "Couldn't open the list."
+msgstr ""
+
+#: orbitshelf_bulk.lua:672
+msgid "Stop Bulk Download (%1 of %2)"
+msgstr ""
+
+#: orbitshelf_bulk.lua:679
+msgid "Bulk Download…"
+msgstr ""
+
+#: orbitshelf_bulk.lua:691
+msgid "Bulk Remove…"
+msgstr ""
+
+#: orbitshelf_bulk.lua:709
+msgid "Downloading %1 of %2"
+msgstr ""
+
+#: orbitshelf_bulk.lua:712 orbitshelf_bulkpick.lua:365
+msgid "Stopping…"
+msgstr ""
+
+#: orbitshelf_bulk.lua:755
+msgid "Many books"
+msgstr ""
+
+#: orbitshelf_bulk.lua:756
+msgid "This shelf · %1: %2"
+msgstr ""
+
+#: orbitshelf_bulk.lua:757
+msgid "%1 on this device · %2 not"
+msgstr ""
+
+#: orbitshelf_bulk.lua:760
+msgid "Bulk Download"
+msgstr ""
+
+#: orbitshelf_bulk.lua:763
+msgid "Bulk Remove"
+msgstr ""
+
+#: orbitshelf_bulk.lua:766
+msgid "Wi-Fi is off: picked books wait in the queue"
+msgstr ""
+
+#: orbitshelf_bulk.lua:775
+msgid "Nothing waiting"
+msgstr ""
+
+#: orbitshelf_bulk.lua:775
+msgid "1 book waiting for Wi-Fi"
+msgstr ""
+
+#: orbitshelf_bulk.lua:775
+msgid "%1 books waiting for Wi-Fi"
+msgstr ""
+
+#: orbitshelf_bulk.lua:785
+msgid "Storage"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:220
+msgid "Not opened in 6 months"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:221
+msgid "Not opened in a year"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:222
+msgid "Biggest files"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:222
+msgid "the %1 largest · %2"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:224 orbitshelf_bulkpick.lua:296
+msgid "By author"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:226 orbitshelf_bulkpick.lua:298
+msgid "By series"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:226 orbitshelf_bulkpick.lua:298
+msgid "%1 series"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:239
+msgid "By collection"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:239
+msgid "%1 collections"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:241
+msgid "Everything on this device"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:255
+msgid "This shelf"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:281
+msgid "Next in a series"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:288
+msgid "Reading in BookOrbit"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:294 orbitshelf_source.lua:355 orbitshelf_source.lua:813
+msgid "Recently added"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:309
+msgid "By genre"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:309
+msgid "%1 genres"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:310
+msgid "Everything not on this device"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:317
+msgid "Last opened"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:317
+msgid "Size"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:317 orbitshelf_bulkpick.lua:318
+msgid "Title"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:317 orbitshelf_bulkpick.lua:318
+msgid "Author"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:318 orbitshelf_collections.lua:517 orbitshelf_collections.lua:549
+msgid "Added"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:363
+msgid "Removing… %1 of %2"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:376
+msgid "%1 couldn't be removed."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:377
+msgid "Stopped: %1 not removed."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:405
+msgid "1 of these isn't in BookOrbit"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:405
+msgid "%1 of these aren't in BookOrbit"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:406
+msgid "Removing them deletes your only copy (and its highlights and notes)."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:408
+msgid "%1 are in BookOrbit: you can download them again any time."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:409
+msgid "Remove the %1 only"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:411
+msgid "Remove all %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:413
+msgid "They stay in BookOrbit: you can download them again any time."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:414
+msgid "Remove %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:418
+msgid "Remove %1?"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:531 orbitshelf_bulkpick.lua:600
+msgid "opened %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:531 orbitshelf_bulkpick.lua:600
+msgid "never opened"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:533
+msgid "added %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:626
+msgid "Nothing here."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:631
+msgid "‹"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:632 orbitshelf_glimpse.lua:401 orbitshelf_rings.lua:1603 orbitshelf_settings.lua:272 orbitshelf_xray.lua:622 orbitshelf_xray.lua:732
+msgid "%1 / %2"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:633
+msgid "›"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:635
+msgid "Select page"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:641
+msgid "Select all %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:648
+msgid "Remove %1 · %2"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:652
+msgid "Download %1"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:663
+msgid "Two columns"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:663
+msgid "Detailed"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:663
+msgid "Covers"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:669
+msgid "From: %1 ▾"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:674
+msgid "Sort: %1 ▾"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:681
+msgid "View: %1 ▾"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:705
+msgid "Also save their BookOrbit stats for offline"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:709
+msgid "tap a book to tick it · hold for its Book Page"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:747
+msgid "%1 · page %2 of %3"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:776
+msgid "%1 on this device · %2"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:777
+msgid "%1 not on this device"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:780
+msgid "⌕ Search title or author"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:782
+msgid "Search title or author"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:784
+msgid "Search"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:793
+msgid "“%1”"
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:801
+msgid "No books on this device."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:801
+msgid "Every BookOrbit book is on this device."
+msgstr ""
+
+#: orbitshelf_bulkpick.lua:802
+msgid "Download Books"
+msgstr ""
+
+#: orbitshelf_collections.lua:96
+msgid "Couldn't create koreader/orbitshelf_api_key.txt"
+msgstr ""
+
+#: orbitshelf_collections.lua:99
+msgid ""
+"API key file ready:\n"
+"%1\n"
+"\n"
+"Paste your bok_ key on the ENTER API KEY HERE line, save, unplug, then use Add To Collection or Set API Key…"
+msgstr ""
+
+#: orbitshelf_collections.lua:100
+msgid "Key file created"
+msgstr ""
+
+#: orbitshelf_collections.lua:105
+msgid ""
+"Add To Collection needs a BookOrbit API key.\n"
+"\n"
+"• Why: BookOrbit's KOReader sign-in can read your library and sync, but it cannot change collections. An API key with Read and write access can.\n"
+"\n"
+"• Create one: on the BookOrbit website go to Settings > You > API keys. Create a key, choose \"Read and write\", give it the permissions you want (or leave the defaults), and copy the key (it starts with bok_ and is shown only once).\n"
+"\n"
+"• How to get it onto the device (typing a long key on an e-reader is hard):\n"
+"  1. Easiest – over USB open koreader/orbitshelf_api_key.txt (OrbitShelf puts a ready template there). Paste the key on the marked line, save, unplug, then use Add To Collection or OrbitShelf → BookOrbit Account. The key is imported, encrypted, and that temp file is deleted.\n"
+"  2. Or open OrbitShelf > BookOrbit Account > Set API Key… and paste / type the key (a USB keyboard or clipboard paste helps a lot).\n"
+"\n"
+"• Storage: the key is encrypted (AES-256) in koreader/settings/orbitshelf_api_key.lua with the key material in orbitshelf_api_keyring.lua. That stops casual browsing of your files. It does not stop someone with full access to the device.\n"
+"\n"
+"• Backups: those two files are excluded from Patch Backup & Restore and normal device backups.\n"
+"\n"
+"• Shared with BookOrbit Tweaks: the same encrypted key is used by both if Tweaks is installed.\n"
+"\n"
+"• Remove it anytime: OrbitShelf > BookOrbit Account > Forget Saved API Key (or BookOrbit Tweaks > Forget Saved API Key).\n"
+msgstr ""
+
+#: orbitshelf_collections.lua:375
+msgid "API key imported from the temp file and encrypted. The temp file was removed."
+msgstr ""
+
+#: orbitshelf_collections.lua:375
+msgid "Key imported"
+msgstr ""
+
+#: orbitshelf_collections.lua:415
+msgid "BookOrbit API Key"
+msgstr ""
+
+#: orbitshelf_collections.lua:416
+msgid ""
+"Paste or type a key that starts with bok_.\n"
+"\n"
+"Easier over USB: put the key in koreader/orbitshelf_api_key.txt (a temp file OrbitShelf creates there). After you continue, it is imported, encrypted, and that file is deleted."
+msgstr ""
+
+#: orbitshelf_collections.lua:418
+msgid "bok_…"
+msgstr ""
+
+#: orbitshelf_collections.lua:422 orbitshelf_menu.lua:694
+msgid "Save"
+msgstr ""
+
+#: orbitshelf_collections.lua:430
+msgid "API key saved on this device (encrypted)."
+msgstr ""
+
+#: orbitshelf_collections.lua:430
+msgid "Key saved"
+msgstr ""
+
+#: orbitshelf_collections.lua:433
+msgid "Couldn't save the API key."
+msgstr ""
+
+#: orbitshelf_collections.lua:494
+msgid "Loading your collections…"
+msgstr ""
+
+#: orbitshelf_collections.lua:496
+msgid ""
+"Couldn't load your BookOrbit collections:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_collections.lua:508
+msgid "Removing…"
+msgstr ""
+
+#: orbitshelf_collections.lua:508 orbitshelf_collections.lua:544
+msgid "Adding…"
+msgstr ""
+
+#: orbitshelf_collections.lua:512
+msgid ""
+"Couldn't change the collection:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_collections.lua:516
+msgid "Removed from %1"
+msgstr ""
+
+#: orbitshelf_collections.lua:516 orbitshelf_collections.lua:549
+msgid "Added to %1"
+msgstr ""
+
+#: orbitshelf_collections.lua:517
+msgid "Removed"
+msgstr ""
+
+#: orbitshelf_collections.lua:524
+msgid "New Collection…"
+msgstr ""
+
+#: orbitshelf_collections.lua:530
+msgid "New collection"
+msgstr ""
+
+#: orbitshelf_collections.lua:532
+msgid "Name"
+msgstr ""
+
+#: orbitshelf_collections.lua:535
+msgid "Create"
+msgstr ""
+
+#: orbitshelf_collections.lua:539
+msgid "Creating…"
+msgstr ""
+
+#: orbitshelf_collections.lua:541
+msgid ""
+"Couldn't create the collection:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_collections.lua:546
+msgid ""
+"Made %1, but couldn't add the book:\n"
+"%2"
+msgstr ""
+
+#: orbitshelf_collections.lua:560
+msgid "Collections · %1"
+msgstr ""
+
+#: orbitshelf_collections.lua:592
+msgid "Loading…"
+msgstr ""
+
+#: orbitshelf_collections.lua:666
+msgid "Connecting to Wi-Fi…"
+msgstr ""
+
+#: orbitshelf_collections.lua:675
+msgid "Wi-Fi didn't connect. Try again in a moment."
+msgstr ""
+
+#: orbitshelf_collections.lua:690
+msgid "Saved BookOrbit API key removed from this device."
+msgstr ""
+
+#: orbitshelf_collections.lua:690
+msgid "API key forgotten"
+msgstr ""
+
+#: orbitshelf_collections.lua:698 orbitshelf_menu.lua:810
+msgid "About The API Key"
+msgstr ""
+
+#: orbitshelf_collections.lua:710
+msgid "BookOrbit is not signed in, so there is no server address to attach the key to."
+msgstr ""
+
+#: orbitshelf_collections.lua:715
+msgid ""
+"API key is active on this device (encrypted).\n"
+"\n"
+"To use a different key: Forget Saved API Key, then Set API Key… or Create API Key File."
+msgstr ""
+
+#: orbitshelf_collections.lua:716
+msgid "API key active"
+msgstr ""
+
+#: orbitshelf_core.lua:461 orbitshelf_menu.lua:723 orbitshelf_rings.lua:1633 orbitshelf_setup.lua:180
+msgid "This device"
+msgstr ""
+
+#: orbitshelf_extras.lua:62
+msgid "Marked %1"
+msgstr ""
+
+#: orbitshelf_extras.lua:66
+msgid "Couldn't save the reading status. Check Wi-Fi and try again."
+msgstr ""
+
+#: orbitshelf_extras.lua:81
+msgid "Don't Send %1"
+msgstr ""
+
+#: orbitshelf_extras.lua:81
+msgid "waiting for Wi-Fi"
+msgstr ""
+
+#: orbitshelf_extras.lua:88 orbitshelf_extras.lua:142 orbitshelf_extras.lua:231
+msgid "Reading Status"
+msgstr ""
+
+#: orbitshelf_extras.lua:98
+msgid "Don't Send %1 (Waiting For Wi-Fi)"
+msgstr ""
+
+#: orbitshelf_extras.lua:112
+msgid "Reading Status: %1"
+msgstr ""
+
+#: orbitshelf_extras.lua:124
+msgid "Reading Status…"
+msgstr ""
+
+#: orbitshelf_extras.lua:134
+msgid "More…"
+msgstr ""
+
+#: orbitshelf_extras.lua:139 orbitshelf_extras.lua:155 orbitshelf_extras.lua:227
+msgid "Add To Collection"
+msgstr ""
+
+#: orbitshelf_extras.lua:146 orbitshelf_extras.lua:241
+msgid "More"
+msgstr ""
+
+#: orbitshelf_extras.lua:207 orbitshelf_queue.lua:505
+msgid "Move To Top"
+msgstr ""
+
+#: orbitshelf_extras.lua:231
+msgid "Reading Status · Queued"
+msgstr ""
+
+#: orbitshelf_extras.lua:238
+msgid "Get it"
+msgstr ""
+
+#: orbitshelf_extras.lua:336
+msgid "You finished %1."
+msgstr ""
+
+#: orbitshelf_extras.lua:336
+msgid "You finished the book."
+msgstr ""
+
+#: orbitshelf_extras.lua:338
+msgid ""
+"Next in %1: #%2 %3 (not on this device).\n"
+"\n"
+"Download it?"
+msgstr ""
+
+#: orbitshelf_extras.lua:341
+msgid "Not Now"
+msgstr ""
+
+#: orbitshelf_footer.lua:198
+msgid "Close Bookshelf"
+msgstr ""
+
+#: orbitshelf_footer.lua:354
+msgid "this shelf"
+msgstr ""
+
+#: orbitshelf_footer.lua:360
+msgid "Page %d of %d · %s"
+msgstr ""
+
+#: orbitshelf_footer.lua:368 orbitshelf_footer.lua:626
+msgid "Page %d of %d."
+msgstr ""
+
+#: orbitshelf_footer.lua:369
+msgid "%d books on %s"
+msgstr ""
+
+#: orbitshelf_footer.lua:370
+msgid "You're on page %d."
+msgstr ""
+
+#: orbitshelf_footer.lua:371
+msgid "Browsing %1."
+msgstr ""
+
+#: orbitshelf_footer.lua:371
+msgid "Page %d / %d"
+msgstr ""
+
+#: orbitshelf_footer.lua:373
+msgid "Books %d–%d of %d."
+msgstr ""
+
+#: orbitshelf_footer.lua:374
+msgid "Page %d · %s"
+msgstr ""
+
+#: orbitshelf_footer.lua:376
+msgid "Page 1. The very beginning."
+msgstr ""
+
+#: orbitshelf_footer.lua:377
+msgid "Page %d. That's the last one!"
+msgstr ""
+
+#: orbitshelf_footer.lua:388
+msgid "Page %d. The books are behaving."
+msgstr ""
+
+#: orbitshelf_footer.lua:389
+msgid "I judge books by their covers. Sorry."
+msgstr ""
+
+#: orbitshelf_footer.lua:390
+msgid "Browsing is just reading's warm-up."
+msgstr ""
+
+#: orbitshelf_footer.lua:391
+msgid "Another page, another maybe."
+msgstr ""
+
+#: orbitshelf_footer.lua:392
+msgid "%1 sends its regards."
+msgstr ""
+
+#: orbitshelf_footer.lua:393
+msgid "Tap me again. I have opinions."
+msgstr ""
+
+#: orbitshelf_footer.lua:394
+msgid "Somebody has to keep the spines in line."
+msgstr ""
+
+#: orbitshelf_footer.lua:395
+msgid "Page %d of %d. Still counting."
+msgstr ""
+
+#: orbitshelf_footer.lua:396
+msgid "No dust here. I checked."
+msgstr ""
+
+#: orbitshelf_footer.lua:397
+msgid "You can't read them all tonight. Try anyway."
+msgstr ""
+
+#: orbitshelf_footer.lua:398
+msgid "Every one of these started as someone's idea."
+msgstr ""
+
+#: orbitshelf_footer.lua:399
+msgid "That cover is doing a lot of work."
+msgstr ""
+
+#: orbitshelf_footer.lua:400
+msgid "Shelves don't judge. I do, a little."
+msgstr ""
+
+#: orbitshelf_footer.lua:401
+msgid "Pick one. The others will understand."
+msgstr ""
+
+#: orbitshelf_footer.lua:402
+msgid "%1 again? Loyal."
+msgstr ""
+
+#: orbitshelf_footer.lua:403
+msgid "Page one. Where every good pile starts."
+msgstr ""
+
+#: orbitshelf_footer.lua:404
+msgid "Last page. The shelf ran out before the books did."
+msgstr ""
+
+#: orbitshelf_footer.lua:405
+msgid "%d pages of shelf. Brave."
+msgstr ""
+
+#: orbitshelf_footer.lua:406
+msgid "Tiny shelf. Very curated."
+msgstr ""
+
+#: orbitshelf_footer.lua:407
+msgid "Empty shelf. So much potential."
+msgstr ""
+
+#: orbitshelf_footer.lua:408
+msgid "%d books. Bold of you to keep browsing."
+msgstr ""
+
+#: orbitshelf_footer.lua:410
+msgid "Browsing at this hour? Respect."
+msgstr ""
+
+#: orbitshelf_footer.lua:411
+msgid "Morning browse. Tea first?"
+msgstr ""
+
+#: orbitshelf_footer.lua:412
+msgid "One more chapter, you said."
+msgstr ""
+
+#: orbitshelf_footer.lua:455
+msgid "%s is %d%% done. One more push?"
+msgstr ""
+
+#: orbitshelf_footer.lua:457
+msgid "Back to %s? You're %d%% in."
+msgstr ""
+
+#: orbitshelf_footer.lua:460
+msgid "%s is on hold. It misses you."
+msgstr ""
+
+#: orbitshelf_footer.lua:463
+msgid "%s #%s is still unread."
+msgstr ""
+
+#: orbitshelf_footer.lua:465
+msgid "Start the %s series?"
+msgstr ""
+
+#: orbitshelf_footer.lua:467
+msgid "%s by %s. Still unread."
+msgstr ""
+
+#: orbitshelf_footer.lua:469
+msgid "Still unread: %s."
+msgstr ""
+
+#: orbitshelf_footer.lua:481
+msgid "Two by %s: %s or %s?"
+msgstr ""
+
+#: orbitshelf_footer.lua:485
+msgid "All read on this page. Impressive."
+msgstr ""
+
+#: orbitshelf_footer.lua:566
+msgid "p. %d/%d"
+msgstr ""
+
+#: orbitshelf_genres.lua:346 orbitshelf_genres.lua:373
+msgid "Saving library"
+msgstr ""
+
+#: orbitshelf_genres.lua:346 orbitshelf_genres.lua:373
+msgid "Building genres"
+msgstr ""
+
+#: orbitshelf_genres.lua:350
+msgid "Offline Library paused: Wi-Fi off"
+msgstr ""
+
+#: orbitshelf_genres.lua:351
+msgid "Genres paused: Wi-Fi off"
+msgstr ""
+
+#: orbitshelf_genres.lua:358
+msgid "%1: 0 of %2"
+msgstr ""
+
+#: orbitshelf_genres.lua:386 orbitshelf_menu.lua:107
+msgid "Offline Library ready"
+msgstr ""
+
+#: orbitshelf_genres.lua:386
+msgid "Genres ready"
+msgstr ""
+
+#: orbitshelf_genres.lua:411
+msgid "%1: %2 of %3"
+msgstr ""
+
+#: orbitshelf_genres.lua:421
+msgid "%1 paused: Wi-Fi off (%2/%3)"
+msgstr ""
+
+#: orbitshelf_genres.lua:464
+msgid ""
+"Genres need building first.\n"
+"\n"
+"BookOrbit doesn't send genres with its book lists, so each book's genres are looked up once: %1 books, about %2 min with Wi-Fi on. It runs in the background; the shelf fills in as it goes. Wi-Fi off pauses it, and it carries on when Wi-Fi is back."
+msgstr ""
+
+#: orbitshelf_genres.lua:465 orbitshelf_menu.lua:117
+msgid "Start"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:298
+msgid "map"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:298
+msgid "family tree"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:298
+msgid "picture"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:306
+msgid "After your page"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:309
+msgid "Map"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:309
+msgid "Family tree"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:309
+msgid "Picture"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:315
+msgid "still ahead"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:338 orbitshelf_glimpse.lua:425 orbitshelf_glimpse.lua:485 orbitshelf_stats.lua:829
+msgid "Glimpse"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:340
+msgid "Glimpse found no maps, family trees or pictures worth showing in this book."
+msgstr ""
+
+#: orbitshelf_glimpse.lua:341
+msgid "This book isn't an EPUB Glimpse can look through, or it couldn't be read."
+msgstr ""
+
+#: orbitshelf_glimpse.lua:348
+msgid "Pictures"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:349
+msgid "Maps"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:350
+msgid "Family trees"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:351
+msgid "Still ahead"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:405
+msgid "The whole book (Glimpse's Mode)."
+msgstr ""
+
+#: orbitshelf_glimpse.lua:406
+msgid "Up to your chapter. Gold edge: the one you looked at last. Tap one for full screen."
+msgstr ""
+
+#: orbitshelf_glimpse.lua:407
+msgid "Open the book once so OrbitShelf knows where you are; until then the pictures stay hidden."
+msgstr ""
+
+#: orbitshelf_glimpse.lua:413
+msgid "Full Screen"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:416 orbitshelf_glimpse.lua:591
+msgid "Open In Glimpse"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:419
+msgid "Show All (spoilers)"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:423
+msgid "whole book"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:423
+msgid "up to your chapter"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:424
+msgid "from Glimpse"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:427
+msgid "All pictures"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:427
+msgid "Up to your page"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:528
+msgid "%1 of %2 so far · about %3 into the book"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:529
+msgid "you looked here last"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:547
+msgid "WHERE THEY ARE IN THE BOOK"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:572
+msgid "you · %1%"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:582
+msgid "start"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:583
+msgid "end"
+msgstr ""
+
+#: orbitshelf_glimpse.lua:590
+msgid "Gallery"
+msgstr ""
+
+#: orbitshelf_hero.lua:59
+msgid "Remove Queue"
+msgstr ""
+
+#: orbitshelf_hero.lua:80
+msgid "Status · Queued"
+msgstr ""
+
+#: orbitshelf_hero.lua:80
+msgid "Status"
+msgstr ""
+
+#: orbitshelf_hero.lua:150
+msgid "BookOrbit lists refreshed"
+msgstr ""
+
+#: orbitshelf_hero.lua:153
+msgid "Syncing BookOrbit…"
+msgstr ""
+
+#: orbitshelf_hero.lua:155
+msgid "BookOrbit sync did not finish"
+msgstr ""
+
+#: orbitshelf_hero.lua:160
+msgid "Sync stopped: %1"
+msgstr ""
+
+#: orbitshelf_hero.lua:162
+msgid "BookOrbit synced"
+msgstr ""
+
+#: orbitshelf_hero.lua:168
+msgid "Sync could not start"
+msgstr ""
+
+#: orbitshelf_hero.lua:498
+msgid "Not On Device · Saved Offline"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:112
+msgid "Delete this book from the device?"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:138
+msgid "Reading status"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:141
+msgid "On hold"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:277 orbitshelf_homescreens.lua:292
+msgid "CyberUI ⇄"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:333 orbitshelf_homescreens.lua:346
+msgid "Aleph ⇄"
+msgstr ""
+
+#: orbitshelf_homescreens.lua:357
+msgid "Book Page ⇄"
+msgstr ""
+
+#: orbitshelf_menu.lua:55
+msgid "Clean Up Cache…"
+msgstr ""
+
+#: orbitshelf_menu.lua:56
+msgid "Old covers and leftovers go. The newest cover of each book is kept (at most 600). Half-finished downloads and deleted Side Panel downloads are removed. The saved BookOrbit lists are pulled fresh. Nothing you set changes, and nothing on your BookOrbit server."
+msgstr ""
+
+#: orbitshelf_menu.lua:60
+msgid ""
+"Clean up the cache?\n"
+"\n"
+"Old covers and leftovers go. Newest cover of each book is kept (at most 600). Half-finished downloads and deleted Side Panel downloads are removed. Nothing you set changes, and nothing on your BookOrbit server."
+msgstr ""
+
+#: orbitshelf_menu.lua:61
+msgid "Clean Up"
+msgstr ""
+
+#: orbitshelf_menu.lua:83
+msgid "Cache already clean"
+msgstr ""
+
+#: orbitshelf_menu.lua:92
+msgid "Cleaned: "
+msgstr ""
+
+#: orbitshelf_menu.lua:115
+msgid ""
+"Save the library for offline?\n"
+"\n"
+"Every BookOrbit book's cover and details (description, pages, genres) are saved on the device, not the books themselves: %1 books, about %2 MB, about %3 min with Wi-Fi on. It runs in the background. Wi-Fi off pauses it, and it carries on when Wi-Fi is back. New books are added when Wi-Fi comes on."
+msgstr ""
+
+#: orbitshelf_menu.lua:116
+msgid ""
+"Save the library for offline?\n"
+"\n"
+"Every BookOrbit book's cover and details are saved on the device, not the books themselves. It runs in the background with Wi-Fi on."
+msgstr ""
+
+#: orbitshelf_menu.lua:159 orbitshelf_menu.lua:448
+msgid "Offline Library"
+msgstr ""
+
+#: orbitshelf_menu.lua:162 orbitshelf_menu.lua:1098
+msgid "Keep Library Offline"
+msgstr ""
+
+#: orbitshelf_menu.lua:163
+msgid "Saves every BookOrbit book's cover and details (description, pages, published, genres) on the device, so the whole library shows on the shelf with Wi-Fi off. Books themselves are not downloaded: those still show Download. Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:175
+msgid ""
+"Turn off Offline Library?\n"
+"\n"
+"Keep the saved covers and details for later, or delete them?"
+msgstr ""
+
+#: orbitshelf_menu.lua:176
+msgid "Keep"
+msgstr ""
+
+#: orbitshelf_menu.lua:198
+msgid "Status: off"
+msgstr ""
+
+#: orbitshelf_menu.lua:201
+msgid "Status: saving, %1 of %2"
+msgstr ""
+
+#: orbitshelf_menu.lua:206
+msgid "Status: paused (Wi-Fi off), %1 left"
+msgstr ""
+
+#: orbitshelf_menu.lua:208
+msgid "Status: %1 of %2 books · %3 MB"
+msgstr ""
+
+#: orbitshelf_menu.lua:214
+msgid "Update Now"
+msgstr ""
+
+#: orbitshelf_menu.lua:215
+msgid "Pulls the library list fresh and saves any book that's new, changed, or still missing its cover or details. Needs Wi-Fi."
+msgstr ""
+
+#: orbitshelf_menu.lua:224 orbitshelf_menu.lua:232
+msgid "On Wi-Fi Connect"
+msgstr ""
+
+#: orbitshelf_menu.lua:224 orbitshelf_menu.lua:232
+msgid "On Refresh / Sync"
+msgstr ""
+
+#: orbitshelf_menu.lua:225 orbitshelf_menu.lua:233
+msgid "Off (Update Now only)"
+msgstr ""
+
+#: orbitshelf_menu.lua:226
+msgid "Check For New Books: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:228
+msgid "When Offline Library looks for new or changed books by itself. On Wi-Fi Connect: when KOReader starts and every time Wi-Fi connects (the default). On Refresh / Sync: when you tap the hero's Sync button or swipe down to refresh a BookOrbit shelf. Both. Off (Update Now only): never by itself; new books come in when you tap Update Now, the row below. A run that was cut short by Wi-Fi going off always finishes when it's back."
+msgstr ""
+
+#: orbitshelf_menu.lua:249
+msgid "Delete Offline Library…"
+msgstr ""
+
+#: orbitshelf_menu.lua:250
+msgid "Deletes the saved details and trims covers back to the usual (newest per book, at most 600), and turns Offline Library off. Books on the device are not touched."
+msgstr ""
+
+#: orbitshelf_menu.lua:255
+msgid ""
+"Delete the offline library?\n"
+"\n"
+"Saved covers and details go. Books on the device stay."
+msgstr ""
+
+#: orbitshelf_menu.lua:298 orbitshelf_menu.lua:608
+msgid "Popups"
+msgstr ""
+
+#: orbitshelf_menu.lua:298
+msgid "Popups + Shelf Pages"
+msgstr ""
+
+#: orbitshelf_menu.lua:299
+msgid "Custom (kept from 1.x)"
+msgstr ""
+
+#: orbitshelf_menu.lua:305 orbitshelf_menu.lua:1336
+msgid "Ask"
+msgstr ""
+
+#: orbitshelf_menu.lua:307
+msgid "Next Book In Series: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:308
+msgid "Finishing a BookOrbit book when the next one in its series isn't on the device. Ask: back on the home screen, you're asked whether to download it (nothing pops up inside the book). Add To Queue: no question, it goes into the Queue and downloads with Wi-Fi on (now, or at the next connect). Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:330 orbitshelf_menu.lua:1335
+msgid "Right"
+msgstr ""
+
+#: orbitshelf_menu.lua:330 orbitshelf_menu.lua:1335
+msgid "Bookshelf's Side"
+msgstr ""
+
+#: orbitshelf_menu.lua:343
+msgid "Close X: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:344
+msgid "The footer's hamburger becomes a close X: one tap closes Bookshelf, no menu first. Left or Right: that bottom corner. Bookshelf's Side: where Bookshelf's own Start menu sits. Off: Bookshelf's hamburger as usual."
+msgstr ""
+
+#: orbitshelf_menu.lua:376
+msgid "Home Button: Off"
+msgstr ""
+
+#: orbitshelf_menu.lua:377
+msgid "Home Button: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:377 orbitshelf_menu.lua:377 orbitshelf_menu.lua:388
+msgid "This Shelf"
+msgstr ""
+
+#: orbitshelf_menu.lua:379
+msgid "A house in the footer corner opposite the close X / hamburger. This Shelf: one tap back to page 1 of the shelf you're on (inside a folder it comes back out first). Or pick a shelf: always page 1 of that one. Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:405
+msgid "Open Bookshelf once to list its shelves"
+msgstr ""
+
+#: orbitshelf_menu.lua:420
+msgid "Getting Started"
+msgstr ""
+
+#: orbitshelf_menu.lua:420
+msgid ""
+"OrbitShelf puts your BookOrbit library inside Bookshelf.\n"
+"\n"
+"1. Sign in to BookOrbit (BookOrbit's own menu).\n"
+"2. Tools › OrbitShelf › Shelves › Use BookOrbit In Bookshelf.\n"
+"3. In Bookshelf's shelf editor, pick BookOrbit shelves: Recently Added, Authors, Series, Genres, Queue, Up Next and more.\n"
+"\n"
+"Tap a book on the device to open it. Tap one that isn't to see it in the hero (Download / Status / BookOrbit). Hold a book for its Book Page or the quick menu (Books › Hold A Book Opens)."
+msgstr ""
+
+#: orbitshelf_menu.lua:427 orbitshelf_menu.lua:1156
+msgid "Shelves"
+msgstr ""
+
+#: orbitshelf_menu.lua:427
+msgid ""
+"BookOrbit shelves come from your library list, saved on the device, so they open quickly and work offline.\n"
+"\n"
+"• Up Next: for every series you've started, the next book after the furthest one you've read or are reading. A series with a missing or doubled number is skipped.\n"
+"• Queue: books waiting to download. A reading status waiting for Wi-Fi shows on the book; Don't Send in its Reading Status drops it.\n"
+"• Return To: which shelf Bookshelf opens on after you close a book.\n"
+"• Search BookOrbit: search your BookOrbit library from Bookshelf's search."
+msgstr ""
+
+#: orbitshelf_menu.lua:433
+msgid ""
+"Hold a book (or pick Book Page from a book's menu) for its page. A book on this device: hold it for Bookshelf's book menu, then Book Page.\n"
+"\n"
+"• Top: Bulk Download, Bulk Remove, Help; where the book is and free space; X closes it.\n"
+"• Beside the cover: Download / Open, Reading Status / Collection, BookOrbit / Remove. A tall book has them under the cover.\n"
+"• The status line: Reading, progress, and when it was last read (this device's history or BookOrbit's). A book finished on this device shows when.\n"
+"• Tap the title for all of it, tap the description to read it all.\n"
+"• The bottom: the series, more by the author, or similar books. Similar books are one tap away (Similar ›, or swipe left past the series / More by); ‹ Series or a swipe right goes back. Covers show their status (Read, On Hold 30%…) and On device / Queued.\n"
+"• BookOrbit opens over the page; closing it comes back here. Sleep closes the page."
+msgstr ""
+
+#: orbitshelf_menu.lua:441
+msgid "Downloads And The Queue"
+msgstr ""
+
+#: orbitshelf_menu.lua:441
+msgid ""
+"With Wi-Fi off, Download becomes Queue and Reading Status changes are saved to send later. A clock mark shows queued books.\n"
+"\n"
+"The queue runs once, 15 seconds after Wi-Fi connects (or Download Queue Now): statuses first, then the books one at a time. A book that doesn't fit (50 MB kept free) stays queued with a note. Sleep pauses it.\n"
+"\n"
+"Bulk Download / Bulk Remove: tick books on the shelf. Bulk Remove › Select › Finished Books ticks only the finished ones.\n"
+"\n"
+"Remove Finished Books: removes the finished BookOrbit books you haven't opened here for a while (Not Opened For). It always asks first. Books stay in BookOrbit."
+msgstr ""
+
+#: orbitshelf_menu.lua:448
+msgid ""
+"Saves each book's details (description, pages, genres) so the Book Page and Genres work without Wi-Fi.\n"
+"\n"
+"Check For New Books: when it looks for new books by itself: on Wi-Fi connect, on Sync / a swipe-down refresh, both, or Off (Update Now only).\n"
+"\n"
+"Build / Rebuild Genres runs in the background and carries on after sleep."
+msgstr ""
+
+#: orbitshelf_menu.lua:453
+msgid "Look, Footer And Flashing"
+msgstr ""
+
+#: orbitshelf_menu.lua:453
+msgid ""
+"• Hero Buttons and their size: the hero's Download / Status / BookOrbit and the round icons.\n"
+"• Cover Marks: the Not On Device mark and the Queue clock; Mark Style picks how they look.\n"
+"• Colour: on, the buttons, the popups' sections, the Book Page's boxes and Settings are in colour; off (the default), everything is plain. Charts and rings keep their colours.\n"
+"• Colour Theme: the colours used (Vibrant, Pastel, Ocean, …, or your own).\n"
+"• Popup Style: the popups' edge: Standard, Rainbow or Solid (one colour you pick).\n"
+"• Screen Flashes: how each kind of screen refreshes to clear ghosting (Book Page, its changes, Hero, Popups, Shelf Pages, Stats Page, its changes): No Flash, Quick Flash or Full Flash.\n"
+"• Settings from anywhere: More ▾ › Settings on the Book Page opens the same Settings window. Groups on the left, their settings on the right; hold one for what it does.\n"
+"• A switch with a › has settings: tap its box to turn it on or off, tap its words for its settings.\n"
+"• Footer: the critter and what it says, the Close X, and the Home button."
+msgstr ""
+
+#: orbitshelf_menu.lua:462
+msgid "Something's Wrong"
+msgstr ""
+
+#: orbitshelf_menu.lua:462
+msgid ""
+"• Shelves empty: check BookOrbit's sign-in and Wi-Fi, then Sync. Saved lists still show offline.\n"
+"• A book missing: Sync, or Offline › Update Now.\n"
+"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 30 minutes after each start (off by itself after 3 days). Send crash.log.\n"
+"• Clean Up Cache frees cover space; covers come back when shown."
+msgstr ""
+
+#: orbitshelf_menu.lua:467
+msgid "What's New"
+msgstr ""
+
+#: orbitshelf_menu.lua:467
+msgid ""
+"2.2\n"
+"• Reading Stats (Books › Book Page: Reading Stats): Book | Stats | All Time at the top of the Book Page. Stats: one book's time, days, pace, calendar, chapters, moments, rewards (ReadMastery), X-Ray (or KOAssistant's) and Glimpse's pictures, spoiler-free. All Time: all your reading, with Your Year (its ring and its shelf: tap a spine for that book). From this Kobo or from BookOrbit; what's seen once works offline, and BookOrbit Account › Save All Stats For Offline saves it all at once.\n"
+"• Settings is a window: groups on the left, settings on the right, open until ✕.\n"
+"• Look: Colour (off: everything plain), Colour Theme, Popup Style (Standard, Rainbow or Solid) and Screen Flashes for each kind of screen.\n"
+"• More ▾ on the Book Page: sync, link, highlights, bookmarks, X-Ray and Manage Downloads in one popup.\n"
+"• Downloads › Book Type for read-along books (text only, with narration, both, or as BookOrbit).\n"
+"\n"
+"2.0\n"
+"• The Book Page: everything about a book on one page.\n"
+"• The Queue: downloads and reading statuses wait for Wi-Fi.\n"
+"• Up Next shelf, Similar books, status on covers, finished dates.\n"
+"• Remove Finished Books, and a Finished filter in Bulk Remove.\n"
+"• Settings regrouped (Shelves, Books, Downloads, Look, Offline, Footer, Advanced); Add To Collection, Reading Status and Bulk Download / Remove are always there.\n"
+"• This Help.\n"
+"\n"
+"Nothing you set was changed by the update."
+msgstr ""
+
+#: orbitshelf_menu.lua:524
+msgid "Help"
+msgstr ""
+
+#: orbitshelf_menu.lua:524
+msgid "How OrbitShelf works, one topic at a time."
+msgstr ""
+
+#: orbitshelf_menu.lua:537
+msgid "Tap the box to turn it on or off; tap the words for its settings."
+msgstr ""
+
+#: orbitshelf_menu.lua:561 orbitshelf_menu.lua:585
+msgid "No Flash"
+msgstr ""
+
+#: orbitshelf_menu.lua:561
+msgid "Quick Flash"
+msgstr ""
+
+#: orbitshelf_menu.lua:561
+msgid "Full Flash"
+msgstr ""
+
+#: orbitshelf_menu.lua:564
+msgid "%1: %2"
+msgstr ""
+
+#: orbitshelf_menu.lua:585
+msgid "Every Change"
+msgstr ""
+
+#: orbitshelf_menu.lua:585
+msgid "Every 4th Change"
+msgstr ""
+
+#: orbitshelf_menu.lua:585
+msgid "Every 6th Change"
+msgstr ""
+
+#: orbitshelf_menu.lua:588
+msgid "Screen Flashes"
+msgstr ""
+
+#: orbitshelf_menu.lua:589
+msgid "How each kind of screen refreshes, to clear e-ink ghosting: No Flash, Quick Flash (a quick blink, the popup only) or Full Flash (the whole screen). Changes: another book or Series ↔ Similar on the Book Page, a tile, card, month or the Device | BookOrbit switch on the stats page."
+msgstr ""
+
+#: orbitshelf_menu.lua:592
+msgid "The Book Page opening and closing. Full Flash by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:593
+msgid "Book Page Changes"
+msgstr ""
+
+#: orbitshelf_menu.lua:593
+msgid "Another book on the Book Page, Series ↔ Similar, a strip's swipe. Quick Flash by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:595
+msgid "Hero: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:596
+msgid "The hero showing another book: a quick flash every time, or every 4th or 6th time so most taps stay quick."
+msgstr ""
+
+#: orbitshelf_menu.lua:608
+msgid "OrbitShelf's popups opening and closing (More, Manage Downloads, a book's popup, Reading Status, …) and the older ones (Book Description, Bookshelf's book menu and shelf editor). Quick Flash by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:610
+msgid "Shelf Pages: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:611
+msgid "Every shelf page turn in Bookshelf."
+msgstr ""
+
+#: orbitshelf_menu.lua:619
+msgid "Stats Page"
+msgstr ""
+
+#: orbitshelf_menu.lua:619
+msgid "The stats page opening and closing. Full Flash by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:620
+msgid "Stats Page Changes"
+msgstr ""
+
+#: orbitshelf_menu.lua:620
+msgid "A tile or card, a month, Your Year, the Device | BookOrbit switch. Full Flash by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:643
+msgid "Automatic (KOReader's: %1)"
+msgstr ""
+
+#: orbitshelf_menu.lua:644 orbitshelf_setup.lua:288
+msgid "draft"
+msgstr ""
+
+#: orbitshelf_menu.lua:652
+msgid "Language: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:653
+msgid "The language OrbitShelf's words are in. Automatic uses KOReader's. A line with no translation shows in English. Draft: not checked by a native speaker yet. Changes after a restart. Translators: turn on Translation Diagnostics to see what's missing."
+msgstr ""
+
+#: orbitshelf_menu.lua:660 orbitshelf_menu.lua:662 orbitshelf_setup.lua:337
+msgid "OrbitShelf's language changes after a restart."
+msgstr ""
+
+#: orbitshelf_menu.lua:677
+msgid "Save All Stats For Offline"
+msgstr ""
+
+#: orbitshelf_menu.lua:678
+msgid "Save All Stats For Offline: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:680
+msgid "Fetches BookOrbit's stats for every book you've read there, and Your Year / All Time, and saves them on this device, so they all open with Wi-Fi off. Without this, each book's stats are saved the first time you look at them. Needs Wi-Fi; it takes a little while (one look-up per book). It only runs when you tap it."
+msgstr ""
+
+#: orbitshelf_menu.lua:689
+msgid "Turn Wi-Fi on first, then Save All Stats For Offline again."
+msgstr ""
+
+#: orbitshelf_menu.lua:693
+msgid ""
+"Save all stats for offline?\n"
+"\n"
+"BookOrbit's stats for every book you've read there, and your years, are fetched now and saved on this device. It takes a little while."
+msgstr ""
+
+#: orbitshelf_menu.lua:701
+msgid "Couldn't save the stats."
+msgstr ""
+
+#: orbitshelf_menu.lua:702
+msgid "Saved for offline: %1 books, %2 years."
+msgstr ""
+
+#: orbitshelf_menu.lua:714 orbitshelf_theme.lua:14
+msgid "Blue"
+msgstr ""
+
+#: orbitshelf_menu.lua:714 orbitshelf_theme.lua:14 orbitshelf_xray.lua:317
+msgid "Gold"
+msgstr ""
+
+#: orbitshelf_menu.lua:714 orbitshelf_theme.lua:14
+msgid "Green"
+msgstr ""
+
+#: orbitshelf_menu.lua:714 orbitshelf_theme.lua:15
+msgid "Orange"
+msgstr ""
+
+#: orbitshelf_menu.lua:714 orbitshelf_theme.lua:15
+msgid "Pink"
+msgstr ""
+
+#: orbitshelf_menu.lua:715 orbitshelf_theme.lua:14
+msgid "Purple"
+msgstr ""
+
+#: orbitshelf_menu.lua:715 orbitshelf_theme.lua:14
+msgid "Red"
+msgstr ""
+
+#: orbitshelf_menu.lua:715 orbitshelf_theme.lua:15
+msgid "Teal"
+msgstr ""
+
+#: orbitshelf_menu.lua:730
+msgid "Reading Stats Source: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:731
+msgid "Where Reading Stats, All Time and Your Year come from, and only that shows. This device: its own KOReader statistics only (no BookOrbit, no switch). BookOrbit: BookOrbit's reading sessions only (every device, listening too). Both (as before): a switch at the top to go back and forth; Your Year keeps its own side (tap its name on the year's page)."
+msgstr ""
+
+#: orbitshelf_menu.lua:740
+msgid "At The Bottom"
+msgstr ""
+
+#: orbitshelf_menu.lua:740
+msgid "At The Top"
+msgstr ""
+
+#: orbitshelf_menu.lua:740 orbitshelf_menu.lua:755 orbitshelf_menu.lua:758 orbitshelf_menu.lua:765 orbitshelf_menu.lua:768
+msgid "Hold Opens The Book Page"
+msgstr ""
+
+#: orbitshelf_menu.lua:745
+msgid "Book Page In The Book Menu: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:746
+msgid "KOReader's own book menu (holding a book in the file browser, Cover Browser or Project: Title). At The Bottom (as before): Book Page under KOReader's buttons. At The Top: the first row. Hold Opens The Book Page: holding a book goes straight to its Book Page; KOReader's menu is its Book menu… button. Folders always keep KOReader's menu. SimpleUI and Bookshelf have their own menus with the Book Page in them."
+msgstr ""
+
+#: orbitshelf_menu.lua:755
+msgid "CyberUI: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:755 orbitshelf_menu.lua:758
+msgid "Book Page Button"
+msgstr ""
+
+#: orbitshelf_menu.lua:756
+msgid "Holding a book in CyberUI. Book Page Button (the default): a Book Page tile in CyberUI's own sheet. Hold Opens The Book Page: straight to the Book Page; its CyberUI ⇄ button opens CyberUI's sheet."
+msgstr ""
+
+#: orbitshelf_menu.lua:765
+msgid "Aleph: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:765 orbitshelf_menu.lua:768
+msgid "Aleph's Page + Switch"
+msgstr ""
+
+#: orbitshelf_menu.lua:766
+msgid "Holding a book in Aleph. Aleph's Page + Switch (the default): Aleph's own book page stays, with a Book Page ⇄ button at its top to switch over (and Aleph ⇄ back). Hold Opens The Book Page: straight to the Book Page; Aleph ⇄ goes to Aleph's page."
+msgstr ""
+
+#: orbitshelf_menu.lua:774
+msgid "ZenOS: Plugin Actions"
+msgstr ""
+
+#: orbitshelf_menu.lua:775
+msgid "ZenOS has its own book menu: other plugins' rows (the Book Page among them) show when its Library › Context Menu › Plugin actions is on. It's off in ZenOS by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:777
+msgid "In ZenOS: Library › Context Menu › Plugin actions, on. The Book Page then shows when you hold a book."
+msgstr ""
+
+#: orbitshelf_menu.lua:790
+msgid "Sign in to BookOrbit first"
+msgstr ""
+
+#: orbitshelf_menu.lua:803
+msgid "BookOrbit Account · API key active"
+msgstr ""
+
+#: orbitshelf_menu.lua:805
+msgid "BookOrbit Account"
+msgstr ""
+
+#: orbitshelf_menu.lua:807
+msgid "The BookOrbit API key OrbitShelf uses for Add To Collection, BookOrbit's stats and Your Year (Settings > You > API keys on the website, Read and write). Saved on this device encrypted, shared with BookOrbit Tweaks. Easiest: Create API Key File, paste over USB, then Set API Key… (the file is deleted)."
+msgstr ""
+
+#: orbitshelf_menu.lua:815
+msgid "Create API Key File"
+msgstr ""
+
+#: orbitshelf_menu.lua:816
+msgid "Writes koreader/orbitshelf_api_key.txt (over USB). Paste your bok_ key on the marked line, then use Add To Collection or Set API Key… — the file is imported and deleted."
+msgstr ""
+
+#: orbitshelf_menu.lua:822
+msgid "Forget Saved API Key"
+msgstr ""
+
+#: orbitshelf_menu.lua:823
+msgid "Removes the API key from this device (encrypted). Shared with BookOrbit Tweaks. After this, Create API Key File or Set API Key… again."
+msgstr ""
+
+#: orbitshelf_menu.lua:829
+msgid "API Key Active"
+msgstr ""
+
+#: orbitshelf_menu.lua:830
+msgid "Set API Key…"
+msgstr ""
+
+#: orbitshelf_menu.lua:832
+msgid "When a key is saved: shows active. To change it, Forget first. When none: paste or type, or use Create API Key File over USB."
+msgstr ""
+
+#: orbitshelf_menu.lua:845
+msgid "Book Page: Reading Stats"
+msgstr ""
+
+#: orbitshelf_menu.lua:846
+msgid "The Book Page's Book | Stats switch: one screen of tiles (the book and where you are, time, days, pace, time left, Day by Day, this week, your reads, moments, chapters, pages you came back to, X-Ray, habits); tap a tile for its own page, and Your Year. From KOReader's statistics on this device, saved when a book closes; a book not read here shows BookOrbit's (saved per book). Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:854
+msgid "Hold A Book Opens: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:854 orbitshelf_menu.lua:860 orbitshelf_menu.lua:1233 orbitshelf_setup.lua:145
+msgid "Quick Menu"
+msgstr ""
+
+#: orbitshelf_menu.lua:856
+msgid "Holding a BookOrbit book that isn't on the device. Quick Menu (the default): the small popup with Download, Open In BookOrbit, Book Page and More. Book Page: the full page with the cover, details, buttons, files, the description and the series / more by the author; it works offline from what's saved."
+msgstr ""
+
+#: orbitshelf_menu.lua:869
+msgid "All Time Cards"
+msgstr ""
+
+#: orbitshelf_menu.lua:870
+msgid "Edit Cards: pick a preset (Classic, Quick Look, Habits, Books, Everything), or tap a card to pick it up and move it up or down, to another page, hide it, or make it half or full width. A card with nothing to show (BookOrbit's cards without BookOrbit, ReadMastery without it) stays hidden."
+msgstr ""
+
+#: orbitshelf_menu.lua:879
+msgid "Book Stats Cards"
+msgstr ""
+
+#: orbitshelf_menu.lua:880
+msgid "Edit Cards for a book's Stats page: the page as it was stays first; the newer cards (Vs Your Usual, Pace Through the Book, When You Read This One, Breaks, Highlight Map, Who Shows Up Where, Finish Forecast, This vs Last Read, Words, Pictures, Where You Read It) go on the pages after it. Pick a preset or move them yourself. A card with nothing for the book stays hidden; X-Ray and Glimpse only up to your page."
+msgstr ""
+
+#: orbitshelf_menu.lua:897
+msgid ""
+"Which kind of file a read-along book (an EPUB with the book's narration in it) downloads as, for every book. A book's own Files line on its Book Page can change it for that book only.\n"
+"\n"
+"Text Only: the book without the narration, small.\n"
+"With Narration: the book with its audio. Much bigger; KOReader itself doesn't play it.\n"
+"Both: the text-only copy, plus one with narration beside it. Removing the book removes both.\n"
+"Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB delivery."
+msgstr ""
+
+#: orbitshelf_menu.lua:919
+msgid "Remove Finished Books"
+msgstr ""
+
+#: orbitshelf_menu.lua:920
+msgid "Removes the BookOrbit books on this device that are finished (KOReader's own status, or Read / Skimmed in BookOrbit) and that you haven't opened here for a while. It lists them and asks first. They stay in BookOrbit."
+msgstr ""
+
+#: orbitshelf_menu.lua:926
+msgid "Not Opened For: %1 Days"
+msgstr ""
+
+#: orbitshelf_menu.lua:926
+msgid "Not Opened For: Any Time"
+msgstr ""
+
+#: orbitshelf_menu.lua:928
+msgid "Remove Now… only offers books you haven't opened on this device for this long. Any Time offers every finished book."
+msgstr ""
+
+#: orbitshelf_menu.lua:932
+msgid "%1 Days"
+msgstr ""
+
+#: orbitshelf_menu.lua:932
+msgid "Any Time"
+msgstr ""
+
+#: orbitshelf_menu.lua:938
+msgid "Remove Now…"
+msgstr ""
+
+#: orbitshelf_menu.lua:942
+msgid "Downloads"
+msgstr ""
+
+#: orbitshelf_menu.lua:948
+msgid "Page"
+msgstr ""
+
+#: orbitshelf_menu.lua:949
+msgid "Picks"
+msgstr ""
+
+#: orbitshelf_menu.lua:950
+msgid "Sayings"
+msgstr ""
+
+#: orbitshelf_menu.lua:951
+msgid "Witty"
+msgstr ""
+
+#: orbitshelf_menu.lua:954
+msgid "Footer"
+msgstr ""
+
+#: orbitshelf_menu.lua:955 orbitshelf_menu.lua:1249 orbitshelf_setup.lua:168
+msgid "Footer Critter"
+msgstr ""
+
+#: orbitshelf_menu.lua:956
+msgid "Your SimpleUI critter in place of the page numbers at the bottom. Tap it for another line; the left and right edges still turn the page. Its settings: what it says."
+msgstr ""
+
+#: orbitshelf_menu.lua:969 orbitshelf_menu.lua:972
+msgid "Large"
+msgstr ""
+
+#: orbitshelf_menu.lua:969 orbitshelf_menu.lua:971 orbitshelf_menu.lua:972
+msgid "Small"
+msgstr ""
+
+#: orbitshelf_menu.lua:971
+msgid "Button Size: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:980
+msgid "Book Icon Opens: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:982
+msgid "The middle icon on the hero of a book on this device: BookOrbit (as before) or its Book Page."
+msgstr ""
+
+#: orbitshelf_menu.lua:991
+msgid "Auto Black / White"
+msgstr ""
+
+#: orbitshelf_menu.lua:991
+msgid "Badge"
+msgstr ""
+
+#: orbitshelf_menu.lua:996 orbitshelf_menu.lua:1241 orbitshelf_setup.lua:170
+msgid "Cover Marks"
+msgstr ""
+
+#: orbitshelf_menu.lua:997
+msgid "A small mark on the bottom-left of a BookOrbit cover whose book isn't on the device, and a clock on a queued one. Covers view only. Its settings: Mark Style (Auto Black / White, or Badge). Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:1006 orbitshelf_menu.lua:1245 orbitshelf_setup.lua:161
+msgid "Hero Buttons"
+msgstr ""
+
+#: orbitshelf_menu.lua:1007
+msgid "On the hero of a BookOrbit book: Download (Queue with Wi-Fi off), Status and Manage Downloads for one not on the device; small Remove, Open In BookOrbit (or its Book Page) and Sync icons for one that is. Its settings: Button Size, Book Icon Opens."
+msgstr ""
+
+#: orbitshelf_menu.lua:1016 orbitshelf_menu.lua:1236 orbitshelf_setup.lua:222 orbitshelf_setup.lua:225
+msgid "Colour"
+msgstr ""
+
+#: orbitshelf_menu.lua:1017
+msgid "Colour on a colour screen: the pill buttons (Sync, Show, Book | Stats | All Time, Your Year, …), the popups' sections, the Book Page's boxes and this window, each in its own colour (or Solid's with Popup Style Solid), whatever the edge. Off: everything standard, no colours: plain pills (black with white words, white with black at night), sections outlined. The edge is still Popup Style's, and charts and rings keep their colours. Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:1018 orbitshelf_setup.lua:280 orbitshelf_setup.lua:311
+msgid "Look"
+msgstr ""
+
+#: orbitshelf_menu.lua:1020
+msgid "Colour Theme: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1020 orbitshelf_theme.lua:22
+msgid "Vibrant"
+msgstr ""
+
+#: orbitshelf_menu.lua:1021
+msgid "The colours of OrbitShelf's popups, the stats page and its rings, and the Book Page on a colour screen: Vibrant (as before), Pastel, Ocean, Sunset, Forest, Kobo Mono, or Custom (tap any colour to change it). Grey screens stay grey."
+msgstr ""
+
+#: orbitshelf_menu.lua:1029
+msgid "Popup Style: Solid · %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1030
+msgid "Popup Style: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1030 orbitshelf_menu.lua:1034 orbitshelf_menu.lua:1239 orbitshelf_setup.lua:194 orbitshelf_setup.lua:280
+msgid "Rainbow"
+msgstr ""
+
+#: orbitshelf_menu.lua:1030 orbitshelf_menu.lua:1034 orbitshelf_menu.lua:1238 orbitshelf_setup.lua:194 orbitshelf_setup.lua:280
+msgid "Standard"
+msgstr ""
+
+#: orbitshelf_menu.lua:1032
+msgid "How OrbitShelf's popups (More, Manage Downloads, X-Ray, a book's popup, the stats page's popups, Settings, …) look on a colour screen. Rainbow: an edge in the 8 colours, a rainbow grab bar and the colour line under the title. Solid: the edge, the grab bar, the colour line and every pill button in one colour you pick (Solid Colour). Standard: a plain edge, no colour line. Grey screens stay plain."
+msgstr ""
+
+#: orbitshelf_menu.lua:1034 orbitshelf_menu.lua:1240 orbitshelf_setup.lua:194 orbitshelf_setup.lua:280
+msgid "Solid"
+msgstr ""
+
+#: orbitshelf_menu.lua:1038
+msgid "Solid Colour: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1039
+msgid "Solid's colour, from the Colour Theme's 8."
+msgstr ""
+
+#: orbitshelf_menu.lua:1066
+msgid "Genres: coming with Offline Library"
+msgstr ""
+
+#: orbitshelf_menu.lua:1068
+msgid "Genres: building, %1 of %2"
+msgstr ""
+
+#: orbitshelf_menu.lua:1070
+msgid "Genres: ready"
+msgstr ""
+
+#: orbitshelf_menu.lua:1072
+msgid "Build Genres (%1 books)"
+msgstr ""
+
+#: orbitshelf_menu.lua:1074
+msgid "BookOrbit doesn't send genres with its book lists, so each book's genres and tags are looked up once from its BookOrbit page, in the background (about 2 minutes for 130 books, Wi-Fi on). Books on the device use the genres in their own file. Wi-Fi off pauses it; it carries on when Wi-Fi is back. Afterwards only new or changed books are looked up. Offline Library does this too."
+msgstr ""
+
+#: orbitshelf_menu.lua:1080
+msgid "Rebuild Genres"
+msgstr ""
+
+#: orbitshelf_menu.lua:1081
+msgid "Forgets the saved genres and looks every book up again. Use it after changing genres or tags in BookOrbit for many books at once."
+msgstr ""
+
+#: orbitshelf_menu.lua:1086
+msgid ""
+"Rebuild genres?\n"
+"\n"
+"Every book's genres are looked up again, in the background."
+msgstr ""
+
+#: orbitshelf_menu.lua:1087
+msgid "Rebuild"
+msgstr ""
+
+#: orbitshelf_menu.lua:1097
+msgid "Offline"
+msgstr ""
+
+#: orbitshelf_menu.lua:1108
+msgid "Return To: Bookshelf's Choice"
+msgstr ""
+
+#: orbitshelf_menu.lua:1109
+msgid "Return To: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1111
+msgid "Which shelf Bookshelf shows when it opens or when you close a book. Bookshelf's Choice keeps whatever shelf you were on (Bookshelf's own behaviour); pick a shelf to always come back to it."
+msgstr ""
+
+#: orbitshelf_menu.lua:1115
+msgid "Bookshelf's Choice (last shelf)"
+msgstr ""
+
+#: orbitshelf_menu.lua:1140
+msgid "Rewrite Stock Series / Authors / Genres"
+msgstr ""
+
+#: orbitshelf_menu.lua:1141
+msgid "Points Bookshelf's own Series, Authors, Genres, Recent and Latest chips at BookOrbit. Off puts the stock chips back."
+msgstr ""
+
+#: orbitshelf_menu.lua:1147
+msgid "Search BookOrbit"
+msgstr ""
+
+#: orbitshelf_menu.lua:1148
+msgid "Bookshelf's search looks in your BookOrbit library instead of the books on the device. Results open like a folder; back returns to where you were. With Wi-Fi off it searches the saved library list (title, author, series, genres). Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:1150
+msgid "Use BookOrbit In Bookshelf"
+msgstr ""
+
+#: orbitshelf_menu.lua:1151
+msgid "Adds a BookOrbit shelf source to Bookshelf: Library, Recently added, Recently read, Series, Authors, Genres, Queue and Collections, books not on the device included."
+msgstr ""
+
+#: orbitshelf_menu.lua:1163 orbitshelf_setup.lua:81
+msgid "Use BookOrbit"
+msgstr ""
+
+#: orbitshelf_menu.lua:1164
+msgid ""
+"Everything works the same without BookOrbit. Stats and All Time use what's on this Kobo, like offline. Book Page, X-Ray, Glimpse, ShelfSync and Bookshelf don't change.\n"
+"\n"
+"Off: nothing from BookOrbit shows (its shelves, Sync / Link / Download, the BookOrbit side of Stats / All Time / Your Year, BookOrbit's own cards, these settings) and nothing waits on Wi-Fi for it. What it saved stays on the device; on again, everything is back as you had it."
+msgstr ""
+
+#: orbitshelf_menu.lua:1176
+msgid "Translation Diagnostics"
+msgstr ""
+
+#: orbitshelf_menu.lua:1177
+msgid "For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:1183
+msgid "Diagnostics"
+msgstr ""
+
+#: orbitshelf_menu.lua:1184
+msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
+msgstr ""
+
+#: orbitshelf_menu.lua:1190
+msgid "Get Setup"
+msgstr ""
+
+#: orbitshelf_menu.lua:1191
+msgid "The setup walk-through again: each page shows what a part of OrbitShelf does, with its switches. Nothing changes unless you pick it."
+msgstr ""
+
+#: orbitshelf_menu.lua:1196
+msgid "Advanced"
+msgstr ""
+
+#: orbitshelf_menu.lua:1224 orbitshelf_menu.lua:1247 orbitshelf_setup.lua:69
+msgid "On"
+msgstr ""
+
+#: orbitshelf_menu.lua:1232
+msgid "Hold A Book Opens"
+msgstr ""
+
+#: orbitshelf_menu.lua:1232
+msgid "What holding a book that isn't on this device opens"
+msgstr ""
+
+#: orbitshelf_menu.lua:1235
+msgid "Book | Stats | All Time on the Book Page"
+msgstr ""
+
+#: orbitshelf_menu.lua:1236
+msgid "Buttons, popup sections, the Book Page's boxes and Settings in colour"
+msgstr ""
+
+#: orbitshelf_menu.lua:1237 orbitshelf_setup.lua:193
+msgid "Popup Style"
+msgstr ""
+
+#: orbitshelf_menu.lua:1237
+msgid "The popups' edge"
+msgstr ""
+
+#: orbitshelf_menu.lua:1241
+msgid "A small mark on covers of books not on this device"
+msgstr ""
+
+#: orbitshelf_menu.lua:1245
+msgid "Download / Open In BookOrbit on the hero, small icons for books on the device"
+msgstr ""
+
+#: orbitshelf_menu.lua:1249
+msgid "Your SimpleUI critter at the bottom of the shelf"
+msgstr ""
+
+#: orbitshelf_menu.lua:1274
+msgid "Done"
+msgstr ""
+
+#: orbitshelf_menu.lua:1276
+msgid "OrbitShelf %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1277
+msgid "Nothing changes unless you pick it. All in Settings too."
+msgstr ""
+
+#: orbitshelf_menu.lua:1311
+msgid "New in 2.2: Reading Stats (Book | Stats | All Time at the top of the Book Page: turn it on in Settings › Books › Book Page: Reading Stats if it's off), Your Year, a Settings window, and Look › Colour, Colour Theme, Popup Style and Screen Flashes. Help › What's New has the rest."
+msgstr ""
+
+#: orbitshelf_menu.lua:1329
+msgid "OrbitShelf 2.2"
+msgstr ""
+
+#: orbitshelf_menu.lua:1333 orbitshelf_menu.lua:1345 orbitshelf_setup.lua:275 orbitshelf_setup.lua:278
+msgid "on"
+msgstr ""
+
+#: orbitshelf_menu.lua:1333 orbitshelf_setup.lua:278
+msgid "off"
+msgstr ""
+
+#: orbitshelf_menu.lua:1337
+msgid "OrbitShelf 2.0"
+msgstr ""
+
+#: orbitshelf_menu.lua:1338
+msgid "New: the Book Page (hold a book), the Queue (downloads and statuses wait for Wi-Fi), the Up Next shelf, status on covers, Remove Finished Books, and Help at the bottom of Tools › OrbitShelf."
+msgstr ""
+
+#: orbitshelf_menu.lua:1339
+msgid "Tools › OrbitShelf now has Shelves, Books, Downloads, Look, Offline, Footer, Advanced and Help."
+msgstr ""
+
+#: orbitshelf_menu.lua:1340
+msgid "Always there now: Add To Collection, Reading Status and Bulk Download / Remove (under More… in a book's menu, and on the Book Page)."
+msgstr ""
+
+#: orbitshelf_menu.lua:1341
+msgid "Single choices now, set from what you had:"
+msgstr ""
+
+#: orbitshelf_menu.lua:1342
+msgid "• Flash: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1343
+msgid "• Hero Buttons: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1344
+msgid "• Close X: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1345
+msgid "• Home Button: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1346
+msgid "• Next Book In Series: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua:1348
+msgid "Nothing you set was changed."
+msgstr ""
+
+#: orbitshelf_queue.lua:150
+msgid "1 waiting"
+msgstr ""
+
+#: orbitshelf_queue.lua:150
+msgid "%1 waiting"
+msgstr ""
+
+#: orbitshelf_queue.lua:159
+msgid "Already queued: %1"
+msgstr ""
+
+#: orbitshelf_queue.lua:163
+msgid "Already on the device"
+msgstr ""
+
+#: orbitshelf_queue.lua:172
+msgid "Queued %1 · downloads on Wi-Fi · %2"
+msgstr ""
+
+#: orbitshelf_queue.lua:200
+msgid "%1 · sent on Wi-Fi"
+msgstr ""
+
+#: orbitshelf_queue.lua:214
+msgid "Removed from the queue: %1"
+msgstr ""
+
+#: orbitshelf_queue.lua:236
+msgid "Not sending %1: %2"
+msgstr ""
+
+#: orbitshelf_queue.lua:259
+msgid "Next in the queue: %1"
+msgstr ""
+
+#: orbitshelf_queue.lua:328
+msgid "1 book downloaded"
+msgstr ""
+
+#: orbitshelf_queue.lua:328
+msgid "%1 books downloaded"
+msgstr ""
+
+#: orbitshelf_queue.lua:329
+msgid "1 status sent"
+msgstr ""
+
+#: orbitshelf_queue.lua:329
+msgid "%1 statuses sent"
+msgstr ""
+
+#: orbitshelf_queue.lua:331
+msgid "1 still waiting"
+msgstr ""
+
+#: orbitshelf_queue.lua:331
+msgid "%1 still waiting"
+msgstr ""
+
+#: orbitshelf_queue.lua:333
+msgid "Queue: "
+msgstr ""
+
+#: orbitshelf_queue.lua:357
+msgid "Queue: downloading %1 (%2 more)"
+msgstr ""
+
+#: orbitshelf_queue.lua:433
+msgid "The queue is already running"
+msgstr ""
+
+#: orbitshelf_queue.lua:438
+msgid "The queue is empty"
+msgstr ""
+
+#: orbitshelf_queue.lua:442
+msgid "Turn on Wi-Fi to run the queue"
+msgstr ""
+
+#: orbitshelf_queue.lua:446
+msgid "Bulk Download is running; the queue runs after it"
+msgstr ""
+
+#: orbitshelf_queue.lua:484
+msgid "Queue: Empty"
+msgstr ""
+
+#: orbitshelf_queue.lua:484
+msgid "Queue: %1"
+msgstr ""
+
+#: orbitshelf_queue.lua:489
+msgid "Download Queue Now"
+msgstr ""
+
+#: orbitshelf_queue.lua:490
+msgid "Runs the queue now (Wi-Fi on): saved reading statuses first, then the books one at a time. It also runs by itself a little after Wi-Fi connects."
+msgstr ""
+
+#: orbitshelf_queue.lua:525
+msgid "Status: %1 · %2"
+msgstr ""
+
+#: orbitshelf_queue.lua:529
+msgid "Don't send \"%1\" for %2?"
+msgstr ""
+
+#: orbitshelf_queue.lua:541
+msgid "Clear Queue…"
+msgstr ""
+
+#: orbitshelf_queue.lua:545
+msgid "Remove everything from the queue? Nothing is downloaded or sent."
+msgstr ""
+
+#: orbitshelf_queue.lua:546
+msgid "Clear"
+msgstr ""
+
+#: orbitshelf_queue.lua:556
+msgid "With Wi-Fi off, Download and Reading Status… go into this queue instead of asking to turn Wi-Fi on. It runs by itself a little after Wi-Fi connects: statuses first, then the books one at a time, each checked for space. Sleep or Wi-Fi off stops it; the next connect carries on. A queued book shows a clock on its cover. Add a BookOrbit · Queue shelf in Bookshelf to see the books waiting to download. A waiting status can be dropped here, or with Don't Send in the book's Reading Status."
+msgstr ""
+
+#: orbitshelf_rings.lua:424 orbitshelf_rings.lua:719
+msgid "done"
+msgstr ""
+
+#: orbitshelf_rings.lua:431
+msgid "best %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:432
+msgid "%1 listened"
+msgstr ""
+
+#: orbitshelf_rings.lua:591
+msgid "%1p"
+msgstr ""
+
+#: orbitshelf_rings.lua:593
+msgid "you're here"
+msgstr ""
+
+#: orbitshelf_rings.lua:594
+msgid "%1 more"
+msgstr ""
+
+#: orbitshelf_rings.lua:596
+msgid "%1 earlier"
+msgstr ""
+
+#: orbitshelf_rings.lua:637 orbitshelf_rings.lua:658 orbitshelf_rings.lua:660
+msgid "Listening"
+msgstr ""
+
+#: orbitshelf_rings.lua:686
+msgid "%1 read"
+msgstr ""
+
+#: orbitshelf_rings.lua:687
+msgid "today day %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:688
+msgid "a week a wedge"
+msgstr ""
+
+#: orbitshelf_rings.lua:713
+msgid "%1 DAYS"
+msgstr ""
+
+#: orbitshelf_rings.lua:714
+msgid "DAY %1 OF ~%2"
+msgstr ""
+
+#: orbitshelf_rings.lua:716
+msgid "DAY %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:721 orbitshelf_xray.lua:754
+msgid "%1 so far"
+msgstr ""
+
+#: orbitshelf_rings.lua:721
+msgid "%1 this month"
+msgstr ""
+
+#: orbitshelf_rings.lua:725
+msgid "%1 read · %2 listened"
+msgstr ""
+
+#: orbitshelf_rings.lua:727
+msgid "done ~ %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:755
+msgid "bar: time that week"
+msgstr ""
+
+#: orbitshelf_rings.lua:755
+msgid "bar: time that day"
+msgstr ""
+
+#: orbitshelf_rings.lua:755
+msgid "cuts: sittings"
+msgstr ""
+
+#: orbitshelf_rings.lua:755
+msgid "○ skipped"
+msgstr ""
+
+#: orbitshelf_rings.lua:756
+msgid "striped: listened"
+msgstr ""
+
+#: orbitshelf_rings.lua:757
+msgid "★ best day"
+msgstr ""
+
+#: orbitshelf_rings.lua:758 orbitshelf_stats.lua:2026 orbitshelf_stats.lua:2210
+msgid "flag: likely finish"
+msgstr ""
+
+#: orbitshelf_rings.lua:776
+msgid "This Read"
+msgstr ""
+
+#: orbitshelf_rings.lua:796 orbitshelf_stats.lua:1107
+msgid "1 sitting"
+msgstr ""
+
+#: orbitshelf_rings.lua:796 orbitshelf_stats.lua:1107 orbitshelf_stats.lua:2303
+msgid "%1 sittings"
+msgstr ""
+
+#: orbitshelf_rings.lua:799 orbitshelf_rings.lua:1723
+msgid "TODAY"
+msgstr ""
+
+#: orbitshelf_rings.lua:800 orbitshelf_rings.lua:1725
+msgid "on last"
+msgstr ""
+
+#: orbitshelf_rings.lua:800 orbitshelf_stats.lua:2218
+msgid "nothing last week"
+msgstr ""
+
+#: orbitshelf_rings.lua:802 orbitshelf_rings.lua:1727
+msgid "STREAK"
+msgstr ""
+
+#: orbitshelf_rings.lua:802 orbitshelf_rings.lua:1727
+msgid " day"
+msgstr ""
+
+#: orbitshelf_rings.lua:802 orbitshelf_rings.lua:1727 orbitshelf_rings.lua:1731
+msgid " days"
+msgstr ""
+
+#: orbitshelf_rings.lua:802 orbitshelf_rings.lua:1727
+msgid "Longest %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:809
+msgid "Where you read"
+msgstr ""
+
+#: orbitshelf_rings.lua:810
+msgid "%1 LISTENED"
+msgstr ""
+
+#: orbitshelf_rings.lua:812
+msgid "Chapters this read"
+msgstr ""
+
+#: orbitshelf_rings.lua:812
+msgid "Chapters this month"
+msgstr ""
+
+#: orbitshelf_rings.lua:1159
+msgid "Loading your year from BookOrbit…"
+msgstr ""
+
+#: orbitshelf_rings.lua:1463
+msgid "mornings"
+msgstr ""
+
+#: orbitshelf_rings.lua:1463
+msgid "afternoons"
+msgstr ""
+
+#: orbitshelf_rings.lua:1463
+msgid "evenings"
+msgstr ""
+
+#: orbitshelf_rings.lua:1463
+msgid "nights"
+msgstr ""
+
+#: orbitshelf_rings.lua:1501
+msgid "Pages read"
+msgstr ""
+
+#: orbitshelf_rings.lua:1504
+msgid "Day"
+msgstr ""
+
+#: orbitshelf_rings.lua:1505
+msgid "Sittings"
+msgstr ""
+
+#: orbitshelf_rings.lua:1510
+msgid "Started %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:1512
+msgid "Last read %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:1545
+msgid "Best day: %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:1548
+msgid "Longest sitting: %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:1555
+msgid "When you read it · on this device"
+msgstr ""
+
+#: orbitshelf_rings.lua:1555
+msgid "When you read it"
+msgstr ""
+
+#: orbitshelf_rings.lua:1571
+msgid "finished ✓"
+msgstr ""
+
+#: orbitshelf_rings.lua:1571
+msgid "not finished"
+msgstr ""
+
+#: orbitshelf_rings.lua:1608
+msgid "Your %1 books"
+msgstr ""
+
+#: orbitshelf_rings.lua:1609
+msgid "%1 books · %2 finished · %3"
+msgstr ""
+
+#: orbitshelf_rings.lua:1694
+msgid "bar: your time that day, in the book's colour"
+msgstr ""
+
+#: orbitshelf_rings.lua:1694
+msgid "dot: a book finished"
+msgstr ""
+
+#: orbitshelf_rings.lua:1695
+msgid "grey: books not finished yet"
+msgstr ""
+
+#: orbitshelf_rings.lua:1731
+msgid "in a row"
+msgstr ""
+
+#: orbitshelf_rings.lua:1736
+msgid "LISTENED"
+msgstr ""
+
+#: orbitshelf_rings.lua:1742
+msgid "%1 PAGES"
+msgstr ""
+
+#: orbitshelf_rings.lua:1743
+msgid "Your %1 shelf"
+msgstr ""
+
+#: orbitshelf_rings.lua:1820
+msgid "1 more not on this device"
+msgstr ""
+
+#: orbitshelf_rings.lua:1820
+msgid "%1 more not on this device"
+msgstr ""
+
+#: orbitshelf_rings.lua:1825
+msgid "Every book this year · %1  ›"
+msgstr ""
+
+#: orbitshelf_rings.lua:1835 orbitshelf_stats.lua:3247
+msgid "from BookOrbit · as of %1"
+msgstr ""
+
+#: orbitshelf_rings.lua:1854
+msgid "%1 · DAY %2"
+msgstr ""
+
+#: orbitshelf_rings.lua:1856
+msgid "of %1 books"
+msgstr ""
+
+#: orbitshelf_rings.lua:1856
+msgid "book finished"
+msgstr ""
+
+#: orbitshelf_rings.lua:1861
+msgid "now · %1"
+msgstr ""
+
+#: orbitshelf_settings.lua:355
+msgid "Back"
+msgstr ""
+
+#: orbitshelf_settings.lua:404
+msgid "Settings · %1"
+msgstr ""
+
+#: orbitshelf_setup.lua:16
+msgid "Everything works the same without BookOrbit. Stats and All Time use what's on this Kobo, like offline. Book Page, X-Ray, Glimpse, ShelfSync and Bookshelf don't change."
+msgstr ""
+
+#: orbitshelf_setup.lua:76
+msgid "BookOrbit isn't installed"
+msgstr ""
+
+#: orbitshelf_setup.lua:77
+msgid "OrbitShelf runs on this Kobo only. Install BookOrbit later and turn it on in Settings › Advanced."
+msgstr ""
+
+#: orbitshelf_setup.lua:78 orbitshelf_setup.lua:119
+msgid "All good"
+msgstr ""
+
+#: orbitshelf_setup.lua:81
+msgid "Off: this Kobo only. Nothing from BookOrbit shows, and nothing waits on Wi-Fi for it."
+msgstr ""
+
+#: orbitshelf_setup.lua:89
+msgid "Not signed in yet. Sign in to see your library."
+msgstr ""
+
+#: orbitshelf_setup.lua:90
+msgid "Sign in…"
+msgstr ""
+
+#: orbitshelf_setup.lua:99 orbitshelf_setup.lua:101
+msgid "Signed in."
+msgstr ""
+
+#: orbitshelf_setup.lua:99
+msgid "API key active ✓  Your stats from BookOrbit, Your Year and Add To Collection are ready."
+msgstr ""
+
+#: orbitshelf_setup.lua:101
+msgid "API key: not set yet. It's for BookOrbit's stats, Your Year and Add To Collection:"
+msgstr ""
+
+#: orbitshelf_setup.lua:102
+msgid "1. BookOrbit's website: Settings › You › API keys › New key (Read and write)."
+msgstr ""
+
+#: orbitshelf_setup.lua:103
+msgid "2. Create Key File, plug in the Kobo, paste the key into koreader/orbitshelf_api_key.txt."
+msgstr ""
+
+#: orbitshelf_setup.lua:104
+msgid "3. Unplug, then Set API Key (the file is read and deleted)."
+msgstr ""
+
+#: orbitshelf_setup.lua:106
+msgid "Create Key File"
+msgstr ""
+
+#: orbitshelf_setup.lua:109
+msgid "Set API Key"
+msgstr ""
+
+#: orbitshelf_setup.lua:114
+msgid "Account and API key"
+msgstr ""
+
+#: orbitshelf_setup.lua:116
+msgid "BookOrbit shelves in Bookshelf"
+msgstr ""
+
+#: orbitshelf_setup.lua:116
+msgid "Recent, Authors, Series, Genres and your saved lists, books not on this Kobo too."
+msgstr ""
+
+#: orbitshelf_setup.lua:126 orbitshelf_setup.lua:159 orbitshelf_setup.lua:177
+msgid "What it does"
+msgstr ""
+
+#: orbitshelf_setup.lua:127
+msgid "Hold a book: its own page with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author."
+msgstr ""
+
+#: orbitshelf_setup.lua:128
+msgid "The heart of OrbitShelf: hold a book for its own page, with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author."
+msgstr ""
+
+#: orbitshelf_setup.lua:129
+msgid "Reading Stats on the Book Page"
+msgstr ""
+
+#: orbitshelf_setup.lua:129
+msgid "Book | Stats | All Time at the top of the Book Page."
+msgstr ""
+
+#: orbitshelf_setup.lua:132
+msgid "Book Page in the book menu"
+msgstr ""
+
+#: orbitshelf_setup.lua:132
+msgid "Bottom: under KOReader's buttons (as now). Top: the first row. Hold: holding a book opens the Book Page (KOReader's menu is a button on it)."
+msgstr ""
+
+#: orbitshelf_setup.lua:133
+msgid "Bottom"
+msgstr ""
+
+#: orbitshelf_setup.lua:133
+msgid "Top"
+msgstr ""
+
+#: orbitshelf_setup.lua:133 orbitshelf_setup.lua:137 orbitshelf_setup.lua:141
+msgid "Hold"
+msgstr ""
+
+#: orbitshelf_setup.lua:136
+msgid "CyberUI"
+msgstr ""
+
+#: orbitshelf_setup.lua:136
+msgid "A Book Page button in CyberUI's hold sheet, or holding a book opens the Book Page."
+msgstr ""
+
+#: orbitshelf_setup.lua:137
+msgid "Button"
+msgstr ""
+
+#: orbitshelf_setup.lua:140
+msgid "Aleph"
+msgstr ""
+
+#: orbitshelf_setup.lua:140
+msgid "Keep Aleph's book page with a Book Page ⇄ switch at its top, or holding a book opens the Book Page."
+msgstr ""
+
+#: orbitshelf_setup.lua:141
+msgid "Aleph's + Switch"
+msgstr ""
+
+#: orbitshelf_setup.lua:144
+msgid "Hold a BookOrbit book"
+msgstr ""
+
+#: orbitshelf_setup.lua:144
+msgid "A BookOrbit book that isn't on this Kobo: the quick menu or its Book Page."
+msgstr ""
+
+#: orbitshelf_setup.lua:148
+msgid "Bookshelf: hold a book, then Book Page in its menu"
+msgstr ""
+
+#: orbitshelf_setup.lua:149
+msgid "SimpleUI: on its book menu's first page already"
+msgstr ""
+
+#: orbitshelf_setup.lua:150
+msgid "ZenOS: turn on Library › Context Menu › Plugin actions"
+msgstr ""
+
+#: orbitshelf_setup.lua:152
+msgid "Found on this Kobo"
+msgstr ""
+
+#: orbitshelf_setup.lua:160
+msgid "Small extras on Bookshelf's home screen."
+msgstr ""
+
+#: orbitshelf_setup.lua:161
+msgid "Download / Open In BookOrbit on the hero, small icons for books on this Kobo."
+msgstr ""
+
+#: orbitshelf_setup.lua:162
+msgid "Small Remove and Book Page icons on the hero."
+msgstr ""
+
+#: orbitshelf_setup.lua:165
+msgid "Book Icon Opens"
+msgstr ""
+
+#: orbitshelf_setup.lua:165
+msgid "The middle icon on the hero of a book on this device."
+msgstr ""
+
+#: orbitshelf_setup.lua:168
+msgid "Your SimpleUI critter in place of the page numbers at the bottom."
+msgstr ""
+
+#: orbitshelf_setup.lua:170
+msgid "A small mark on covers of BookOrbit books not on this Kobo."
+msgstr ""
+
+#: orbitshelf_setup.lua:178
+msgid "Book | Stats | All Time: your time, days, pace and moments for a book, all your reading, and Your Year."
+msgstr ""
+
+#: orbitshelf_setup.lua:181 orbitshelf_setup.lua:184
+msgid "Stats from"
+msgstr ""
+
+#: orbitshelf_setup.lua:181
+msgid "This device's own KOReader statistics, BookOrbit's (every device), or both with a switch."
+msgstr ""
+
+#: orbitshelf_setup.lua:185
+msgid "KOReader's statistics on %1."
+msgstr ""
+
+#: orbitshelf_setup.lua:193
+msgid "The popups' edge: plain, the 8 colours, or one colour."
+msgstr ""
+
+#: orbitshelf_setup.lua:212
+msgid "Colours"
+msgstr ""
+
+#: orbitshelf_setup.lua:225
+msgid "Pills, sections and the Book Page's boxes in colour. Off: black and white (charts keep theirs)."
+msgstr ""
+
+#: orbitshelf_setup.lua:245
+msgid "Keep mine"
+msgstr ""
+
+#: orbitshelf_setup.lua:253
+msgid "Now: %1"
+msgstr ""
+
+#: orbitshelf_setup.lua:255
+msgid "your own"
+msgstr ""
+
+#: orbitshelf_setup.lua:263
+msgid "How it will look"
+msgstr ""
+
+#: orbitshelf_setup.lua:275
+msgid "off · this Kobo only"
+msgstr ""
+
+#: orbitshelf_setup.lua:276
+msgid "at the bottom of the book menu"
+msgstr ""
+
+#: orbitshelf_setup.lua:276
+msgid "at the top of the book menu"
+msgstr ""
+
+#: orbitshelf_setup.lua:276
+msgid "hold a book"
+msgstr ""
+
+#: orbitshelf_setup.lua:280
+msgid "Colour on"
+msgstr ""
+
+#: orbitshelf_setup.lua:280
+msgid "Colour off"
+msgstr ""
+
+#: orbitshelf_setup.lua:281
+msgid "Here's what's on"
+msgstr ""
+
+#: orbitshelf_setup.lua:288
+msgid "Automatic"
+msgstr ""
+
+#: orbitshelf_setup.lua:290
+msgid "Language"
+msgstr ""
+
+#: orbitshelf_setup.lua:290
+msgid "OrbitShelf's words. Automatic is KOReader's. Changes after a restart."
+msgstr ""
+
+#: orbitshelf_setup.lua:293
+msgid "Change any of it in Settings, or run this again: Settings › Advanced › Get Setup."
+msgstr ""
+
+#: orbitshelf_setup.lua:303
+msgid "Every BookOrbit book on your shelves (on this Kobo or not), Sync, Download and its stats"
+msgstr ""
+
+#: orbitshelf_setup.lua:304 orbitshelf_setup.lua:307
+msgid "Hold a book: its own page"
+msgstr ""
+
+#: orbitshelf_setup.lua:305
+msgid "Bookshelf"
+msgstr ""
+
+#: orbitshelf_setup.lua:305
+msgid "Extras on the home screen"
+msgstr ""
+
+#: orbitshelf_setup.lua:308
+msgid "Your BookOrbit library"
+msgstr ""
+
+#: orbitshelf_setup.lua:310
+msgid "Book | Stats | All Time"
+msgstr ""
+
+#: orbitshelf_setup.lua:311
+msgid "Popups and pills · this page changes as you tap"
+msgstr ""
+
+#: orbitshelf_setup.lua:312
+msgid "Which cards show on All Time and after a book's stats (change them any time in Settings › Books)"
+msgstr ""
+
+#: orbitshelf_setup.lua:313
+msgid "All set"
+msgstr ""
+
+#: orbitshelf_setup.lua:313
+msgid "Nothing changed yet: Done keeps it"
+msgstr ""
+
+#: orbitshelf_setup.lua:366
+msgid "Skip setup"
+msgstr ""
+
+#: orbitshelf_setup.lua:368
+msgid "Next ›"
+msgstr ""
+
+#: orbitshelf_setup.lua:371
+msgid "Done ✓"
+msgstr ""
+
+#: orbitshelf_setup.lua:377
+msgid "Get Setup · %1"
+msgstr ""
+
+#: orbitshelf_setup.lua:377
+msgid "%1 of %2 · %3"
+msgstr ""
+
+#: orbitshelf_setup.lua:462
+msgid "+ %1 more pages"
+msgstr ""
+
+#: orbitshelf_source.lua:354 orbitshelf_source.lua:362 orbitshelf_source.lua:812
+msgid "Library"
+msgstr ""
+
+#: orbitshelf_source.lua:356 orbitshelf_source.lua:814
+msgid "Recently read"
+msgstr ""
+
+#: orbitshelf_source.lua:360
+msgid "Collection"
+msgstr ""
+
+#: orbitshelf_source.lua:361
+msgid "Smart Scope"
+msgstr ""
+
+#: orbitshelf_source.lua:364
+msgid "Up Next"
+msgstr ""
+
+#: orbitshelf_source.lua:613
+msgid "BookOrbit · Library"
+msgstr ""
+
+#: orbitshelf_source.lua:614
+msgid "BookOrbit · Recently added"
+msgstr ""
+
+#: orbitshelf_source.lua:615
+msgid "BookOrbit · Recently read"
+msgstr ""
+
+#: orbitshelf_source.lua:616
+msgid "BookOrbit · Series"
+msgstr ""
+
+#: orbitshelf_source.lua:617
+msgid "BookOrbit · Authors"
+msgstr ""
+
+#: orbitshelf_source.lua:618
+msgid "BookOrbit · Genres"
+msgstr ""
+
+#: orbitshelf_source.lua:619
+msgid "BookOrbit · Queue"
+msgstr ""
+
+#: orbitshelf_source.lua:620
+msgid "BookOrbit · Up Next"
+msgstr ""
+
+#: orbitshelf_source.lua:632 orbitshelf_source.lua:822
+msgid "Collection: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:643 orbitshelf_source.lua:833
+msgid "Smart Scope: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:654 orbitshelf_source.lua:844
+msgid "Library: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:663
+msgid "BookOrbit shelf"
+msgstr ""
+
+#: orbitshelf_source.lua:782
+msgid "List: Collection · %1"
+msgstr ""
+
+#: orbitshelf_source.lua:785
+msgid "List: Smart Scope · %1"
+msgstr ""
+
+#: orbitshelf_source.lua:788
+msgid "List: Library · %1"
+msgstr ""
+
+#: orbitshelf_source.lua:790
+msgid "List: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:854
+msgid "BookOrbit list"
+msgstr ""
+
+#: orbitshelf_source.lua:864
+msgid "Group By: for Library / Collection lists"
+msgstr ""
+
+#: orbitshelf_source.lua:866
+msgid "Group By: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:871
+msgid "Pick a Library or Collection under List"
+msgstr ""
+
+#: orbitshelf_source.lua:886
+msgid "Group this list's books by"
+msgstr ""
+
+#: orbitshelf_source.lua:888
+msgid "None (one list, A to Z)"
+msgstr ""
+
+#: orbitshelf_source.lua:902 orbitshelf_source.lua:922
+msgid "On Device"
+msgstr ""
+
+#: orbitshelf_source.lua:903
+msgid "Show: %1"
+msgstr ""
+
+#: orbitshelf_source.lua:903 orbitshelf_source.lua:921
+msgid "All Books"
+msgstr ""
+
+#: orbitshelf_source.lua:919
+msgid "Show on this shelf"
+msgstr ""
+
+#: orbitshelf_source.lua:1096
+msgid "BookOrbit: %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:41
+msgid "Still loading BookOrbit's stats…"
+msgstr ""
+
+#: orbitshelf_stats.lua:49
+msgid "under 1 m"
+msgstr ""
+
+#: orbitshelf_stats.lua:51
+msgid "%1 m"
+msgstr ""
+
+#: orbitshelf_stats.lua:53
+msgid "%1 h"
+msgstr ""
+
+#: orbitshelf_stats.lua:54
+msgid "%1 h %2 m"
+msgstr ""
+
+#: orbitshelf_stats.lua:60
+msgid "%1m"
+msgstr ""
+
+#: orbitshelf_stats.lua:62 orbitshelf_stats.lua:74
+msgid "%1h"
+msgstr ""
+
+#: orbitshelf_stats.lua:63 orbitshelf_stats.lua:1497
+msgid "%1h %2m"
+msgstr ""
+
+#: orbitshelf_stats.lua:75 orbitshelf_stats.lua:3708
+msgid "12 AM"
+msgstr ""
+
+#: orbitshelf_stats.lua:76
+msgid "noon"
+msgstr ""
+
+#: orbitshelf_stats.lua:77
+msgid "%1 AM"
+msgstr ""
+
+#: orbitshelf_stats.lua:77
+msgid "%1 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:98 orbitshelf_stats.lua:3698
+msgid "1 page"
+msgstr ""
+
+#: orbitshelf_stats.lua:101
+msgid "%1% an hour"
+msgstr ""
+
+#: orbitshelf_stats.lua:385
+msgid "iPhone"
+msgstr ""
+
+#: orbitshelf_stats.lua:385
+msgid "Android"
+msgstr ""
+
+#: orbitshelf_stats.lua:385
+msgid "web reader"
+msgstr ""
+
+#: orbitshelf_stats.lua:385
+msgid "Apple Watch"
+msgstr ""
+
+#: orbitshelf_stats.lua:386
+msgid "KOReader"
+msgstr ""
+
+#: orbitshelf_stats.lua:386
+msgid "Kobo"
+msgstr ""
+
+#: orbitshelf_stats.lua:386
+msgid "added by hand"
+msgstr ""
+
+#: orbitshelf_stats.lua:580
+msgid "Read every day this week."
+msgstr ""
+
+#: orbitshelf_stats.lua:580
+msgid "Read every day so far."
+msgstr ""
+
+#: orbitshelf_stats.lua:581
+msgid "Read %1 of the last %2 days."
+msgstr ""
+
+#: orbitshelf_stats.lua:582
+msgid "%1 did the most (%2)."
+msgstr ""
+
+#: orbitshelf_stats.lua:584
+msgid "Last read %1."
+msgstr ""
+
+#: orbitshelf_stats.lua:823
+msgid "X-Ray · KOAssistant"
+msgstr ""
+
+#: orbitshelf_stats.lua:1022
+msgid "filled: a day you read"
+msgstr ""
+
+#: orbitshelf_stats.lua:1044 orbitshelf_stats.lua:1703
+msgid "finished"
+msgstr ""
+
+#: orbitshelf_stats.lua:1066
+msgid "every day since %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:1069 orbitshelf_stats.lua:1778
+msgid "DONE"
+msgstr ""
+
+#: orbitshelf_stats.lua:1069
+msgid "in 1 day"
+msgstr ""
+
+#: orbitshelf_stats.lua:1069 orbitshelf_stats.lua:1778
+msgid "in %1 days"
+msgstr ""
+
+#: orbitshelf_stats.lua:1071 orbitshelf_stats.lua:1779
+msgid "LEFT"
+msgstr ""
+
+#: orbitshelf_stats.lua:1095
+msgid "Today %1, %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1098
+msgid "Last read yesterday (%1)"
+msgstr ""
+
+#: orbitshelf_stats.lua:1099
+msgid "Last read %1 days ago (%2)"
+msgstr ""
+
+#: orbitshelf_stats.lua:1103 orbitshelf_stats.lua:2259
+msgid "faster than %1 of your last %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1104 orbitshelf_stats.lua:2260
+msgid "slower than %1 of your last %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1109
+msgid "about %1 each, longest %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1114
+msgid "%1 last time"
+msgstr ""
+
+#: orbitshelf_stats.lua:1121
+msgid "A morning book"
+msgstr ""
+
+#: orbitshelf_stats.lua:1121
+msgid "%1% 5 AM to noon"
+msgstr ""
+
+#: orbitshelf_stats.lua:1122
+msgid "An afternoon book"
+msgstr ""
+
+#: orbitshelf_stats.lua:1122
+msgid "%1% noon to 5 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:1123
+msgid "An evening book"
+msgstr ""
+
+#: orbitshelf_stats.lua:1123
+msgid "%1% 5 to 9 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:1124
+msgid "A night book"
+msgstr ""
+
+#: orbitshelf_stats.lua:1124
+msgid "%1% after 9 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:1138
+msgid "Tap for all your stats ›"
+msgstr ""
+
+#: orbitshelf_stats.lua:1168
+msgid "%1 read  ·  %2 of %3 days  ·  %4 left"
+msgstr ""
+
+#: orbitshelf_stats.lua:1169
+msgid "none"
+msgstr ""
+
+#: orbitshelf_stats.lua:1333
+msgid "The page-turner"
+msgstr ""
+
+#: orbitshelf_stats.lua:1333
+msgid "Pages %1–%2 flew by in %3"
+msgstr ""
+
+#: orbitshelf_stats.lua:1336
+msgid "Couldn't put it down"
+msgstr ""
+
+#: orbitshelf_stats.lua:1336
+msgid "%1 in one go, %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1343
+msgid "Record day"
+msgstr ""
+
+#: orbitshelf_stats.lua:1343
+msgid "%1 on %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1346
+msgid "When it clicked"
+msgstr ""
+
+#: orbitshelf_stats.lua:1346
+msgid "%1: your first half hour with it"
+msgstr ""
+
+#: orbitshelf_stats.lua:1349
+msgid "The comeback"
+msgstr ""
+
+#: orbitshelf_stats.lua:1349
+msgid "Back after %1 away, at %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1354
+msgid "The slog"
+msgstr ""
+
+#: orbitshelf_stats.lua:1354
+msgid "Around %1: %2 min per 1%, your slowest"
+msgstr ""
+
+#: orbitshelf_stats.lua:1354
+msgid "Around %1: %2 min a page, your slowest"
+msgstr ""
+
+#: orbitshelf_stats.lua:1358
+msgid "Words you looked up"
+msgstr ""
+
+#: orbitshelf_stats.lua:1358
+msgid "%1 in this book, latest: %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1369
+msgid "Highlight hotspot"
+msgstr ""
+
+#: orbitshelf_stats.lua:1369
+msgid "%1: %2 of your %3 highlights"
+msgstr ""
+
+#: orbitshelf_stats.lua:1555
+msgid "The book and where you are"
+msgstr ""
+
+#: orbitshelf_stats.lua:1555
+msgid "title, progress line, finish date"
+msgstr ""
+
+#: orbitshelf_stats.lua:1556
+msgid "Time · Days · Pace · Left"
+msgstr ""
+
+#: orbitshelf_stats.lua:1557
+msgid "Day by Day · This Week"
+msgstr ""
+
+#: orbitshelf_stats.lua:1557
+msgid "the month ring and this week's bars"
+msgstr ""
+
+#: orbitshelf_stats.lua:1558
+msgid "Moments · Chapters"
+msgstr ""
+
+#: orbitshelf_stats.lua:1558
+msgid "what stood out, chapter by chapter"
+msgstr ""
+
+#: orbitshelf_stats.lua:1559
+msgid "Came Back To · X-Ray · Habits"
+msgstr ""
+
+#: orbitshelf_stats.lua:1696
+msgid "finished %1, %2 days"
+msgstr ""
+
+#: orbitshelf_stats.lua:1697
+msgid "started %1, day %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1698 orbitshelf_stats.lua:2095
+msgid "read #%1"
+msgstr ""
+
+#: orbitshelf_stats.lua:1703
+msgid "done around %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:1773
+msgid "%1 a day"
+msgstr ""
+
+#: orbitshelf_stats.lua:1775
+msgid "%1/%2"
+msgstr ""
+
+#: orbitshelf_stats.lua:1776 orbitshelf_stats.lua:2144
+msgid "PACE"
+msgstr ""
+
+#: orbitshelf_stats.lua:1777
+msgid "an hour"
+msgstr ""
+
+#: orbitshelf_stats.lua:1777
+msgid "pages an hour"
+msgstr ""
+
+#: orbitshelf_stats.lua:1836 orbitshelf_stats.lua:2319
+msgid "Read %1 times"
+msgstr ""
+
+#: orbitshelf_stats.lua:1838
+msgid "1st: %1, %2 days"
+msgstr ""
+
+#: orbitshelf_stats.lua:1840
+msgid "YOUR READS"
+msgstr ""
+
+#: orbitshelf_stats.lua:1882
+msgid "%1 chapters"
+msgstr ""
+
+#: orbitshelf_stats.lua:1882
+msgid "In %1 of %2 · %3 left"
+msgstr ""
+
+#: orbitshelf_stats.lua:1884
+msgid "CHAPTERS"
+msgstr ""
+
+#: orbitshelf_stats.lua:1910
+msgid "CAME BACK TO"
+msgstr ""
+
+#: orbitshelf_stats.lua:1922
+msgid "X-RAY"
+msgstr ""
+
+#: orbitshelf_stats.lua:1924
+msgid "Most with %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:1937
+msgid "%1 people met"
+msgstr ""
+
+#: orbitshelf_stats.lua:1938
+msgid "%1 places · tap for X-Ray"
+msgstr ""
+
+#: orbitshelf_stats.lua:1938
+msgid "tap for X-Ray"
+msgstr ""
+
+#: orbitshelf_stats.lua:1945
+msgid "A %1 reader"
+msgstr ""
+
+#: orbitshelf_stats.lua:1946
+msgid "An %1 reader"
+msgstr ""
+
+#: orbitshelf_stats.lua:1947
+msgid "%1 quick dips · %2 longer"
+msgstr ""
+
+#: orbitshelf_stats.lua:1948
+msgid "mostly weekends"
+msgstr ""
+
+#: orbitshelf_stats.lua:1948
+msgid "mostly weekdays"
+msgstr ""
+
+#: orbitshelf_stats.lua:1972
+msgid "This read"
+msgstr ""
+
+#: orbitshelf_stats.lua:1972
+msgid "Day by Day"
+msgstr ""
+
+#: orbitshelf_stats.lua:1972
+msgid "Weekly pace"
+msgstr ""
+
+#: orbitshelf_stats.lua:1972
+msgid "Reading pace"
+msgstr ""
+
+#: orbitshelf_stats.lua:1973
+msgid "Your reads"
+msgstr ""
+
+#: orbitshelf_stats.lua:1973
+msgid "Chapters"
+msgstr ""
+
+#: orbitshelf_stats.lua:1973
+msgid "Pages you came back to"
+msgstr ""
+
+#: orbitshelf_stats.lua:1974
+msgid "Your Year"
+msgstr ""
+
+#: orbitshelf_stats.lua:1974
+msgid "Days you read"
+msgstr ""
+
+#: orbitshelf_stats.lua:2000
+msgid "%1 days read  ·  %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2001
+msgid "%1 of %2 days since you started"
+msgstr ""
+
+#: orbitshelf_stats.lua:2022 orbitshelf_stats.lua:2209
+msgid "% read each day"
+msgstr ""
+
+#: orbitshelf_stats.lua:2023
+msgid "minutes read each day"
+msgstr ""
+
+#: orbitshelf_stats.lua:2023 orbitshelf_stats.lua:2209
+msgid "pages read each day"
+msgstr ""
+
+#: orbitshelf_stats.lua:2024 orbitshelf_stats.lua:2209
+msgid "greener: more"
+msgstr ""
+
+#: orbitshelf_stats.lua:2024 orbitshelf_stats.lua:2209
+msgid "outlined: today"
+msgstr ""
+
+#: orbitshelf_stats.lua:2028
+msgid "★ best day %1 (%2)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2093
+msgid "Started %1  ·  Finished %2 (%3 days)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2094
+msgid "Started %1  ·  reading now, day %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2110 orbitshelf_stats.lua:3254
+msgid "From %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2111 orbitshelf_stats.lua:3255
+msgid "as of %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2113
+msgid "%1 pages on this device"
+msgstr ""
+
+#: orbitshelf_stats.lua:2136
+msgid "%1%/h"
+msgstr ""
+
+#: orbitshelf_stats.lua:2137
+msgid "%1 pages/h"
+msgstr ""
+
+#: orbitshelf_stats.lua:2139
+msgid "LONGEST SITTING"
+msgstr ""
+
+#: orbitshelf_stats.lua:2141
+msgid "BEST DAY"
+msgstr ""
+
+#: orbitshelf_stats.lua:2143
+msgid "LONGEST STREAK"
+msgstr ""
+
+#: orbitshelf_stats.lua:2204
+msgid "%1 over %2 days"
+msgstr ""
+
+#: orbitshelf_stats.lua:2205
+msgid "%1 of %2 days read since you started"
+msgstr ""
+
+#: orbitshelf_stats.lua:2211
+msgid "best day %1 (%2)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2216
+msgid "%1 this week"
+msgstr ""
+
+#: orbitshelf_stats.lua:2217
+msgid "up %1% on last week (%2)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2217
+msgid "down %1% on last week (%2)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2222
+msgid "Bars: this week (green: beat the same day last week) · red tick: last week"
+msgstr ""
+
+#: orbitshelf_stats.lua:2224
+msgid "The last five weeks"
+msgstr ""
+
+#: orbitshelf_stats.lua:2255
+msgid "faster than your usual"
+msgstr ""
+
+#: orbitshelf_stats.lua:2256
+msgid "slower than your usual"
+msgstr ""
+
+#: orbitshelf_stats.lua:2256
+msgid "about your usual"
+msgstr ""
+
+#: orbitshelf_stats.lua:2264
+msgid "Each reading day"
+msgstr ""
+
+#: orbitshelf_stats.lua:2291
+msgid "this book %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2295
+msgid "your usual %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2301
+msgid "1%"
+msgstr ""
+
+#: orbitshelf_stats.lua:2301
+msgid "A PAGE"
+msgstr ""
+
+#: orbitshelf_stats.lua:2301
+msgid "%1 min"
+msgstr ""
+
+#: orbitshelf_stats.lua:2301
+msgid "on average"
+msgstr ""
+
+#: orbitshelf_stats.lua:2302 orbitshelf_stats.lua:2303
+msgid "A SITTING"
+msgstr ""
+
+#: orbitshelf_stats.lua:2302
+msgid "longest %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2313
+msgid "Slowest going %1 of the book (%2 min per 1%), quickest %3 (%4)."
+msgstr ""
+
+#: orbitshelf_stats.lua:2314
+msgid "Slowest going %1 of the book (%2 min a page), quickest %3 (%4)."
+msgstr ""
+
+#: orbitshelf_stats.lua:2319
+msgid "Your first read"
+msgstr ""
+
+#: orbitshelf_stats.lua:2322
+msgid "First started %1 · %2 days between the last two"
+msgstr ""
+
+#: orbitshelf_stats.lua:2326
+msgid "1st read"
+msgstr ""
+
+#: orbitshelf_stats.lua:2326
+msgid "2nd read"
+msgstr ""
+
+#: orbitshelf_stats.lua:2326
+msgid "3rd read"
+msgstr ""
+
+#: orbitshelf_stats.lua:2331
+msgid "Read %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2332
+msgid "%1 – now · day %2 · %3 so far"
+msgstr ""
+
+#: orbitshelf_stats.lua:2333
+msgid "%1 – %2 · %3 days · %4"
+msgstr ""
+
+#: orbitshelf_stats.lua:2334
+msgid "stopped at %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2342
+msgid "Green: finished · gold: this read · red: stopped. The other tiles are about this read."
+msgstr ""
+
+#: orbitshelf_stats.lua:2355
+msgid "YOUR READING"
+msgstr ""
+
+#: orbitshelf_stats.lua:2356
+msgid "IN THE STORY · X-RAY"
+msgstr ""
+
+#: orbitshelf_stats.lua:2357
+msgid "REWARDS · READMASTERY"
+msgstr ""
+
+#: orbitshelf_stats.lua:2383
+msgid "All %1 rewards  ›"
+msgstr ""
+
+#: orbitshelf_stats.lua:2400
+msgid "Longest: %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2401
+msgid "%1 over %2 pages · %3 min a page"
+msgstr ""
+
+#: orbitshelf_stats.lua:2407
+msgid "Now in %1 (%2 of %3) · %4 pages, about %5 left"
+msgstr ""
+
+#: orbitshelf_stats.lua:2432
+msgid "not read here"
+msgstr ""
+
+#: orbitshelf_stats.lua:2438
+msgid "Your time in each chapter, and who comes up most in it (X-Ray) · gold dot: where you are."
+msgstr ""
+
+#: orbitshelf_stats.lua:2439
+msgid "Your time in each chapter · gold dot: where you are. Chapters are saved when you close the book."
+msgstr ""
+
+#: orbitshelf_stats.lua:2447
+msgid "Page %1, %2 times"
+msgstr ""
+
+#: orbitshelf_stats.lua:2448
+msgid "%1 there in all · %2 of the book"
+msgstr ""
+
+#: orbitshelf_stats.lua:2460
+msgid "%1 times · %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2469
+msgid "A dot for each sitting that came back to the page · right: where it is in the book"
+msgstr ""
+
+#: orbitshelf_stats.lua:2473
+msgid "Most with %1: %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2473
+msgid "Who you spent time with"
+msgstr ""
+
+#: orbitshelf_stats.lua:2474
+msgid "You've met %1 people and %2 places so far (up to your page)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2493
+msgid "Where the book took you: %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2496
+msgid "Your reading time on the pages each one is mentioned on, from X-Ray's lists, up to your page."
+msgstr ""
+
+#: orbitshelf_stats.lua:2497
+msgid "X-Ray hasn't found mentions yet: open a character's mentions in X-Ray and they show up here."
+msgstr ""
+
+#: orbitshelf_stats.lua:2501
+msgid "Quick dips or deep dives"
+msgstr ""
+
+#: orbitshelf_stats.lua:2504
+msgid "under 10m"
+msgstr ""
+
+#: orbitshelf_stats.lua:2504
+msgid "10–30m"
+msgstr ""
+
+#: orbitshelf_stats.lua:2504
+msgid "30m+"
+msgstr ""
+
+#: orbitshelf_stats.lua:2527
+msgid "Quickest in the %1: %2 pages an hour (%3 in the %4)"
+msgstr ""
+
+#: orbitshelf_stats.lua:2531
+msgid "Weekdays %1 · weekends %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2532
+msgid "a weekend book"
+msgstr ""
+
+#: orbitshelf_stats.lua:2532
+msgid "a weekday book"
+msgstr ""
+
+#: orbitshelf_stats.lua:2534
+msgid "Never past 11 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:2534
+msgid "Read past 11 PM once"
+msgstr ""
+
+#: orbitshelf_stats.lua:2534
+msgid "Read past 11 PM %1 times"
+msgstr ""
+
+#: orbitshelf_stats.lua:2537
+msgid "Mostly in the %1, around %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2541
+msgid "Longer than %1 of your last %2 books"
+msgstr ""
+
+#: orbitshelf_stats.lua:2638
+msgid "Loading BookOrbit's sessions…"
+msgstr ""
+
+#: orbitshelf_stats.lua:2653
+msgid "no reading sessions for this book"
+msgstr ""
+
+#: orbitshelf_stats.lua:2722
+msgid "Turn Wi-Fi on first."
+msgstr ""
+
+#: orbitshelf_stats.lua:2723
+msgid "BookOrbit isn't signed in."
+msgstr ""
+
+#: orbitshelf_stats.lua:2744
+msgid "Saving your years for offline… %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2754 orbitshelf_stats.lua:2775
+msgid "Saving stats for offline… %1 of %2"
+msgstr ""
+
+#: orbitshelf_stats.lua:2787
+msgid "No reading on %1 for this book yet: only BookOrbit's."
+msgstr ""
+
+#: orbitshelf_stats.lua:2808 orbitshelf_stats.lua:2978
+msgid ""
+"Couldn't load BookOrbit's reading sessions for this book:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2833
+msgid ""
+"Couldn't load your year from BookOrbit:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2834
+msgid "No reading in %1 on %2."
+msgstr ""
+
+#: orbitshelf_stats.lua:2873
+msgid ""
+"Couldn't load your reading from BookOrbit:\n"
+"%1"
+msgstr ""
+
+#: orbitshelf_stats.lua:2874
+msgid "No reading on %1 yet."
+msgstr ""
+
+#: orbitshelf_stats.lua:2926 orbitshelf_stats.lua:2951
+msgid "No reading on %1 for this book yet."
+msgstr ""
+
+#: orbitshelf_stats.lua:2933
+msgid "BookOrbit has no stats for this book."
+msgstr ""
+
+#: orbitshelf_stats.lua:2970
+msgid "No stats saved for this book yet. Turn Wi-Fi on to get BookOrbit's."
+msgstr ""
+
+#: orbitshelf_stats.lua:3060
+msgid "Books finished"
+msgstr ""
+
+#: orbitshelf_stats.lua:3061
+msgid "Reading now"
+msgstr ""
+
+#: orbitshelf_stats.lua:3061
+msgid "All your books"
+msgstr ""
+
+#: orbitshelf_stats.lua:3092
+msgid "tap an author for their books"
+msgstr ""
+
+#: orbitshelf_stats.lua:3098
+msgid "%1 · %2 finished"
+msgstr ""
+
+#: orbitshelf_stats.lua:3101
+msgid "from BookOrbit · tap a genre for its books"
+msgstr ""
+
+#: orbitshelf_stats.lua:3250
+msgid "Tap a card for more"
+msgstr ""
+
+#: orbitshelf_stats.lua:3256
+msgid "tap a tile for more"
+msgstr ""
+
+#: orbitshelf_stats.lua:3260
+msgid "Tap a tile for more"
+msgstr ""
+
+#: orbitshelf_stats.lua:3270 orbitshelf_stats.lua:3290
+msgid "%1 / %2 · swipe for more"
+msgstr ""
+
+#: orbitshelf_stats.lua:3450
+msgid "‹ Month"
+msgstr ""
+
+#: orbitshelf_stats.lua:3506 orbitshelf_stats.lua:3519
+msgid "Nothing to show here yet."
+msgstr ""
+
+#: orbitshelf_stats.lua:3647
+msgid "KOReader's day view isn't available here."
+msgstr ""
+
+#: orbitshelf_stats.lua:3691
+msgid "Day in a row"
+msgstr ""
+
+#: orbitshelf_stats.lua:3691
+msgid "Days in a row"
+msgstr ""
+
+#: orbitshelf_stats.lua:3702
+msgid "What you read"
+msgstr ""
+
+#: orbitshelf_stats.lua:3708
+msgid "6 AM"
+msgstr ""
+
+#: orbitshelf_stats.lua:3708
+msgid "12 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:3708
+msgid "6 PM"
+msgstr ""
+
+#: orbitshelf_stats.lua:3737
+msgid "p. %1–%2"
+msgstr ""
+
+#: orbitshelf_stats.lua:3739
+msgid "to %1%"
+msgstr ""
+
+#: orbitshelf_stats.lua:3744
+msgid "Sittings · %1"
+msgstr ""
+
+#: orbitshelf_stats.lua:3744 orbitshelf_xray.lua:611 orbitshelf_xray.lua:611
+msgid "this book"
+msgstr ""
+
+#: orbitshelf_stats.lua:3772
+msgid "Also that day"
+msgstr ""
+
+#: orbitshelf_stats.lua:3776
+msgid "No reading that day."
+msgstr ""
+
+#: orbitshelf_stats.lua:3786
+msgid "Day View"
+msgstr ""
+
+#: orbitshelf_stats.lua:3789
+msgid "from KOReader's statistics"
+msgstr ""
+
+#: orbitshelf_theme.lua:24
+msgid "Pastel"
+msgstr ""
+
+#: orbitshelf_theme.lua:26
+msgid "Ocean"
+msgstr ""
+
+#: orbitshelf_theme.lua:28
+msgid "Sunset"
+msgstr ""
+
+#: orbitshelf_theme.lua:30
+msgid "Forest"
+msgstr ""
+
+#: orbitshelf_theme.lua:32
+msgid "Kobo Mono"
+msgstr ""
+
+#: orbitshelf_theme.lua:120
+msgid "Colour Theme"
+msgstr ""
+
+#: orbitshelf_theme.lua:121
+msgid "The popups, the stats page and its rings, and the Book Page. Grey screens stay grey."
+msgstr ""
+
+#: orbitshelf_theme.lua:124
+msgid "Custom (on)"
+msgstr ""
+
+#: orbitshelf_theme.lua:126
+msgid "Tap a colour to change it: the theme becomes Custom, starting from the one above."
+msgstr ""
+
+#: orbitshelf_theme.lua:128
+msgid "Reset To Vibrant"
+msgstr ""
+
+#: orbitshelf_theme.lua:161
+msgid "Pick its new colour."
+msgstr ""
+
+#: orbitshelf_xray.lua:141 orbitshelf_xray.lua:789 orbitshelf_xray.lua:789 orbitshelf_xray.lua:826
+msgid "Characters"
+msgstr ""
+
+#: orbitshelf_xray.lua:142 orbitshelf_xray.lua:791
+msgid "Historical"
+msgstr ""
+
+#: orbitshelf_xray.lua:143 orbitshelf_xray.lua:790 orbitshelf_xray.lua:790
+msgid "Places"
+msgstr ""
+
+#: orbitshelf_xray.lua:144 orbitshelf_xray.lua:792 orbitshelf_xray.lua:792
+msgid "Terms"
+msgstr ""
+
+#: orbitshelf_xray.lua:317
+msgid "Bronze"
+msgstr ""
+
+#: orbitshelf_xray.lua:317
+msgid "Silver"
+msgstr ""
+
+#: orbitshelf_xray.lua:317
+msgid "Platinum"
+msgstr ""
+
+#: orbitshelf_xray.lua:415 orbitshelf_xray.lua:425
+msgid "while reading this"
+msgstr ""
+
+#: orbitshelf_xray.lua:423
+msgid "reached reading this"
+msgstr ""
+
+#: orbitshelf_xray.lua:427
+msgid "tier up while reading this"
+msgstr ""
+
+#: orbitshelf_xray.lua:429
+msgid "%1 ×%2"
+msgstr ""
+
+#: orbitshelf_xray.lua:429
+msgid "earned again reading this"
+msgstr ""
+
+#: orbitshelf_xray.lua:489
+msgid "%1 and %2"
+msgstr ""
+
+#: orbitshelf_xray.lua:490
+msgid "First met"
+msgstr ""
+
+#: orbitshelf_xray.lua:490
+msgid "%1 on p. %2"
+msgstr ""
+
+#: orbitshelf_xray.lua:495
+msgid "Looked up most"
+msgstr ""
+
+#: orbitshelf_xray.lua:495
+msgid "%1, looked up once"
+msgstr ""
+
+#: orbitshelf_xray.lua:496
+msgid "%1, looked up %2 times"
+msgstr ""
+
+#: orbitshelf_xray.lua:500
+msgid "%1, %2 on their pages"
+msgstr ""
+
+#: orbitshelf_xray.lua:505
+msgid "Where it took you"
+msgstr ""
+
+#: orbitshelf_xray.lua:525
+msgid "1 map"
+msgstr ""
+
+#: orbitshelf_xray.lua:525
+msgid "%1 maps"
+msgstr ""
+
+#: orbitshelf_xray.lua:526
+msgid "1 family tree"
+msgstr ""
+
+#: orbitshelf_xray.lua:526
+msgid "%1 family trees"
+msgstr ""
+
+#: orbitshelf_xray.lua:527
+msgid "1 picture"
+msgstr ""
+
+#: orbitshelf_xray.lua:527
+msgid "%1 pictures"
+msgstr ""
+
+#: orbitshelf_xray.lua:530
+msgid "Pictures so far · Glimpse"
+msgstr ""
+
+#: orbitshelf_xray.lua:533
+msgid "The latest picture · Glimpse"
+msgstr ""
+
+#: orbitshelf_xray.lua:547
+msgid "XP from this book"
+msgstr ""
+
+#: orbitshelf_xray.lua:547
+msgid "%1 XP so far"
+msgstr ""
+
+#: orbitshelf_xray.lua:618
+msgid "Nothing unlocked in ReadMastery yet."
+msgstr ""
+
+#: orbitshelf_xray.lua:627
+msgid "%1 unlocked"
+msgstr ""
+
+#: orbitshelf_xray.lua:628
+msgid "%1 from this book"
+msgstr ""
+
+#: orbitshelf_xray.lua:630
+msgid "Rewards"
+msgstr ""
+
+#: orbitshelf_xray.lua:656
+msgid "Character"
+msgstr ""
+
+#: orbitshelf_xray.lua:656
+msgid "Historical figure"
+msgstr ""
+
+#: orbitshelf_xray.lua:656
+msgid "Place"
+msgstr ""
+
+#: orbitshelf_xray.lua:656
+msgid "Term"
+msgstr ""
+
+#: orbitshelf_xray.lua:667
+msgid "Also: %1"
+msgstr ""
+
+#: orbitshelf_xray.lua:672
+msgid "Your time with"
+msgstr ""
+
+#: orbitshelf_xray.lua:674
+msgid "Looked up"
+msgstr ""
+
+#: orbitshelf_xray.lua:674 orbitshelf_xray.lua:797 orbitshelf_xray.lua:799
+msgid "%1 times"
+msgstr ""
+
+#: orbitshelf_xray.lua:674
+msgid "not yet"
+msgstr ""
+
+#: orbitshelf_xray.lua:675
+msgid "Met"
+msgstr ""
+
+#: orbitshelf_xray.lua:691
+msgid "You're in chapter %1; the rest isn't shown yet."
+msgstr ""
+
+#: orbitshelf_xray.lua:694
+msgid "First seen"
+msgstr ""
+
+#: orbitshelf_xray.lua:695
+msgid "Most mentions"
+msgstr ""
+
+#: orbitshelf_xray.lua:695
+msgid "%1 (%2)"
+msgstr ""
+
+#: orbitshelf_xray.lua:696
+msgid "Latest"
+msgstr ""
+
+#: orbitshelf_xray.lua:698
+msgid "Where it comes up"
+msgstr ""
+
+#: orbitshelf_xray.lua:698
+msgid "Where they come up"
+msgstr ""
+
+#: orbitshelf_xray.lua:716
+msgid "Often with"
+msgstr ""
+
+#: orbitshelf_xray.lua:735
+msgid "Mentions · %1 so far"
+msgstr ""
+
+#: orbitshelf_xray.lua:739
+msgid "%1 mentions so far"
+msgstr ""
+
+#: orbitshelf_xray.lua:763
+msgid "Timeline so far"
+msgstr ""
+
+#: orbitshelf_xray.lua:772
+msgid "X-Ray hasn't been fetched for this book yet. Opens the book, then X-Ray's menu."
+msgstr ""
+
+#: orbitshelf_xray.lua:775
+msgid "X-Ray plugin"
+msgstr ""
+
+#: orbitshelf_xray.lua:776
+msgid "xray.koplugin: the book's characters, places, historical figures, terms and timeline, up to your page. Once fetched, OrbitShelf shows it here with your time with each one, offline."
+msgstr ""
+
+#: orbitshelf_xray.lua:777
+msgid "Or KOAssistant"
+msgstr ""
+
+#: orbitshelf_xray.lua:778
+msgid "KOAssistant is installed: its X-Ray (Quick Actions › X-Ray, with the book open) shows here too once it's made."
+msgstr ""
+
+#: orbitshelf_xray.lua:779
+msgid "koassistant.koplugin: an AI assistant with its own X-Ray of the book up to where you are. OrbitShelf reads it when X-Ray isn't installed."
+msgstr ""
+
+#: orbitshelf_xray.lua:791
+msgid "Historical figures"
+msgstr ""
+
+#: orbitshelf_xray.lua:793
+msgid "Timeline"
+msgstr ""
+
+#: orbitshelf_xray.lua:797
+msgid "Most looked up"
+msgstr ""
+
+#: orbitshelf_xray.lua:799
+msgid "Most mentioned"
+msgstr ""
+
+#: orbitshelf_xray.lua:809
+msgid "Most looked up counts the X-Ray cards you open while reading, from now on."
+msgstr ""
+
+#: orbitshelf_xray.lua:811
+msgid "You and the cast"
+msgstr ""
+
+#: orbitshelf_xray.lua:820
+msgid "met p. %1"
+msgstr ""
+
+#: orbitshelf_xray.lua:825
+msgid "+ %1 more · Show all ›"
+msgstr ""
+
+#: orbitshelf_xray.lua:828
+msgid "People you've met · tap for more"
+msgstr ""
+
+#: orbitshelf_xray.lua:837
+msgid "Where the book took you"
+msgstr ""
+
+#: orbitshelf_xray.lua:841
+msgid "Open In X-Ray"
+msgstr ""
+
+#: orbitshelf_xray.lua:846
+msgid "Terms & Historical ›"
+msgstr ""
+
+#: orbitshelf_xray.lua:846
+msgid "Terms & Historical"
+msgstr ""
+
+#: orbitshelf_xray.lua:849
+msgid "%1 · up to p. %2 · from %3"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "January"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "February"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "March"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "April"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "May"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "June"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "July"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "August"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "September"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "October"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "November"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "December"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Jan"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Feb"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Mar"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Apr"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+#. short month name (has a space so it differs from the full "May"); no space needed in the translation
+msgid "May "
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Jun"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Jul"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Aug"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Sep"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Oct"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Nov"
+msgstr ""
+
+#: orbitshelf_i18n.lua (month names for dates)
+msgid "Dec"
+msgstr ""

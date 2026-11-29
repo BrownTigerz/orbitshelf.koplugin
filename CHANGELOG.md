@@ -1,5 +1,169 @@
 # OrbitShelf Changelog
 
+## 2.2.16 (2026-11-28)
+
+The release after 2.2.0, tested on the Kobo as 2.2.1–2.2.16 (each listed below). On top of 2.2.15:
+- **A row with a button opens only from the button** (TK): on More ▾, Manage Downloads and the other windows, tapping a row's words or the space around them no longer opens it; the pill (Open, Sync, Show …) does.
+
+## 2.2.15 (2026-11-28)
+
+On top of 2.2.14 (TK, Nov 28, mockup m28):
+- **Bookshelf's hero, a book not on the device**: **Manage Downloads** in place of Open In BookOrbit, so Bulk Download / Remove and the queue are a tap away (holding the book opens its Book Page, and BookOrbit is there).
+- **A book on the device**: Settings › Look › Hero Buttons › **Book Icon Opens**: BookOrbit (as before, the default) or the Book Page. Also on Get Setup's Bookshelf page.
+- Hero Buttons' settings are two rows now: Button Size and Book Icon Opens.
+- For Quick Shelf 1.6.5: its hold can open Reading Stats (quietly falls back to the Book Page for a book with no stats).
+- **Gestures** (TK): four, two per page with this device's name: Reading Stats · Kobo Clara Colour, Reading Stats · BookOrbit, All Time · Kobo Clara Colour, All Time · BookOrbit. The plain Reading Stats / All Time (the side picked last) are gone. Without BookOrbit, or with Reading Stats Source on one side, only that side's show.
+
+## 2.2.14 (2026-11-28)
+
+From TK's 2.2.13 test (test build):
+- **Gestures**: Reading Stats from a gesture said "Reading Stats is off" until the stats were opened by hand once; fixed. **Reading Stats · BookOrbit** keeps the This device | BookOrbit switch, so you can see which side is showing. **Book** on a gesture's stats page opens that book's Book Page (it used to close). Two more: **All Time · this device** and **All Time · BookOrbit** (plain All Time follows the side you picked last).
+- **More ▾ on the Book Page**: What's On This Page left out (Settings › Help has it all).
+- Stats polish: a comeback after days says days ("Back after 5 days away", not 117h); Where You Read leaves out a source at 0% and says BookOrbit; Goal leaves out "On pace for" once the goal is reached; Time to Finish doesn't say "2 books timed" under "2 books".
+- The library list by title is sorted from the saved newest-first list too (and the other way round), whichever came first.
+
+## 2.2.13 (2026-11-27)
+
+On top of 2.2.12 (test build):
+- **Faster BookOrbit stats** (TK's log): a book's saved BookOrbit stats show at once; when they're over an hour old they're looked up again in the background (the screen isn't held up any more: it was 2.5–7 s), and the page is redrawn only if something changed. A book never seen before still loads them first, with the message.
+- **Recently added without a second download**: the whole library newest first is sorted from the saved library list instead of being fetched again (about 0.4 s and half the memory).
+- **Gestures**: all four OrbitShelf actions show under General too (TK: only All Time showed on the home screen). Reading Stats from the home screen opens the last book read.
+- README updated for 2.2.
+
+## 2.2.12 (2026-11-27)
+
+- **Gestures** (TK, plan row 76): KOReader's Gesture manager (and its other action lists) has OrbitShelf: Reading Stats, Reading Stats · this device, Reading Stats · BookOrbit (while reading) and OrbitShelf: All Time (anywhere). Reading Stats opens over the book you're reading, up to the page you're on; ✕ or ‹ is back to the book. None is set by default. With Reading Stats off, a short note says where to turn it on.
+
+- **Holding a card on the stats pages no longer opens Edit Cards** (TK: off for now). Edit Cards is still in Settings › Books › All Time Cards / Book Stats Cards. The page hints and help say so.
+
+From TK's 2.2.11 test on the Kobo (test build):
+- **Bulk Download / Remove: View ▾ Detailed** (TK, mockup m25a; was List): a book a row with the title; the author and series #; the status, pages, file type and size; and when it was added (Download) or last opened (Remove). The series number is also on the cover. Your saved view stays the same.
+- **Bulk Download / Remove**: From ▾ always goes back to the groups (This shelf, Unread, series, authors, genres, …), so you can pick another; it used to go back to the series (or authors) list. ✕ on a list of series, authors, genres or collections goes back to the groups instead of closing everything. Two rows fewer a page, so the bottom row of buttons isn't cut off.
+- **Edit Cards (Book Stats)**: once you move or switch a row of the stats page, Preview shows its rows in their new order (it showed the page as it was when Edit Cards opened, or a plain box).
+- Translations: two Portuguese lines shortened to fit (Conta BookOrbit, the Day by Day key). KOReader's language "C" counts as English.
+- Diagnostics: each Book Page open and each hold on the stats page is logged, to find what froze the Kobo.
+
+## 2.2.11 (2026-11-27)
+
+- **Translations** (TK, plan row 89): OrbitShelf's own words (the Book Page, Stats, All Time, Settings, Get Setup, Help) come from `locale/<language>.po`, the same kind of file KOReader and Bookshelf use. Português (Brasil) is complete; தமிழ் (Tamil) is a draft of the short lines (buttons, names, headings), with the long help texts still in English. A line with no translation shows in English. Day and month names in dates are translated too, and Português uses a 24-hour clock. `locale/orbitshelf.pot` is the template for anyone adding a language.
+- **Settings › Advanced › Language**: Automatic (KOReader's language, the default) or any language there's a file for; also on Get Setup's All set page. It changes after a restart.
+- **Settings › Advanced › Translation Diagnostics** (for translators, off by default, off by itself after 3 days): `koreader/orbitshelf-lang.log`, each line the first time it shows: OK, MISSING (shown in English), SAME (as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. With Diagnostics on, crash.log gets one line: the language, the file and how long it took to load.
+- From TK's stats review (plan row 87):
+  - Key lines and footers wrap instead of running off the tile.
+  - Sources show device names (Boox Palma 2 Pro, not palma2_pro_c).
+  - This month's share stops at 100%.
+  - Tiles are sized from what's in them, so the numbers never get squeezed; the month row gives up the room.
+  - The hero's % stays clear of the title and chips.
+  - Listened shows only from a minute; the rings' numbers shrink to fit.
+
+## 2.2.10 (2026-11-27)
+
+- **Bulk Download / Remove, many more books a page** (TK, mockup m24): View ▾ picks Two columns (the default: a small cover, the title, the author, a round tick; about 18 a page on a Clara), List (one column with the size and when it was last opened on the right, for Remove) or Covers (6 a row with a tick in the corner). The view is kept. One row on top: From ▾ (back to the groups as a list: this shelf, unread, series, authors, genres, your lists, search), Sort ▾ and View ▾. Tap a book to tick it, hold it for its Book Page. Swipe or ‹ › for the pages; Select page, Select all and Download / Remove stay at the bottom.
+
+## 2.2.9 (2026-11-27)
+
+From TK's 2.2.8 test on the Kobo (test build):
+- **Edit Cards, made simpler** (mockup m23): three tabs. Cards is one list: each card a row with a little picture, its name and what it shows, ↑ ↓ to move it, Half / Full where it can, and a switch; the pages are headings and the cards that are off are at the bottom (swipe or ‹ › for more of the list). Preview shows the page as it looks, big, with nothing on top (tap a card to find it on Cards). Presets as before.
+- **Book Stats: the stats page's own rows can be moved and switched off** (Time · Days · Pace · Left, Day by Day · This Week, Moments · Chapters, Came Back To · X-Ray · Habits). The book and where you are stays first. Nothing changes until you change it.
+- **Bulk Download / Remove**: fewer books a page so ‹ Page › stays on screen, and swipe left / right turns the pages. One window at a time: Manage Downloads gives way to the picker, and a group (or a series, an author) replaces the last one, so ✕ takes you out.
+- **Get Setup**: the Cards page fits on the Kobo (its what-it-does is in the subtitle, the page preview is smaller).
+- Patches: SimpleUI Side Panel 1.0.40 (with Use BookOrbit off, BookOrbit's Newly Added shows this device's Newly Added).
+
+## 2.2.8 (2026-11-27)
+
+From TK's 2.2.7 test on the Kobo (test build):
+- **Get Setup is easier to read** (mockup m22): bigger words and buttons. With Use BookOrbit on, page 1 shows the API key in three steps (BookOrbit's website › Settings › You › API keys, Create Key File, Set API Key), or that it's active. Look: Rainbow shows the colour sets to pick (Vibrant, Pastel, Ocean, Sunset, Forest, Kobo Mono), Solid its 8 colours; the page takes them as you tap, and Skip puts them back. Cards: All Time / Book Stats pills on top, and a look at the pages the preset (or yours) makes.
+- **Manage Downloads**: one Bulk Download and one Bulk Remove (the shelf's Download N… / Remove N… and the by-group buttons are inside them). Bulk Download opens on this shelf's books with the groups (series, authors, …) as pills at the top, and a tick to also save the picked books' BookOrbit stats for offline (off; only with an API key), done right after the downloads while Wi-Fi is on.
+- **Edit Cards**: Book Stats' first page shows the stats page itself (as it was on the screen), not a grey box. All Time's page view is as wide as the window. The Up / Down / Page ›  buttons are a slim row under the picked card.
+- **Settings**: a tap outside the window closes it (✕ too). Turning a switch that adds or drops a group (Use BookOrbit) keeps you in the group you were in.
+- **Day by Day**: with a Rainbow or Solid edge, Your Year › no longer sits on the edge (the ring gives up the room).
+- The Book Page can open a BookOrbit book by its id for the patches' hold (OrbitShelf's HomeScreens.openAny).
+- Patches (same test round): SimpleUI Side Panel 1.0.39, Reading Log Tweaks 2.10.1, Quick Shelf 1.6.4: a hold on a book opens the Book Page; with Use BookOrbit off nothing from BookOrbit shows or opens.
+
+## 2.2.7 (2026-11-27)
+
+- **Works without BookOrbit** (TK, mockups m13 / m14): Settings › Advanced › Use BookOrbit, the one switch. Off (or BookOrbit not installed): nothing from BookOrbit shows (its shelves, Sync / Link / Download, the BookOrbit side of Stats / All Time / Your Year, its own cards, its settings groups), not even what it saved (it stays on the device for when it's on again), and nothing waits on Wi-Fi for it. Stats, All Time and Your Year are this device's. Everything that would open BookOrbit opens the Book Page instead (the hero's icon, the quick menu, the Book Page's own button). On again: everything back as you had it. On by default, so nothing changes for anyone using BookOrbit.
+- **Every book has a Book Page** (TK): a book that isn't BookOrbit's (and every book with Use BookOrbit off) has its page too, from KOReader's own book info: the cover, details, status and progress, Reading Stats, the description, the series and more by the author from the books on the device, a File box, and Delete / Status / Collection / Book menu… (KOReader's own). Its book menu row is Book Page + Reading Stats.
+- **Get Setup** (TK, m13 / m14 / m15): a walk-through, one page per part (BookOrbit, Book Page, Bookshelf, Reading Stats, Look, Cards, All set), each with what it does and its switches. Back / Next / Skip; nothing is kept until Done (Look shows its changes as you tap, and goes back on Skip). Shown once, the first time a home screen is up after this update (any home screen, never over a book); Done, Skip or ✕ and it doesn't come back by itself. Settings › Advanced › Get Setup runs it again (Help › Quick Setup is gone). Without Bookshelf the Book Page comes first; pages only show what's installed.
+- **The Book Page on any home screen** (TK, m15 / m17): Books › Book Page In The Book Menu for KOReader's own book menu (plain, Cover Browser, Project: Title): At The Bottom (as before, the default), At The Top, or Hold Opens The Book Page (its Book menu… button opens KOReader's menu; folders keep KOReader's). CyberUI: a Book Page tile in its hold sheet, or Hold. Aleph: its own book page keeps a Book Page ⇄ button to switch over (Aleph ⇄ back), or Hold. ZenOS: Settings says where its Plugin actions switch is. Each only shows when that app is installed; every hook falls back to the app's own menu on any problem and says why in crash.log ("homescreen:"). Project: Title, ZenOS, CyberUI and Aleph aren't tried on a device.
+- **Edit Cards shows the real cards** (TK, m16): the page view is a smaller copy of the page, your numbers and all, not grey boxes (All Time and Book Stats). Each card is drawn once and kept while Edit Cards is open; a card taking over 150 ms shows as a plain box from then on. Diagnostics logs "editcards:" lines: how long it took to open, each page, the slowest cards, what was drawn vs kept, the memory used and freed.
+- **Your Year fits** (a Libra Colour user's report): the ring takes the room that's left so the page never runs past the popup (Every book this year was cut off); the bars are scaled to a long day, not the year's longest, so they fill the ring and the month letters sit just past them; the words in the middle fit inside the finished-book dots (Goal reached ran into them); Today / This Week / Streak is as tall as what's in it (57% on last covered the number).
+- **Bulk Remove without Bookshelf**: the book list comes from KOReader's own book info and history, with covers.
+- Patches (same test round): Quick Shelf 1.6.3, SimpleUI Side Panel 1.0.38, Reading Log Tweaks 2.10.0 and Shortcuts Toolbar Icon Tweaks 1.17.3 follow Use BookOrbit (the Book Page where they'd open BookOrbit).
+
+## 2.2.6 (2026-11-26)
+
+- **Edit Cards, one page at a time** (TK, mockup m12): tabs for Presets · Page 1 · Page 2 … · Hidden. A page shows just its cards, bigger; tap one and its buttons sit right under it (Up, Down, To page N, New page, Half / Full width, Hide); tap it again to let it go (no more Put down). Presets have their own tab (what each is for, Use, in use, Undo). Hidden says why each card is hidden (off, or nothing to show yet) with Add. Holding a card opens on its page with it picked up. The same for Book Stats.
+- **Remove From Device / Download Books for any size of library** (TK, mockup m12 g-i): Manage Downloads › All your books (and Bulk Remove… / Bulk Download… in the book menus) open a group first, with how many and how big: Finished, Not opened in 6 months / a year, Biggest files, By author / series / collection, Everything on this device; or This shelf, Next in a series, Reading in BookOrbit, Unread, Recently added, By author / series / genre. Search from there. A group: 6 a page in a list like Bookshelf's (cover, author, size, when last opened, a line of the description, "in BookOrbit" / "only on this Kobo"), sort, tick boxes, Select these / Select all, Remove N · size or Download N. Every book on this device counts, BookOrbit or not; removing books that aren't in BookOrbit warns first (their only copy) and offers to remove just the BookOrbit ones. Big removals go a few at a time with Stop.
+- **Popup Style covers every OrbitShelf menu** (TK): Standard makes Settings, More ▾, Manage Downloads, X-Ray, Glimpse, Rewards, Edit Cards and the new lists plain, as Colour off does; Rainbow / Solid in colour. The Settings window's group dots keep their colour while Colour is on.
+- **SimpleUI's book menu:** Book Page and Remove From Device are one row of two, so they sit on the menu's first page.
+
+## 2.2.5 (2026-11-26)
+
+- **New cards for a book's Stats page** (TK, mockup m11). The stats page as it was stays first; the new cards go on the pages after it (swipe left), each off until you add it. Hold the stats page or a card (or Settings › Books › Book Stats Cards) for Edit Cards, with presets: **Classic** (the page as it was), **Progress**, **Story**, **Everything**. Tap a card for its big card.
+  - **Vs Your Usual:** pace, sitting, days and rank against all your reading on this device; the same author's books.
+  - **Pace Through the Book:** pages an hour chapter by chapter, up to where you are.
+  - **When You Read This One:** the time of day and weekdays, late nights.
+  - **Breaks:** days off between reading days, the longest.
+  - **Highlight Map:** where your highlights sit, the chapter with the most.
+  - **Who Shows Up Where:** X-Ray's people and the pages they're on, only up to your page.
+  - **Finish Forecast**, **This vs Last Read** (from a second read), **Words From This Book**, **Pictures Along the Book** (Glimpse, up to your page), **Where You Read It** (BookOrbit's sessions for the book, from 2 places).
+- **Edit Cards:** the cards from before 2.2 that hold several tiles (Time · Days · Books · Pages, Authors · Genres · Habits, ...) show each tile; picking one picks them all. With a card picked up the presets step aside, and Undo sits with the presets, so it fits after Full / Half too.
+- **SimpleUI's book menu:** Book Page, Remove From Device, Bulk Remove and Reading Status get icons there like the rest (KOReader's own menu is unchanged).
+
+## 2.2.4 (2026-11-26)
+
+- **Edit Cards fits the screen** (TK: it ran off the bottom, more so with a card picked up): smaller page boxes as pages add up, the hidden cards 6 at a time (More ›) and only when nothing is picked up, Half / Full with the other buttons, no Done button (✕ closes).
+- **Presets work at a tap:** the pages below change right away and the preset lights up; **Undo** puts your cards back as they were. (The confirm step looked like nothing happened.)
+- **A clear gap between the cards** in the page boxes, each with its own edge (they read as one long card); **Put down** lets a picked-up card go.
+- **Moments:** "Longest read: And the Mountains Echoed, 17h", like the Books card.
+
+## 2.2.3 (2026-11-26)
+
+- **Edit Cards** (TK, mockup m11): hold any card on All Time, or Settings › Books › All Time Cards (no more list of switches). Your pages as boxes ("full", "room for 1"), the hidden cards below; tap a card to pick it up: Up, Down, to a page or a new page, Hide (or show), Half or Full width. When a page is full it says where the card went.
+- **Presets:** Classic (the five from 2.2), Quick Look (one page), Habits (streaks, when and how long you read, goal), Books (records, milestones, finishing, series, authors), Everything. Picking one asks first; changing anything after makes it Custom.
+- **All Time's pages tidied:** cards as tall as what's in them (no empty bottoms), the short ones two to a row, every card laid out the same way (big line, small lines, the picture at the right or below). The five cards from before still share page 1.
+- **Holding a card works** (most cards had no place on the screen, so a hold found nothing).
+- **Streaks:** the small card shows the last 8 weeks as dots; the big card fills the width: 20 weeks with the months above, ‹ older / newer ›, a ring on today. A big card's list no longer runs past its edge (what doesn't fit is left off).
+- **Connecting to Wi-Fi…** shows while Wi-Fi comes up before BookOrbit's stats load (it used to fail quietly while Wi-Fi was still connecting); tapping BookOrbit again while it loads says "Still loading BookOrbit's stats…".
+- **Clearer stats** (TK's audit):
+  - Finish Rate counts the books you marked finished, so it matches the hero.
+  - Sittings follow the Book Page's rule (quick dips under 10 minutes, 10–30, 30+); "usually" leaves the dips out.
+  - Author Loyalty waits for 8 books; Time to Finish says "usually" from 3 books.
+  - Wording: "About one War and Peace", "1,312 pages to 2,500", "13% of the way"; "16% faster than the months before", "Fastest month: October"; "12% more than last year"; "Fastest: The Silent Patient in 11 days"; "October · 19h"; Reading Clock in one colour (bigger = more).
+  - One number format: PAGES 1,188 and MONTHS · 38H, as the other tiles say them.
+  - Moments: "looked up once" (not "1 times"); ReadMastery says what was reached ("Level 12 · Nov 26, 4:01 PM · p. 362"); "days in a row" leaves Moments when the Streaks card is on.
+- This device's All Time numbers are worked out again once after the update (the new sitting rule).
+
+## 2.2.2 (2026-11-26)
+
+- **17 new All Time cards** (TK, mockup m10). Each one starts off: turn them on in **Books › All Time Cards**, or hold a card › Swap With…. A card with nothing to show hides itself. Tap any of them for its own big card with the details:
+  - **Records:** longest sitting, biggest day and week, fastest, longest and most-read book; the big card lists the top sittings, days and weeks (tap a book row for its popup).
+  - **Milestones:** pages (as War and Peace), hours, books and reading days, how far to the next round number, and when you reached each one.
+  - **Streaks:** now, longest, days this month, the last two weeks as dots; the big card shows five weeks and your longest streaks.
+  - **Reading Clock:** each weekday by the hour ("Fridays around 2 PM"), and time per weekday.
+  - **Year vs Year:** this year so far against last year by the same day, month by month.
+  - **Pace Trend:** pages an hour, month by month (this device only).
+  - **Sitting Lengths:** quick dips, medium and long sittings, your usual one, the longest.
+  - **Finish Rate:** started against finished, where you usually put a book down, the half-read ones.
+  - **Time to Finish:** how long a book usually takes, quickest and slowest.
+  - **Long vs Short:** 400+ page books against ones under 250: finished, days, pace.
+  - **Series:** series you've read in (BookOrbit's library), finished, and the next one.
+  - **Comebacks:** books picked up again after 30+ days, and re-reads.
+  - **Author Loyalty:** your top 3 authors' share, top authors, new authors this year.
+  - **Where You Read:** BookOrbit's sources.
+  - **Goal:** your BookOrbit goal against your pace, month by month.
+  - **Notes and Words:** highlights, notes and words looked up, the books with the most.
+  - **ReadMastery:** level, XP, achievements by month, levels and the books they came from.
+- A page with the new cards is squeezed less, so their lines stay readable; they go on more pages instead.
+- This device's All Time numbers are worked out again once after the update (now with the hour of each weekday, sittings and breaks).
+
+## 2.2.1 (2026-11-26)
+
+- **Books › Reading Stats Source** (TK, mockup m8): where Reading Stats, All Time and Your Year come from, and only that shows. This device (by its name: "Kobo Clara Colour", BookOrbit's name for the model, else KOReader's, else "This device"): its own statistics only, no switch, nothing from BookOrbit. BookOrbit: BookOrbit's sessions only, no switch. Both (the default, as before): the switch, now with the device's name instead of "Device".
+- **Your Year keeps its own side** with Both: tap the side's name next to the year ("2026 · Kobo Clara Colour ▾") to change it; kept for next time.
+- **All Time is cards** (TK, mockup m10, first part): hold a card for Move Up, Move Down, Swap With… (another card shows there instead) or Hide; **Books › All Time Cards** turns each on or off and moves it. The five from before are on. When more are on than fit, they go on more pages: "1 / 2 · swipe for more", swipe left / right. The new cards come in the next test build.
+
 ## 2.2.0 (2026-11-26)
 
 The big one since 2.0.2, tested on the Kobo as 2.1.7 to 2.1.37 (their notes are below). Nothing you set is changed by the update; new options are off, except Reading Stats on a new install.

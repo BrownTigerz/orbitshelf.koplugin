@@ -381,13 +381,13 @@ local function monthSpec(d, m, md, P, extra, small)
                 for j = 0, step - 1 do
                     if tonumber(os.date("%d", t + j * 86400)) == 1 or (k == 1 and j == 0) then
                         f.ticks[k] = "month"
-                        f.nums[k], f.gold[k] = string.upper(os.date("%b", t + j * 86400)), true
+                        f.nums[k], f.gold[k] = O.i18n.upper(O.i18n.date("%b", t + j * 86400)), true
                     end
                 end
             else
                 f.ticks[k] = (dom == 1 or (k == 1 and m.read)) and "month" or (dom % 5 == 0 and "five" or "day")
                 if f.ticks[k] == "month" then
-                    f.nums[k], f.gold[k] = string.upper(os.date("%b", t)), true
+                    f.nums[k], f.gold[k] = O.i18n.upper(O.i18n.date("%b", t)), true
                 end
             end
         end
@@ -429,7 +429,7 @@ function Rings.monthTile(bb, x, y, w, h, d, P, extra)
         text(durS(md.total), 18, true, INK, tw),
         text(T(_("%1 days read"), md.read_days), 10, false, SUB, tw),
         md.best and text(T(_("best %1"), dayShort(dayT(m, md.best))), 10, false, SUB, tw) or nil,
-        md.listen > 0 and text(T(_("%1 listened"), durS(md.listen)), 10, true, INK, tw) or nil,
+        md.listen >= 60 and text(T(_("%1 listened"), durS(md.listen)), 10, true, INK, tw) or nil,
     }
     local yy = cy - math.floor(stackH(lines) / 2)
     for _i, l in ipairs(lines) do
@@ -459,28 +459,52 @@ local function pill(label, k, P, filled)
 end
 
 -- the numbers under a ring: { label, big, unit, sub, sub_k }
+-- 2.2.7 (a Libra Colour user's report): the box is as tall as what's in it, the small line
+-- sits under the number (it was pinned to the bottom and covered the number on some
+-- screens), and the unit sits on the number's baseline
 local function numbersRow(cw, P, cols)
-    local h = px(86)
     local list = {}
+    local colw = cw / math.max(1, #cols)
+    local inner = math.floor(colw - px(20))
+    local tallest = 0
     for i, c in ipairs(cols) do
-        list[i] = { text(c[1], 11, true, SUB), text(c[2], 24, true, INK), c[3] and text(c[3], 14, false, SUB) or nil,
-            text(c[4] or "", 11, c[5] ~= nil, c[5] and INK or SUB) }
+        -- 2.2.11 (row 87): the number and its unit fit the column (4 columns on a narrow screen)
+        local big, unit
+        local SIZES = { 24, 21, 18, 16 }
+        for si = 1, #SIZES do
+            local sz = SIZES[si]
+            big = text(c[2], sz, true, INK)
+            unit = c[3] and text(c[3], math.max(10, sz - 10), false, SUB) or nil
+            if big:getSize().w + (unit and unit:getSize().w + px(3) or 0) <= inner then break end
+        end
+        local l = { text(c[1], 11, true, SUB, inner), big, unit,
+            text(c[4] or "", 11, c[5] ~= nil, c[5] and INK or SUB, inner - px(10)) }
+        list[i] = l
+        local hh = l[1]:getSize().h + l[2]:getSize().h + px(4) + l[4]:getSize().h
+        if hh > tallest then tallest = hh end
+    end
+    local h = px(10) + tallest + px(12)
+    local function base(w)
+        local ok, b = pcall(function() return w:getBaseline() end)
+        return ok and tonumber(b) or math.floor(w:getSize().h * 0.8)
     end
     return canvas(cw, h, function(bb, x, y)
         roundFill(bb, x, y, cw, h, px(16), P.tile)
-        local colw = cw / #cols
         for i, c in ipairs(cols) do
             local l = list[i]
             local lx = math.floor(x + (i - 1) * colw + px(14))
             if i > 1 then bb:paintRect(math.floor(x + (i - 1) * colw), y + px(14), px(1), h - px(28), K.SOFT) end
-            l[1]:paintTo(bb, lx, y + px(10))
-            l[2]:paintTo(bb, lx, y + px(10) + l[1]:getSize().h)
-            if l[3] then l[3]:paintTo(bb, lx + l[2]:getSize().w + px(3), y + px(10) + l[1]:getSize().h + px(6)) end
+            local ty = y + px(10)
+            l[1]:paintTo(bb, lx, ty)
+            ty = ty + l[1]:getSize().h
+            l[2]:paintTo(bb, lx, ty)
+            if l[3] then l[3]:paintTo(bb, lx + l[2]:getSize().w + px(3), ty + base(l[2]) - base(l[3])) end
+            ty = ty + l[2]:getSize().h + px(4)
             if c[5] and P.colour then
                 local sw = l[4]:getSize().w + px(10)
-                roundFill(bb, lx - px(5), y + h - px(10) - l[4]:getSize().h, sw, l[4]:getSize().h, px(6), c[5])
+                roundFill(bb, lx - px(5), ty, sw, l[4]:getSize().h, px(6), c[5])
             end
-            l[4]:paintTo(bb, lx, y + h - px(10) - l[4]:getSize().h)
+            l[4]:paintTo(bb, lx, ty)
         end
     end)
 end
@@ -642,7 +666,7 @@ local function sourceStrip(d, m, cw, P)
 end
 
 -- the month card. nav: { off, go(off), year() } ; returns the widget and its taps
-function Rings.monthCard(d, _rec, cw, P, extra, nav)
+function Rings.monthCard(d, rec0, cw, P, extra, nav, room, shrink)
     local VG, VS, HG, HS = W("verticalgroup"), W("verticalspan"), W("horizontalgroup"), W("horizontalspan")
     local g = VG:new{ align = "left" }
     local taps = {}
@@ -664,7 +688,7 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
         if m.step > 1 then bits[#bits + 1] = _("a week a wedge") end
         head_sub = table.concat(bits, " · ")
     else
-        head = os.date("%B %Y", m.t)
+        head = O.i18n.date("%B %Y", m.t)
         head_sub = T(_("%1 days read"), md.read_days) .. " · " .. durS(md.total)
     end
     local ht = text(head, 18, true, INK, cw)
@@ -677,6 +701,9 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
 
     -- the ring
     local ring_h = math.min(math.floor(cw * 0.86), px(330))
+    -- 2.2.8 (TK): with a coloured edge the page ran past the popup (Your Year › sat on the
+    -- edge): the ring gives up what's missing
+    if shrink then ring_h = math.max(px(180), ring_h - shrink) end
     local s = monthSpec(d, m, md, P, extra, false)
     s.star = md.best and md.max > 0 and text("★", 16, true, INK) or nil
     local is_now = m.read or off == 0
@@ -686,15 +713,15 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
         c1 = text(d.finished and T(_("%1 DAYS"), total_days)
             or T(_("DAY %1 OF ~%2"), K.daysBetween(midnight(m.t), midnight(d.now)) + 1, total_days), 10, false, SUB)
     else
-        c1 = text(is_now and (string.upper(os.date("%b", m.t)) .. " · " .. T(_("DAY %1"), tonumber(os.date("%d", d.now))))
-            or string.upper(os.date("%B", m.t)), 10, false, SUB)
+        c1 = text(is_now and (O.i18n.upper(O.i18n.date("%b", m.t)) .. " · " .. T(_("DAY %1"), tonumber(os.date("%d", d.now))))
+            or O.i18n.upper(O.i18n.date("%B", m.t)), 10, false, SUB)
     end
     local big = (is_now or d.finished) and (d.finished and _("done") or (math.floor(d.pct * 100 + 0.5) .. "%")) or durS(md.total)
     local c2 = text(big, 30, true, INK)
     local c3 = text(m.read and T(_("%1 so far"), durS(md.total)) or (is_now and T(_("%1 this month"), durS(md.total)))
         or T(_("%1 days read"), md.read_days), 11, false, SUB)
     local c4
-    if bo and md.listen > 0 then
+    if bo and md.listen >= 60 then
         c4 = text(T(_("%1 read · %2 listened"), durS(md.total - md.listen), durS(md.listen)), 9, true, INK)
     elseif is_now and not d.finished and d.finish_t then
         c4 = text(T(_("done ~ %1"), dayShort(d.finish_t)), 10, true, INK)
@@ -729,8 +756,8 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
     if bo then key[#key + 1] = _("striped: listened") end
     key[#key + 1] = _("★ best day")
     if s.finish then key[#key + 1] = _("flag: likely finish") end
-    local kt = text(table.concat(key, "  ·  "), 10, false, SUB, cw)
-    add(HG:new{ align = "center", HS:new{ width = math.floor((cw - kt:getSize().w) / 2) }, kt })
+    -- 2.2.11 (row 87): the key wraps on a narrow screen instead of being cut
+    add(K.wrap(table.concat(key, "  ·  "), 10, SUB, cw, "center"))
     sp(8)
     -- This Read | the read's months (the last 4)
     local span = readSpan(d)
@@ -741,7 +768,7 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
         local mt = os.date("*t", t)
         local mo_off = (mt.year * 12 + mt.month) - (here_m.year * 12 + here_m.month)
         -- 2.1.26 (TK): no pill for a month that hasn't come yet (the likely finish can be in it)
-        if mo_off <= 0 then months[#months + 1] = { label = os.date("%b", t), off = mo_off } end
+        if mo_off <= 0 then months[#months + 1] = { label = O.i18n.date("%b", t), off = mo_off } end
         t = os.time{ year = mt.year, month = mt.month + 1, day = 1, hour = 12 }
     end
     while #months > 4 do table.remove(months, 1) end
@@ -780,10 +807,10 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
     local strip, strip_head, right
     if bo then
         strip, strip_head = sourceStrip(d, m, cw, P), _("Where you read")
-        right = md.listen > 0 and T(_("%1 LISTENED"), string.upper(durS(md.listen))) or nil
+        right = md.listen >= 60 and T(_("%1 LISTENED"), O.i18n.upper(durS(md.listen))) or nil
     else
         strip, strip_head = chapterStrip(d, m, md, extra, cw, P), m.read and _("Chapters this read") or _("Chapters this month")
-        right = md.amount > 0 and string.upper(K.amount(d, md.amount)) or nil
+        right = md.amount > 0 and O.i18n.upper(K.amount(d, md.amount)) or nil
     end
     if strip then
         add(sectionHead(strip_head, right, cw, P))
@@ -795,6 +822,11 @@ function Rings.monthCard(d, _rec, cw, P, extra, nav)
     local yp = pill(_("Your Year ›"), P.gold, P, true)
     add(HG:new{ align = "center", HS:new{ width = math.floor((cw - yp:getSize().w) / 2) }, yp })
     taps[#taps + 1] = { yp, function() nav.year() end }
+    sp(6)
+    local over = room and (g:getSize().h - room) or 0
+    if over > 0 and not shrink then
+        return Rings.monthCard(d, rec0, cw, P, extra, nav, room, over + px(4))
+    end
     return g, taps
 end
 
@@ -812,6 +844,8 @@ local function dateT(s)
 end
 
 function Rings.yearSaved(src, y)
+    -- 2.2.7: Use BookOrbit off: BookOrbit's saved years stay saved but don't show
+    if src == "bookorbit" and O.boActive and not O.boActive() then return nil end
     local st = K.openStore()
     local Y = st and st:readSetting(yearKey(src, y))
     return type(Y) == "table" and Y.v == 1 and Y or nil
@@ -1197,6 +1231,7 @@ end
 -- the year for this side: This Kobo at once; BookOrbit the saved one while fresh
 -- (30 minutes, or no Wi-Fi), else fetched
 function Rings.loadYear(src, y, done)
+    if src == "bookorbit" and O.boActive and not O.boActive() then src = "kobo" end
     if src ~= "bookorbit" then
         local Y = yearFromKobo(y)
         if Y then
@@ -1377,7 +1412,7 @@ function Rings.recordFor(b, item)
     return id and { bookorbit_id = id, title = b.title } or nil
 end
 
-local function dateS(t) return t and (os.date("%b ", t) .. tonumber(os.date("%d", t)) .. os.date(", %Y", t)) or nil end
+local function dateS(t) return t and (O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)) .. os.date(", %Y", t)) or nil end
 
 -- 2.1.28 (TK): a book's popup: its time, pages and days, when you started and finished,
 -- and Stats / Book Page
@@ -1582,7 +1617,7 @@ Rings.hue, Rings.pill, Rings.drawRing, Rings.numbersRow, Rings.sectionHead = hue
     sectionHead
 
 -- Your Year. nav: { year = this card's year, go(y), now_title } ; returns the widget and taps
-function Rings.yearCard(Y, d, rec, cw, P, nav)
+function Rings.yearCard(Y, d, rec, cw, P, nav, room)
     local VG, VS, HG, HS = W("verticalgroup"), W("verticalspan"), W("horizontalgroup"), W("horizontalspan")
     local g = VG:new{ align = "left" }
     local taps = {}
@@ -1594,11 +1629,14 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
     local nxt = y < this_year and pill((y + 1) .. " ›", P.blue, P) or nil
     -- 2.1.28 (TK): ‹ 2025 · 2026 · All Time
     local allp = nav.all and pill(_("All Time"), P.gold, P, true) or nil
-    local yname = text(tostring(y) .. (Y.src == "bookorbit" and "  ·  BookOrbit" or "  ·  " .. _("Device")), 16, true, INK)
+    -- 2.2.1 (TK): the side by its name (the device's, or BookOrbit); with Both, tap it to change
+    local side = nav.side or (Y.src == "bookorbit" and "BookOrbit" or (O.deviceName and O.deviceName() or _("This device")))
+    local yname = text(tostring(y) .. "  ·  " .. side .. (nav.flip and "  ▾" or ""), 16, true, INK)
+    local ynw = canvas(yname:getSize().w, yname:getSize().h, function(bb, x, yy) yname:paintTo(bb, x, yy) end)
     local navh = math.max(yname:getSize().h, prev:getSize().h)
     add(canvas(cw, navh, function(bb, x, yy)
         prev:paintTo(bb, x, yy)
-        yname:paintTo(bb, x + math.floor((cw - yname:getSize().w) / 2), yy + math.floor((navh - yname:getSize().h) / 2))
+        ynw:paintTo(bb, x + math.floor((cw - yname:getSize().w) / 2), yy + math.floor((navh - yname:getSize().h) / 2))
         local rx = x + cw
         if allp then rx = rx - allp:getSize().w allp:paintTo(bb, rx, yy) rx = rx - px(8) end
         if nxt then nxt:paintTo(bb, rx - nxt:getSize().w, yy) end
@@ -1606,6 +1644,7 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
     taps[#taps + 1] = { prev, function() nav.go(y - 1) end }
     if nxt then taps[#taps + 1] = { nxt, function() nav.go(y + 1) end } end
     if allp then taps[#taps + 1] = { allp, function() nav.all() end } end
+    if nav.flip then taps[#taps + 1] = { ynw, function() nav.flip() end } end
     sp(6)
 
     local items, idxs = shelfItems(Y)
@@ -1617,8 +1656,20 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
     -- the ring: a bar a day
     local n = daysIn(y)
     local today = (y == this_year) and doyOf(d.now) or nil
+    -- 2.2.7 (a Libra Colour user's report): bars scaled to a long day (the 95th percentile),
+    -- not the year's single longest, so they fill the ring and the month letters sit just
+    -- past them (most bars were stubs, the letters far out)
     local maxs = 1
-    for _dy, s in pairs(Y.secs) do maxs = math.max(maxs, s) end
+    do
+        local vals = {}
+        local dk, v = next(Y.secs)
+        while dk do
+            if v and v > 0 then vals[#vals + 1] = v end
+            dk, v = next(Y.secs, dk)
+        end
+        table.sort(vals)
+        if #vals > 0 then maxs = math.max(1, vals[math.max(1, math.ceil(#vals * 0.95))]) end
+    end
     local s = { n = n, bars = {}, marks = {}, gap = 0.08, label_at_start = false, label_size = 12 }
     for dy = 1, n do
         local v = Y.secs[dy]
@@ -1638,38 +1689,12 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
         s.labels[dy] = letters[mo]
         if mo == now_m then s.label_bold = dy end
     end
-    local c1 = text(today and T(_("%1 · DAY %2"), y, today) or tostring(y), 11, false, SUB)
-    local c2 = text(tostring(#Y.finished), 48, true, INK)
-    local c3 = text(Y.goal and Y.goal.target and T(_("of %1 books"), Y.goal.target) or (#Y.finished == 1 and _("book finished") or _("books finished")), 13, false, SUB)
-    local c4
-    if Y.goal and Y.goal.target and #Y.finished >= Y.goal.target then
-        c4 = text(_("Goal reached"), 12, true, INK)
-    elseif today and not d.finished and not d.alltime then
-        c4 = text(T(_("now · %1"), tostring(rec.display_title or rec.title or "")), 10, true, INK, px(128))
-    end
-    local ring_h = math.min(math.floor(cw * 0.86), px(330))
-    local ring = canvas(cw, ring_h, function(bb, x, yy, w, h)
-        local cx, cy = x + math.floor(w / 2), yy + math.floor(h / 2)
-        s.cx, s.cy = cx, cy
-        s.reach = math.floor(h / 2) - px(30)
-        s.rin = math.floor(s.reach * 0.64)
-        s.label_gap = 16
-        drawRing(bb, s, P)
-        centred(bb, cx, cy - math.floor(stackH({ c1, c2, c3, c4 }) / 2), { c1, c2, c3, c4 })
-    end)
-    add(ring)
-    -- 2.1.29 (TK): the spines' titles are small: a tap on the ring lists every book
-    taps[#taps + 1] = { ring, function()
-        Rings.bookList(Y, function(bi)
-            local item
-            for k = 1, #items do if idxs[k] == bi then item = items[k] break end end
-            Rings.bookPopup(Y, bi, item)
-        end)
-    end }
+    -- 2.2.7: the ring is made last, at the size that's left (below)
+    local ring_at = #g + 1
     local key = { _("bar: your time that day, in the book's colour"), _("dot: a book finished") }
     if Y.src == "bookorbit" then key[#key + 1] = _("grey: books not finished yet") end
-    local kt = text(table.concat(key, "  ·  "), 10, false, SUB, cw)
-    add(HG:new{ align = "center", HS:new{ width = math.floor((cw - kt:getSize().w) / 2) }, kt })
+    -- 2.2.11 (row 87): the key wraps on a narrow screen instead of being cut
+    add(K.wrap(table.concat(key, "  ·  "), 10, SUB, cw, "center"))
     sp(10)
 
     -- today, this week, the streak (all books); BookOrbit: listening too
@@ -1705,7 +1730,8 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
         cols4[#cols4 + 1] = { _("TIME"), a, b, "" }
         cols4[#cols4 + 1] = { _("LONGEST"), tostring(longest), _(" days"), _("in a row") }
     end
-    if Y.audio and Y.audio > 0 then
+    -- 2.2.11 (row 87): only from a minute (it showed "0 m")
+    if Y.audio and Y.audio >= 60 then
         local a, b = split(Y.audio)
         cols4[#cols4 + 1] = { _("LISTENED"), a, b, T(_("of %1"), durS(Y.total or 0)) }
     end
@@ -1713,7 +1739,7 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
     sp(12)
 
     -- the year's shelf
-    local right = Y.pages and Y.pages > 0 and T(_("%1 PAGES"), Y.pages) or (Y.total and string.upper(durS(Y.total))) or nil
+    local right = Y.pages and Y.pages > 0 and T(_("%1 PAGES"), Y.pages) or (Y.total and O.i18n.upper(durS(Y.total))) or nil
     add(sectionHead(T(_("Your %1 shelf"), y), right, cw, P))
     sp(6)
     local shelf_h = px(130)
@@ -1808,6 +1834,73 @@ function Rings.yearCard(Y, d, rec, cw, P, nav)
         sp(4)
         add(text(T(_("from BookOrbit · as of %1"), dayShort(Y.fetched) .. os.date(" %I:%M %p", Y.fetched):gsub(" 0", " ")), 10, false, SUB, cw))
     end
+
+    -- 2.2.7 (a Libra Colour user's report: the page ran past the popup's bottom): the ring
+    -- gets the room that's left, between a floor and its usual size
+    local ring_h = math.min(math.floor(cw * 0.86), px(330))
+    if room then
+        local others = g:getSize().h
+        ring_h = math.max(px(190), math.min(ring_h, room - others - px(6)))
+    end
+    -- the circle's own size, then the words in the middle fitted inside the finished-book
+    -- dots (they sit just inside the circle): the big number steps down if they don't fit
+    local reach = math.floor(ring_h / 2) - px(30)
+    local rin = math.floor(reach * 0.64)
+    local ra = rin - px(22)
+    local goal_line = Y.goal and Y.goal.target and #Y.finished >= Y.goal.target
+    local now_line = not goal_line and today and not d.finished and not d.alltime
+    local c1, c2, c3, c4
+    local function make(big, small)
+        c1 = text(today and T(_("%1 · DAY %2"), y, today) or tostring(y), small - 2, false, SUB)
+        c2 = text(tostring(#Y.finished), big, true, INK)
+        c3 = text(Y.goal and Y.goal.target and T(_("of %1 books"), Y.goal.target) or (#Y.finished == 1 and _("book finished") or _("books finished")), small, false, SUB)
+        c4 = nil
+        if goal_line then
+            c4 = text(_("Goal reached"), small - 1, true, INK)
+        elseif now_line then
+            c4 = text(T(_("now · %1"), tostring(rec.display_title or rec.title or "")), small - 3, true, INK, math.max(px(60), math.floor(ra * 1.2)))
+        end
+    end
+    local function fits()
+        local list = { c1, c2, c3, c4 }
+        local yy = -math.floor(stackH(list) / 2)
+        for li = 1, 4 do
+            local l = list[li]
+            if l then
+                local sz = l:getSize()
+                local far = math.max(math.abs(yy), math.abs(yy + sz.h))
+                if far >= ra then return false end
+                if sz.w / 2 > math.sqrt(ra * ra - far * far) then return false end
+                yy = yy + sz.h
+            end
+        end
+        return true
+    end
+    local SIZES = { { 48, 13 }, { 40, 12 }, { 34, 12 }, { 28, 11 }, { 24, 10 } }
+    for si = 1, #SIZES do
+        local sizes = SIZES[si]
+        make(sizes[1], sizes[2])
+        if fits() then break end
+    end
+    local ring = canvas(cw, ring_h, function(bb, x, yy, w, h)
+        local cx, cy = x + math.floor(w / 2), yy + math.floor(h / 2)
+        s.cx, s.cy = cx, cy
+        s.reach = math.floor(h / 2) - px(30)
+        s.rin = math.floor(s.reach * 0.64)
+        s.label_gap = 16
+        drawRing(bb, s, P)
+        centred(bb, cx, cy - math.floor(stackH({ c1, c2, c3, c4 }) / 2), { c1, c2, c3, c4 })
+    end)
+    table.insert(g, ring_at, ring)
+    if g.resetLayout then g:resetLayout() end
+    -- 2.1.29 (TK): the spines' titles are small: a tap on the ring lists every book
+    taps[#taps + 1] = { ring, function()
+        Rings.bookList(Y, function(bi)
+            local item
+            for k = 1, #items do if idxs[k] == bi then item = items[k] break end end
+            Rings.bookPopup(Y, bi, item)
+        end)
+    end }
     return g, taps
 end
 

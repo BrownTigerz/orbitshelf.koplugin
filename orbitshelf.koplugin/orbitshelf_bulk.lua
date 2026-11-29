@@ -179,6 +179,15 @@ local function finish()
     job = nil
     redraw()
     local done_text = j.ok == 1 and _("Downloaded 1 book") or T(_("Downloaded %1 books"), j.ok)
+    -- 2.2.8 (TK): Also save their BookOrbit stats for offline, while Wi-Fi is still on
+    local okS, StatsM = pcall(require, "orbitshelf_stats")
+    if j.save_stats and #j.got > 0 and okS and type(StatsM) == "table" and StatsM.saveOfflineFor then
+        local n_got = #j.got
+        pcall(StatsM.saveOfflineFor, j.got, function(saved)
+            O.Genres.note(T(_("%1 downloaded, stats saved for %2"), n_got == 1 and _("1 book") or T(_("%1 books"), n_got), saved))
+        end)
+        if #j.failed == 0 then return end
+    end
     if #j.failed == 0 and not j.stop_after then
         O.Genres.note(done_text)
     elseif #j.failed == 0 then
@@ -221,6 +230,7 @@ nextBook = function()
     O.downloadBookOrbitBook(rec, function()
         if not current() then return end
         j.ok = j.ok + 1
+        j.got[#j.got + 1] = rec
         UIManager:nextTick(nextBook)
     end, {
         quiet = true,
@@ -234,14 +244,29 @@ nextBook = function()
     })
 end
 
-local function start(list, label)
-    job = { list = list, i = 0, ok = 0, skipped = 0, failed = {}, label = label, gen = 1 }
+local function start(list, label, opts)
+    job = { list = list, i = 0, ok = 0, skipped = 0, failed = {}, label = label, gen = 1, got = {},
+        save_stats = opts and opts.save_stats or nil }
     local okN, NetworkMgr = pcall(require, "ui/network/manager")
     if okN and NetworkMgr.runWhenConnected then
         NetworkMgr:runWhenConnected(nextBook)
     else
         nextBook()
     end
+end
+
+-- 2.2.6: for the group lists (orbitshelf_bulkpick.lua)
+function Bulk.startDownload(list, label, opts) if #list > 0 and not job then start(list, label, opts) end end
+function Bulk.shelfBooks(book, widget) return (select(2, levelFor(book, widget))) end
+local function pickGroups(mode, book, widget)
+    local okP, BP = pcall(require, "orbitshelf_bulkpick")
+    if okP and BP.open then
+        -- 2.2.9 (TK): one window at a time: Manage Downloads gives way to the picker
+        if Bulk._manage then pcall(UIManager.close, UIManager, Bulk._manage) Bulk._manage = nil end
+        BP.open(mode, book and Bulk.shelfBooks(book, widget) or nil)
+        return true
+    end
+    return false
 end
 
 function Bulk.running()
@@ -650,9 +675,10 @@ function Bulk.row(book, widget, close, always)
         end }
     end
     if not idOf(book) or (onDevice(book) and not always) then return nil end
+    -- 2.2.6 (TK): the group lists (any size of library)
     return { text = _("Bulk Download…"), enabled = O.isWifiOn() and true or false, callback = function()
         if close then close() end
-        open(book, widget, "download")
+        if not pickGroups("download", book, widget) then open(book, widget, "download") end
     end }
 end
 
@@ -661,9 +687,10 @@ end
 -- shelf's other books can be removed from its page (TK)
 function Bulk.removeRow(book, widget, close, always)
     if not idOf(book) or (not onDevice(book) and not always) then return nil end
+    -- 2.2.6 (TK): every book on this device, BookOrbit or not, by group
     return { text = _("Bulk Remove…"), callback = function()
         if close then close() end
-        open(book, widget, "remove")
+        if not pickGroups("remove", book, widget) then open(book, widget, "remove") end
     end }
 end
 
@@ -723,17 +750,20 @@ function Bulk.manage(book, widget, on_change)
     books = books or { book }
     local on, off = 0, 0
     for i = 1, #books do if onDevice(books[i]) then on = on + 1 else off = off + 1 end end
-    sections[#sections + 1] = { title = T(_("This shelf · %1"), levelLabel(level)), colour = "blue", items = {
-        { kind = "text", text = #books == 1 and _("1 book") or T(_("%1 books"), #books), size = 17, bold = true },
+    -- 2.2.8 (TK, m22e): one Bulk Download and one Bulk Remove; the shelf, series, authors and
+    -- the rest are picked inside them (the shelf's own Download N… / Remove N… went there)
+    sections[#sections + 1] = { title = _("Many books"), colour = "blue", items = {
+        { kind = "text", text = T(_("This shelf · %1: %2"), levelLabel(level), #books == 1 and _("1 book") or T(_("%1 books"), #books)), size = 15, bold = true },
         { kind = "text", text = T(_("%1 on this device · %2 not"), on, off), size = 12, dim = true },
         { kind = "bar", frac = on / math.max(1, #books), colour = "blue" },
         { kind = "pills", list = {
-            { text = off == 1 and _("Download 1…") or T(_("Download %1…"), off), fill = true, colour = "blue",
-              enabled = off > 0 and not j and O.isWifiOn() and true or false, callback = function() open(book, widget, "download") end },
-            { text = on == 1 and _("Remove 1…") or T(_("Remove %1…"), on), colour = "red",
-              enabled = on > 0, callback = function() open(book, widget, "remove") end },
+            { text = _("Bulk Download"), fill = true, colour = "blue", keep = true,
+              enabled = not j and true or false, callback = function()
+                if not pickGroups("download", book, widget) then open(book, widget, "download") end end },
+            { text = _("Bulk Remove"), fill = true, colour = "red", keep = true, callback = function()
+                if not pickGroups("remove", book, widget) then open(book, widget, "remove") end end },
         } },
-        (not O.isWifiOn() and off > 0) and { kind = "text", text = _("Turn on Wi-Fi to download"), size = 11, dim = true } or nil,
+        (not O.isWifiOn() and off > 0) and { kind = "text", text = _("Wi-Fi is off: picked books wait in the queue"), size = 11, dim = true } or nil,
     } }
     -- the queue
     if Q then
@@ -759,11 +789,11 @@ function Bulk.manage(book, widget, on_change)
     -- the items lists may have holes (nil for things not shown): close them up
     for _i, s in ipairs(sections) do
         local items = {}
-        for k = 1, 6 do if s.items[k] then items[#items + 1] = s.items[k] end end
+        for k = 1, 8 do if s.items[k] then items[#items + 1] = s.items[k] end end
         s.items = items
     end
-    O.Sheet.show{ title = _("Manage Downloads"), subtitle = T(_("%1 · %2"), levelLabel(level), free and T(_("%1 free"), mb(free)) or ""),
-        sections = sections, cancel = false }
+    Bulk._manage = O.Sheet.show{ title = _("Manage Downloads"), subtitle = T(_("%1 · %2"), levelLabel(level), free and T(_("%1 free"), mb(free)) or ""),
+        sections = sections, cancel = false, big = 1.15 }
 end
 
 return Bulk

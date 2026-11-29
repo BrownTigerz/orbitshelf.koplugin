@@ -2,7 +2,7 @@
 orbitshelf.koplugin  ·  OrbitShelf
 BookOrbit shelves inside Bookshelf (AndyHazz/bookshelf.koplugin).
 
-Version: 2.2.0
+Version: 2.2.16
 
 Requires:
   * bookshelf.koplugin (SOURCE_API >= 1; best with Bookshelf 6.x)
@@ -66,7 +66,7 @@ Settings: Tools → OrbitShelf (or Add-ons with 2-tweaks-menu.lua) opens the Set
 window (2.2): BookOrbit Account, Books, Downloads, Footer, Look, Offline, Shelves,
 Advanced and Help (with Quick Setup, shown once after install or update).
 
-Problems go to crash.log, tagged "orbitshelf 2.2.0:". With Diagnostics on, at start
+Problems go to crash.log, tagged "orbitshelf 2.2.16:". With Diagnostics on, at start
 it also writes the KOReader version, the device, the Bookshelf / BookOrbit / SimpleUI
 versions and every patch and plugin present. When another patch or plugin changed a Bookshelf function
 OrbitShelf hooks (hero, close X, footer, flash), or replaced the BookOrbit shelf
@@ -124,8 +124,11 @@ require("orbitshelf_hero")
 require("orbitshelf_footer")
 require("orbitshelf_menu")
 require("orbitshelf_settings") -- 2.1.33: Settings as one window
+require("orbitshelf_library") -- 2.2.7: the device's own books (no BookOrbit / Bookshelf needed)
+require("orbitshelf_homescreens") -- 2.2.7: the Book Page on any home screen
+require("orbitshelf_setup") -- 2.2.7: Get Setup, the walk-through
 
-local UIManager, logger, TAG, cfg = O.UIManager, O.logger, O.TAG, O.cfg
+local UIManager, logger, TAG, cfg, _ = O.UIManager, O.logger, O.TAG, O.cfg, O._
 
 -- one start-up step; a failure is written to crash.log with where it happened
 local function step(label, fn, ...)
@@ -136,7 +139,7 @@ end
 
 local function boot()
     if cfg.diagnostics then O.environment() end -- what it runs with, for the log
-    if cfg.use_bookorbit and O.bookOrbitInstalled() then
+    if cfg.use_bookorbit and O.boActive() then
         if not O.registerSource() then
             -- Bookshelf may not be ready yet
             UIManager:nextTick(function() step("BookOrbit source", O.registerSource) end)
@@ -148,7 +151,7 @@ local function boot()
                 end
             end)
         end
-    elseif cfg.use_bookorbit then
+    elseif cfg.use_bookorbit and cfg.bookorbit_on ~= false then
         O.problem("nobo", "BookOrbit plugin not found: BookOrbit shelves are off")
     end
     step("hero", O.hookHero)
@@ -182,19 +185,96 @@ end
 local booted = false
 
 function OrbitShelf:init()
+    self:onDispatcherRegisterActions() -- 2.2.12: gestures
     if not booted then
         booted = true
         UIManager:nextTick(function() step("start-up", boot) end)
         logger.info(TAG, "loaded (plugin)")
+        -- 2.2.11: with Diagnostics on, one line on the language (Translation Diagnostics has its own file)
+        if O.cfg.diagnostics and O.i18n then logger.info(TAG, O.i18n.describe()) end
     end
     -- the file manager's menu (Tools, unless the Add-ons patch shows it)
     if self.ui and self.ui.menu and not self.ui.document then
         self.ui.menu:registerToMainMenu(self)
     end
+    -- 2.2.7 (TK): the home screens' book menus, and Get Setup once (any home screen)
+    if self.ui and not self.ui.document then
+        step("home screens", O.HomeScreens.onFileManager, self.ui)
+        if not cfg.setup_walk_seen then
+            UIManager:scheduleIn(2, function() step("setup", O.Setup.maybeShow) end)
+        end
+    end
     -- back home after finishing a book: Next In Series asks once the home screen is up
     if self.ui and not self.ui.document and O.Extras.hasPending() then
         UIManager:scheduleIn(1, function() step("next in series", O.Extras.offerNext) end)
     end
+end
+
+-- 2.2.12 (TK, plan row 76): gestures. KOReader's Gesture manager (and its other action lists)
+-- can open Reading Stats for the book being read (on the home screen: the last book read), or
+-- All Time. All are General, so they show in both lists (TK). None is set by default.
+local Dispatcher = require("dispatcher")
+function OrbitShelf:onDispatcherRegisterActions()
+    if self.gestures_done then return end
+    self.gestures_done = true
+    -- 2.2.15 (TK): two for each page, one per side, with this device's name; the BookOrbit ones
+    -- only with BookOrbit on, and only the sides Reading Stats Source shows
+    local T = require("ffi/util").template
+    local okN, dev = pcall(O.deviceName)
+    dev = okN and type(dev) == "string" and dev ~= "" and dev or _("this device")
+    local bo = not (O.boActive and not O.boActive())
+    local src = O.cfg and O.cfg.stats_sources
+    local want_dev = not bo or src ~= "bookorbit"
+    local want_bo = bo and src ~= "device"
+    local list = {}
+    if want_dev then list[#list + 1] = { "orbitshelf_stats_device", "OrbitShelfStatsDevice", T(_("OrbitShelf: Reading Stats · %1"), dev) } end
+    if want_bo then list[#list + 1] = { "orbitshelf_stats_bookorbit", "OrbitShelfStatsBookOrbit", _("OrbitShelf: Reading Stats · BookOrbit") } end
+    if want_dev then list[#list + 1] = { "orbitshelf_all_time_device", "OrbitShelfAllTimeDevice", T(_("OrbitShelf: All Time · %1"), dev) } end
+    if want_bo then list[#list + 1] = { "orbitshelf_all_time_bookorbit", "OrbitShelfAllTimeBookOrbit", _("OrbitShelf: All Time · BookOrbit") } end
+    for k = 1, #list do
+        Dispatcher:registerAction(list[k][1], { category = "none", event = list[k][2], title = list[k][3],
+            general = true, separator = k == #list or nil })
+    end
+end
+
+-- the open book's stats (KOReader's statistics written first, so they're up to the page)
+function OrbitShelf:openStats(view, src)
+    local path = self.ui and self.ui.document and self.ui.document.file
+    local props = path and self.ui.doc_props or nil
+    -- not reading: the last book opened (KOReader's history)
+    if not path and view ~= "all" then
+        local okH, RH = pcall(require, "readhistory")
+        local h = okH and type(RH) == "table" and type(RH.hist) == "table" and RH.hist[1]
+        path = h and h.file
+        if not path then
+            UIManager:show(require("ui/widget/infomessage"):new{ text = _("Open a book first."), timeout = 3 })
+            return true
+        end
+    end
+    if props and self.ui.statistics and type(self.ui.statistics.insertDB) == "function" then
+        pcall(self.ui.statistics.insertDB, self.ui.statistics)
+    end
+    step("gesture: " .. view .. (src and (" · " .. src) or ""), function()
+        local ok, BP = pcall(require, "orbitshelf_bookpage")
+        if ok and BP.statsForPath then BP.statsForPath(path, view, src, props) end
+    end)
+    return true
+end
+function OrbitShelf:onOrbitShelfStatsDevice() return self:openStats("stats", "kobo") end
+function OrbitShelf:onOrbitShelfStatsBookOrbit()
+    if O.boActive and not O.boActive() then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("BookOrbit is off: Settings › Advanced › Use BookOrbit."), timeout = 3 })
+        return true
+    end
+    return self:openStats("stats", "bookorbit")
+end
+function OrbitShelf:onOrbitShelfAllTimeDevice() return self:openStats("all", "kobo") end
+function OrbitShelf:onOrbitShelfAllTimeBookOrbit()
+    if O.boActive and not O.boActive() then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("BookOrbit is off: Settings › Advanced › Use BookOrbit."), timeout = 3 })
+        return true
+    end
+    return self:openStats("all", "bookorbit")
 end
 
 function OrbitShelf:addToMainMenu(menu_items)
@@ -245,6 +325,8 @@ end
 
 function OrbitShelf:onSuspend()
     if wake_check then UIManager:unschedule(wake_check); wake_check = nil end
+    -- 2.2.11: Translation Diagnostics' running summary, at each sleep
+    if O.i18n and O.i18n.diagOn() then pcall(O.i18n.summary) end
     if O.Genres.running then step("sleep", O.Genres.stop, true) end
     if O.Bulk.running() then step("bulk download pause", O.Bulk.pause) end
     if O.Queue.running() then step("queue pause", O.Queue.pause) end

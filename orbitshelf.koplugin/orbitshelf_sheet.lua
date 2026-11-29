@@ -41,7 +41,10 @@ local SUB = C(0x33)
 
 local function px(v) return Screen:scaleBySize(v) end
 local function text(s, size, bold, color, max_w)
-    return W("textwidget"):new{ text = s, face = Font:getFace("cfont", size), bold = bold, fgcolor = color or INK, max_width = max_w }
+    local w = W("textwidget"):new{ text = s, face = Font:getFace("cfont", size), bold = bold, fgcolor = color or INK, max_width = max_w }
+    -- 2.2.11: Translation Diagnostics notes a translated line that didn't fit (CUT)
+    if max_w and O.i18n and O.i18n.diagOn() then pcall(function() if w:isTruncated() then O.i18n.noteCut(s) end end) end
+    return w
 end
 
 -- ---- Colours -------------------------------------------------------------------------------
@@ -143,15 +146,21 @@ end
 function Sheet.pillsColoured(P)
     return (P == nil or P.colour) and O.cfg ~= nil and O.cfg.pill_colours == true or false
 end
--- a pill's fill: { v } (ink when Pill Colours is off)
+-- 2.2.6 (TK): Popup Style covers every OrbitShelf menu: Standard is plain everywhere (as
+-- with Colour off), Rainbow / Solid in colour when Colour is on. (The stats pages' own pills
+-- and the Settings window's group dots follow Colour alone.)
+function Sheet.menuColoured(P)
+    return Sheet.pillsColoured(P) and Sheet.style(P) ~= "standard"
+end
+-- a pill's fill in a menu: { v } (ink when the menu is plain)
 function Sheet.pillHue(P, name)
-    if not Sheet.pillsColoured(P) then return { v = INK } end
+    if not Sheet.menuColoured(P) then return { v = INK } end
     return Sheet.solid(P) or palette().hue(name or "blue")
 end
 -- the words on a filled pill
-Sheet.colourOn = function(P) return Sheet.pillsColoured(P) end
+Sheet.colourOn = function(P) return Sheet.menuColoured(P) end
 function Sheet.pillOn(P)
-    if not Sheet.pillsColoured(P) then return PAPER end
+    if not Sheet.menuColoured(P) then return PAPER end
     return palette().on
 end
 -- a rainbow part's colour: the 8 in turn, or Solid's
@@ -226,7 +235,8 @@ function SheetWidget:onSheetTap(_arg, ges)
     local r = self.region
     if pos.x < r.x or pos.x >= r.x + r.w or pos.y < r.y then
         -- 2.1.33: a window (Settings) stays open until ✕ or Back
-        if not (self.spec and self.spec.modal) then UIManager:close(self) end
+        -- 2.2.8 (TK): spec.outside_closes: a window that a tap outside closes all the same
+        if not (self.spec and self.spec.modal) or self.spec.outside_closes then UIManager:close(self) end
         return true
     end
     local t = self:hit(pos)
@@ -268,13 +278,16 @@ function SheetWidget:onClose()
 end
 
 -- the rows a section draws, each a widget; taps collected in taps
-local function sectionBody(sec, w, P, taps)
+-- 2.2.8 (TK): big = a factor for words and buttons (Get Setup: bigger, easier to read)
+local function sectionBody(sec, w, P, taps, big)
     local VG, VS, HG, HS = W("verticalgroup"), W("verticalspan"), W("horizontalgroup"), W("horizontalspan")
     local g = VG:new{ align = "left" }
+    local bf = big or 1
+    local function fs(v) return math.floor(v * bf + 0.5) end
     for idx, it in ipairs(sec.items or {}) do
-        if idx > 1 then g[#g + 1] = VS:new{ width = px(6) } end
+        if idx > 1 then g[#g + 1] = VS:new{ width = px(fs(6)) } end
         if it.kind == "text" then
-            g[#g + 1] = W("textboxwidget"):new{ text = it.text or "", face = Font:getFace("cfont", it.size or 13),
+            g[#g + 1] = W("textboxwidget"):new{ text = it.text or "", face = Font:getFace("cfont", fs(it.size or 13)),
                 bold = it.bold, width = w, fgcolor = it.dim and SUB or INK }
         elseif it.kind == "chip" then
             local t = text(it.text or "", 10, true, INK)
@@ -301,10 +314,10 @@ local function sectionBody(sec, w, P, taps)
             for _j, b in ipairs(it.list or {}) do
                 local f = b.fill
                 local enabled = b.enabled ~= false
-                local t = text(b.text or "", 14, true, (f and enabled) and Sheet.pillOn(P) or (enabled and INK or SOFT))
-                local pw = math.min(w, t:getSize().w + px(30))
-                local ph = px(36)
-                local solid = Sheet.pillsColoured(P) and Sheet.solid(P) or nil
+                local t = text(b.text or "", fs(14), true, (f and enabled) and Sheet.pillOn(P) or (enabled and INK or SOFT))
+                local pw = math.min(w, t:getSize().w + px(fs(30)))
+                local ph = px(fs(36))
+                local solid = Sheet.menuColoured(P) and Sheet.solid(P) or nil
                 local col = Sheet.pillHue(P, b.colour or sec.colour or "blue") -- 2.1.36: Pill Colours
                 local pc = canvas(pw, ph, function(bb, x, y)
                     if f and enabled then
@@ -360,10 +373,10 @@ local function sectionBody(sec, w, P, taps)
             -- 2.1.15: a choice with its colours (Colour Theme's presets): ● name, then the swatches
             for j, b in ipairs(it.list or {}) do
                 if j > 1 then g[#g + 1] = VS:new{ width = px(6) } end
-                local t = text((b.on and "● " or "○ ") .. (b.text or ""), 14, true, INK)
-                local rh = math.max(px(40), t:getSize().h + px(14))
+                local t = text((b.on and "● " or "○ ") .. (b.text or ""), fs(14), true, INK)
+                local rh = math.max(px(40), t:getSize().h + px(10))
                 local n = #(b.colours or {})
-                local sz = px(18)
+                local sz = px(fs(18))
                 local rc = canvas(w, rh, function(bb, x, y)
                     roundFill(bb, x, y, w, rh, px(12), P.colour and P.tint(b.on and "gold" or "blue", b.on and 0.22 or 0.1) or { v = PAPER })
                     bb:paintBorder(x, y, w, rh, px(b.on and 2 or 1), b.on and INK or PALE, px(12))
@@ -378,20 +391,21 @@ local function sectionBody(sec, w, P, taps)
             end
         elseif it.kind == "tiles" then
             -- 2.1.15: colour tiles in rows (Custom's 8, the picker's swatches), a label under each
-            local per = #(it.list or {}) <= 8 and 8 or 6
+            local per = it.per or (#(it.list or {}) <= 8 and 8 or 6)
             local tw = math.floor((w - (per - 1) * px(8)) / per)
-            local th = math.min(tw, px(46))
+            local th = math.min(tw, px(fs(46)))
             local line, used = nil, 0
             for j, b in ipairs(it.list or {}) do
                 if (j - 1) % per == 0 then
                     if line then g[#g + 1] = line g[#g + 1] = VS:new{ width = px(8) } end
                     line, used = HG:new{ align = "top" }, 0
                 end
-                local lab = b.label and text(b.label, 9, false, SUB, tw) or nil
+                local lab = b.label and text(b.label, fs(9), b.on and true or false, b.on and INK or SUB, tw) or nil
                 local hh = th + (lab and (lab:getSize().h + px(2)) or 0)
                 local tc = canvas(tw, hh, function(bb, x, y)
                     roundFill(bb, x, y, tw, th, px(8), P.rgbOf(b.rgb))
-                    bb:paintBorder(x, y, tw, th, px(1), PALE, px(8))
+                    -- 2.2.8: the picked one has a thick edge
+                    bb:paintBorder(x, y, tw, th, b.on and px(4) or px(1), b.on and INK or PALE, px(8))
                     if lab then lab:paintTo(bb, x + math.floor((tw - lab:getSize().w) / 2), y + th + px(2)) end
                 end)
                 taps[#taps + 1] = { w = tc, callback = b.callback, enabled = true, keep = b.keep }
@@ -413,20 +427,24 @@ local function sectionBody(sec, w, P, taps)
                 end
                 local enabled = b.enabled ~= false and b.callback ~= nil
                 -- 2.1.22 (TK): a button that can't do anything (no highlights yet, nothing waiting) isn't drawn; the line under says why
-                local bt = (b.button and enabled) and text(b.button, 12, true, Sheet.pillOn(P)) or nil
+                local bt = (b.button and enabled) and text(b.button, fs(12), true, Sheet.pillOn(P)) or nil
                 local bw = bt and (bt:getSize().w + px(26)) or 0
                 local room = w - bw - px(16)
-                local t = text(b.text or "", 15, true, INK, room)
-                local s = b.sub and W("textboxwidget"):new{ text = b.sub, face = Font:getFace("cfont", 11), width = room, fgcolor = SUB } or nil
-                local rh = math.max(px(42), t:getSize().h + (s and s:getSize().h or 0) + px(10))
+                local t = text(b.text or "", fs(15), true, INK, room)
+                local s = b.sub and W("textboxwidget"):new{ text = b.sub, face = Font:getFace("cfont", fs(11)), width = room, fgcolor = SUB } or nil
+                local rh = math.max(px(fs(42)), t:getSize().h + (s and s:getSize().h or 0) + px(10))
                 local hue = b.colour or sec.colour or "blue"
                 local solid = Sheet.pillHue(P, hue) -- 2.1.34: Solid's colour for the button too; 2.1.36: Pill Colours
+                -- 2.2.16 (TK): a row with a button opens only from the button (the pill), not the words
+                local hit = bt and {} or nil
                 local rc = canvas(w, rh, function(bb, x, y)
                     t:paintTo(bb, x + px(4), y + px(4))
                     if s then s:paintTo(bb, x + px(4), y + px(4) + t:getSize().h) end
                     if bt then
                         local bh = px(32)
                         local bx, by = x + w - bw, y + math.floor((rh - bh) / 2)
+                        -- a little more than the pill itself, so a fingertip at its edge still counts
+                        hit.dimen = Geom:new{ x = bx - px(6), y = by - px(6), w = bw + px(12), h = bh + px(12) }
                         if enabled and P.colour then
                             roundFill(bb, bx, by, bw, bh, math.floor(bh / 2), solid)
                         elseif enabled then
@@ -437,7 +455,7 @@ local function sectionBody(sec, w, P, taps)
                         bt:paintTo(bb, bx + math.floor((bw - bt:getSize().w) / 2), by + math.floor((bh - bt:getSize().h) / 2))
                     end
                 end)
-                if b.callback then taps[#taps + 1] = { w = rc, callback = b.callback, enabled = enabled, keep = b.keep } end
+                if b.callback then taps[#taps + 1] = { w = hit or rc, callback = b.callback, enabled = enabled, keep = b.keep } end
                 g[#g + 1] = rc
             end
         elseif it.kind == "counts" then
@@ -472,7 +490,7 @@ local function sectionBody(sec, w, P, taps)
             local cw2 = math.floor(w / n)
             local cells, hmax = {}, 0
             for j, b in ipairs(list) do
-                local l = text(string.upper(b.label or ""), 9, true, SUB, cw2 - px(8))
+                local l = text(O.i18n.upper(b.label or ""), 9, true, SUB, cw2 - px(8))
                 local v = text(b.value or "", 17, true, INK, cw2 - px(8))
                 local nt = b.note and text(b.note, 11, false, SUB, cw2 - px(8)) or nil
                 cells[j] = { l, v, nt }
@@ -579,13 +597,14 @@ build = function(widget, spec)
 
     local body = VG:new{ align = "left" }
     -- the title, a subtitle, ✕
-    local title = text(spec.title or "", 19, true, INK, cw - px(40))
+    local title = text(spec.title or "", spec.big and 22 or 19, true, INK, cw - px(40))
     local x_t = text("\u{2715}", 18, true, INK)
     local sub = spec.subtitle and spec.subtitle ~= "" and W("textboxwidget"):new{ text = spec.subtitle,
-        face = Font:getFace("cfont", 12), width = cw - px(40), fgcolor = SUB } or nil
+        face = Font:getFace("cfont", spec.big and 14 or 12), width = cw - px(40), fgcolor = SUB } or nil
     local head_h = title:getSize().h + (sub and sub:getSize().h or 0) + px(4)
     local xbox = canvas(x_t:getSize().w + px(16), x_t:getSize().h + px(12), function(bb, x, y) x_t:paintTo(bb, x + px(8), y + px(6)) end)
-    taps[#taps + 1] = { w = xbox, callback = function() end }
+    -- 2.2.12: spec.on_x: what ✕ goes back to (the window closes first)
+    taps[#taps + 1] = { w = xbox, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
     body[#body + 1] = canvas(cw, head_h, function(bb, x, y)
         title:paintTo(bb, x, y)
         if sub then sub:paintTo(bb, x, y + title:getSize().h) end
@@ -607,8 +626,8 @@ build = function(widget, spec)
     -- the sections
     for i, sec in ipairs(spec.sections or {}) do
         if i > 1 then body[#body + 1] = VS:new{ width = px(10) } end
-        local inner = sectionBody(sec, cw - 2 * sp, P, taps)
-        local lab = sec.title and text(string.upper(sec.title), 10, true, SUB) or nil
+        local inner = sectionBody(sec, cw - 2 * sp, P, taps, spec.big)
+        local lab = sec.title and text(O.i18n.upper(sec.title), spec.big and math.floor(10 * spec.big + 0.5) or 10, true, SUB) or nil
         local lab_h = lab and (lab:getSize().h + px(6)) or 0
         local h = sp + lab_h + inner:getSize().h + sp
         -- 2.1.37 (TK): Look › Colour off: the sections outlined, not filled, no colour dash

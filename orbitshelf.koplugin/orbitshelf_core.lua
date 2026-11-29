@@ -1,12 +1,15 @@
 -- Part of the OrbitShelf plugin (orbitshelf.koplugin); see main.lua.
-local VERSION = "2.2.0"
+local VERSION = "2.2.16"
 local TAG = "orbitshelf " .. VERSION .. ":"
 local SETTINGS_KEY = "orbitshelf_tweaks"
 local MENU_ID = "orbitshelf_tweaks"
 local SOURCE_ID = "bookorbit"
 
 local logger = require("logger")
-local _ = require("gettext")
+-- 2.2.11 (TK): OrbitShelf's own translations (locale/*.po); KOReader's for what it doesn't have
+local I18n = require("orbitshelf_i18n")
+I18n.version = VERSION
+local _ = I18n.tr
 local T = require("ffi/util").template
 local UIManager = require("ui/uimanager")
 local lfs = require("libs/libkoreader-lfs")
@@ -28,6 +31,7 @@ local DEFAULTS = {
     -- Everything is off on a new install, so Bookshelf stays as it is until you turn
     -- things on (the critter's four kinds stay on, they only matter with the critter)
     use_bookorbit = false,         -- register BookOrbit as a shelf source
+    bookorbit_on = true,           -- 2.2.7 (TK): Use BookOrbit, the master switch: off (or BookOrbit not installed) = this device only
     auto_rewrite_stock = false,    -- Series / Authors / Genres / Recent use BO data
     close_only_menu = false,       -- footer hamburger becomes a one-tap close X
     close_menu_side = "bottom",    -- "left" | "right" | "bottom" (= Bookshelf's own side)
@@ -35,6 +39,7 @@ local DEFAULTS = {
     offline_ttl = 6 * 3600,        -- keep offline lists this long
     hero_pills = false,            -- Download / Remove / Open In BookOrbit on hero
     hero_sync = false,             -- Sync icon at the hero's bottom right
+    hero_open = "bookorbit",       -- 2.2.14 (TK): a book on the device: the middle icon opens "bookorbit" | "bookpage"
     hero_button_size = "small",    -- hero buttons and icons: "small" | "medium" | "large"
     footer_critter = false,        -- replace bottom page nav with a critter
     critter_say_page = true,       -- critter says which page / books you're on
@@ -53,11 +58,15 @@ local DEFAULTS = {
     return_shelf = false,          -- shelf (Bookshelf tab id) to show on open / book close; false = Bookshelf's own
     add_to_collection = false,     -- Add To Collection row in the hold / Not On Device menus
     bulk_download = false,         -- Bulk Download… row in the hold / Not On Device menus
+    bulk_view = "two",            -- 2.2.10 (TK, m24): the bulk picker's view: "two" (two columns) | "list" | "covers"
     bulk_remove = false,           -- Bulk Remove… row in the hold / book menus (books on the device)
     read_status = false,           -- Reading Status… row in the hold / Not On Device / book menus
     next_in_series = false,        -- after finishing a book, back home: offer the next in its series
     offline_library = false,       -- keep every book's details and cover on the device
     diagnostics = false,           -- write what OrbitShelf does to crash.log
+    language = "auto",             -- 2.2.11 (TK): Settings › Advanced › Language: "auto" (KOReader's) or a locale ("pt_BR", "ta", "en")
+    lang_diag = false,             -- 2.2.11 (TK): Translation Diagnostics (koreader/orbitshelf-lang.log), off by itself after 3 days
+    lang_diag_since = false,       -- when it was turned on
     search_bookorbit = false,      -- Bookshelf's search looks in BookOrbit instead of the device
     finished_days = 30,            -- Remove Finished Books: not opened here for this many days (0 = any time)
     readalong_download = "text",   -- a read-along EPUB: "text" | "narration" | "both" | "bookorbit"
@@ -79,6 +88,15 @@ local DEFAULTS = {
     popup_style = "standard",      -- 2.1.23: Look › Popup Style: "standard" | "rainbow" | "solid" (2.1.34)
     popup_colour = "blue",         -- 2.1.34: Solid's colour (one of the 8)
     setup_seen = false,            -- 2.2.0: Quick Setup shown once
+    setup_walk_seen = false,       -- 2.2.7 (TK): Get Setup shown once (Done, Skip or ✕), on any home screen
+    bookpage_menu = "bottom",      -- 2.2.7 (TK): the Book Page in KOReader's book menu: "bottom" | "top" | "hold" (hold a book opens it)
+    bookpage_cyberui = "button",   -- 2.2.7: CyberUI: "button" (in its hold sheet) | "hold"
+    bookpage_aleph = "switch",     -- 2.2.7: Aleph: "switch" (Aleph's page, a Book Page ⇄ button) | "hold"
+    stats_sources = "both",        -- 2.2.1 (TK): Books › Reading Stats Source: "device" | "bookorbit" | "both" (as before)
+    year_source = false,           -- 2.2.1: Your Year's own side with Both: "kobo" | "bookorbit" (false: the page's)
+    at_cards = false,              -- 2.2.1: All Time's cards: { order = { id }, on = { [id] = bool } } (false: defaults)
+    book_cards = false,            -- 2.2.3: the stats page's cards, the same way
+    stats_rows = false,            -- 2.2.9: the stats page's own rows: { order = { id }, off = { [id] = true } } (false: as always)
     pill_colours = false,          -- 2.1.36 (TK): Look › Pill Colours (off: plain pills, "standard")
     flash_popup = "flashui",       -- 2.1.17: Look › Screen Flashes, each kind: "ui" | "flashui" | "full"
     flash_bookpage = "full",
@@ -426,6 +444,46 @@ O.UIManager = UIManager
 O._ = _
 O.cfg = cfg
 O.lfs = lfs
+
+-- 2.2.1 (TK): this device by name, never "This Kobo": BookOrbit's name for the model when
+-- the BookOrbit plugin is there ("Kobo Clara Colour"), else KOReader's model, else "This device"
+local device_name
+function O.deviceName()
+    if device_name then return device_name end
+    local okD, Device = pcall(require, "device")
+    local model = okD and type(Device) == "table" and Device.model or nil
+    local okN, Names = pcall(require, "bookorbit_device_names")
+    local name = okN and type(Names) == "table" and type(Names.label) == "function" and Names.label(model) or nil
+    if type(name) ~= "string" or name == "" or name == model then
+        name = type(model) == "string" and model ~= "" and model:gsub("_", " ") or nil
+        if name and not name:find(" ") and #name > 18 then name = nil end
+    end
+    device_name = name or _("This device")
+    return device_name
+end
+-- 2.2.11 (row 87): a device or app as people know it, from BookOrbit's names ("Kobo_monza" ->
+-- "Kobo Libra Colour"), else a tidy version of the code ("palma2_pro_c" -> "Boox Palma 2 Pro")
+local OWN_NAMES = { palma = "Boox Palma", palma2 = "Boox Palma 2", palma2_pro = "Boox Palma 2 Pro",
+    palma2_pro_c = "Boox Palma 2 Pro", go6 = "Boox Go 6", go7 = "Boox Go 7", gocolor7 = "Boox Go Color 7",
+    note_air3_c = "Boox Note Air3 C", tab_mini_c = "Boox Tab Mini C" }
+function O.deviceLabel(code)
+    if type(code) ~= "string" or code == "" then return code end
+    local okN, Names = pcall(require, "bookorbit_device_names")
+    local n = okN and type(Names) == "table" and type(Names.label) == "function" and Names.label(code) or nil
+    if type(n) == "string" and n ~= "" and n ~= code then return n end
+    local low = code:lower()
+    if OWN_NAMES[low] then return OWN_NAMES[low] end
+    if not code:find("[_%d]") then return code end -- already a name ("iPhone", "web reader")
+    local out = code:gsub("_", " "):gsub("(%a)(%d)", "%1 %2"):gsub("(%a)([%w]*)", function(a, b) return a:upper() .. b end)
+    return out
+end
+
+-- Translation Diagnostics turns itself off after 3 days
+if cfg.lang_diag and tonumber(cfg.lang_diag_since) and os.time() - cfg.lang_diag_since >= 3 * 86400 then
+    cfg.lang_diag, cfg.lang_diag_since = false, false
+    saveConfig()
+end
+O.i18n = I18n
 O.logger = logger
 O.saveConfig = saveConfig
 return O

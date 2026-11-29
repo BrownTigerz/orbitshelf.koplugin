@@ -219,7 +219,7 @@ function O.bookSheet(book, opts)
         this[#this + 1] = { text = _("Book Page"), fill = true, colour = "blue", callback = function() O.BookPage.show(book, opts.ctx) end }
     end
     this[#this + 1] = { text = _("Description"), colour = "blue", callback = function() O.showDescription(book) end }
-    if id then
+    if id and O.boActive() then
         this[#this + 1] = { text = _("Open In BookOrbit"), colour = "blue", callback = function() O.openInBookOrbit(book) end }
     end
     local more = {}

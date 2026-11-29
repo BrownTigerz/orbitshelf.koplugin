@@ -441,6 +441,40 @@ function XRay.rewards(d)
     return out
 end
 
+-- 2.2.2 (TK): ReadMastery over all your reading, for All Time's card: the level and XP now,
+-- every achievement with when it was unlocked, and the levels noted while a book was open
+-- (with the book). nil without ReadMastery or its data.
+function XRay.rmSummary()
+    if not rmOn() then return nil end
+    local data = rmData()
+    if type(data) ~= "table" then return nil end
+    local out = { level = tonumber(data.level), xp = tonumber(data.xp), ach = {}, levels = {}, books = {} }
+    for id, a in pairs(type(data.achievements) == "table" and data.achievements or {}) do
+        local t = type(a) == "table" and tonumber(a.unlocked_at)
+        if t then out.ach[#out.ach + 1] = { name = achName(id), tier = TIER[a.tier or "bronze"], t = t } end
+    end
+    table.sort(out.ach, function(a, c) return a.t < c.t end)
+    local st = logStore()
+    local all = st and st:readSetting("books") or {}
+    for title, b in pairs(type(all) == "table" and all or {}) do
+        local rm = type(b) == "table" and type(b.rm) == "table" and b.rm or nil
+        if rm then
+            if tonumber(rm.xp) then out.books[#out.books + 1] = { title = title, xp = tonumber(rm.xp) } end
+            local evs = type(rm.events) == "table" and rm.events or {}
+            for k = 1, #evs do
+                local ev = evs[k]
+                if type(ev) == "table" and ev.kind == "level" and tonumber(ev.t) then
+                    out.levels[#out.levels + 1] = { n = ev.n, t = ev.t, title = title }
+                end
+            end
+        end
+    end
+    table.sort(out.levels, function(a, c) return a.t < c.t end)
+    table.sort(out.books, function(a, c) return a.xp > c.xp end)
+    if not (out.level or #out.ach > 0) then return nil end
+    return out
+end
+
 -- ---- Moments ----------------------------------------------------------------------------------
 
 local function when(t) return os.date("%b %d", t):gsub(" 0", " ") .. os.date(", %I:%M %p", t):gsub(" 0", " ") end
@@ -456,7 +490,10 @@ function XRay.moments(d, extra)
             out[#out + 1] = { "xmet", _("First met"), T(_("%1 on p. %2"), who, p1.first), group = "story" }
         end
         if sum.most_looked then
-            out[#out + 1] = { "xlook", _("Looked up most"), T(_("%1, %2 times"), sum.most_looked.name, sum.most_looked.looked), group = "story" }
+            -- 2.2.3 (TK's audit): "looked up once", not "1 times"
+            local n = sum.most_looked.looked
+            out[#out + 1] = { "xlook", _("Looked up most"), n == 1 and T(_("%1, looked up once"), sum.most_looked.name)
+                or T(_("%1, looked up %2 times"), sum.most_looked.name, n), group = "story" }
         end
         if sum.most_time and sum.most_time.secs >= 60 then
             local durS = O.Stats and O.Stats._kit and O.Stats._kit.durS or function(s) return math.floor(s / 60) .. "m" end
@@ -500,7 +537,11 @@ function XRay.moments(d, extra)
     -- 2.1.26 (TK): the newest five here; All Rewards shows every one
     for i = #(rw or {}), math.max(1, #(rw or {}) - 4), -1 do
         local r = rw[i]
-        out[#out + 1] = { "reward", r.name .. (r.tier and (" · " .. r.tier) or ""), when(r.t) .. " · " .. r.note, group = "rewards" }
+        -- 2.2.3 (TK's audit): the tile shows only this line: it says what was reached
+        -- ("Level 12 · Nov 26, 4:01 PM · p. 362"), not just "reached reading this"
+        local what = r.name .. (r.tier and (" · " .. r.tier) or "")
+        out[#out + 1] = { "reward", _("ReadMastery"), what .. " · " .. when(r.t) .. (r.page and (" · " .. T(_("p. %1"), r.page)) or ""),
+            group = "rewards" }
     end
     if rw and rw.xp and rw.xp > 0 then
         out[#out + 1] = { "reward", _("XP from this book"), T(_("%1 XP so far"), math.floor(rw.xp)), group = "rewards" }
