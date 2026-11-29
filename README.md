@@ -58,135 +58,101 @@ If this plugin is useful to you, you can [support my work on Ko-fi](https://ko-f
 
 ## Screenshots
 
-![Offline Library](images/orbitshelf-offline-library.png)
-
-Offline Library keeps every book's cover and details on the device — 130 of 130 books here.
-
-![Check For New Books](images/orbitshelf-check-new-books.png)
-
-Check For New Books: On Wi-Fi Connect, On Refresh / Sync, Both, or Off (Update Now only).
-
-![Hold menu](images/orbitshelf-hold-menu.png)
-
-Hold a BookOrbit book for Download, Open In BookOrbit, or its Book Description.
-
-![Book Description](images/orbitshelf-book-description.png)
-
-The Book Description popup, sized to the text.
-
-![Downloaded](images/orbitshelf-downloaded.png)
-
-Downloaded — open it now or later.
-
-![On-device book](images/orbitshelf-hero-on-device.png)
-
-A book on the device gets small Remove, Open In BookOrbit, and Sync icons instead.
-
-![Book Page — Series](images/orbitshelf-book-page-series.png)
-
-The Book Page: cover, status, progress and description, with the series below — Codex Alera, 0 of 6 read. Swipe left past it for Similar books.
-
-![Book Page — Similar books](images/orbitshelf-book-page-similar.png)
-
-Similar books on the Book Page — And the Mountains Echoed, with Beach Music, The Goldfinch, The Prince of Tides and Stoner below. BookOrbit's picks, or by genre when it has none.
-
-![Book Page — Download](images/orbitshelf-book-page-download.png)
-
-The Book Page for a book not on the device — Iron Gold, with Wi-Fi off the button reads Queue Download and the download waits. Queue, Status, Collection and BookOrbit below, with FILES, DESCRIPTION and the series.
-
-![Up Next](images/orbitshelf-up-next.png)
-
-Up Next: the next book in every series you've started — Academ's Fury (#2) and The Wicked King (#2) here.
-
-![Queue](images/orbitshelf-queue.png)
-
-The Queue shelf: books waiting to download, clock-marked, with their place in the series.
-
-**Get Setup** — the 7-step walk-through, shown once after install or update.
-
-![Get Setup — BookOrbit](images/orbitshelf-get-setup-bookorbit.png)
-
-Get Setup (1 of 7): Use BookOrbit off — this Kobo only. Everything works the same without BookOrbit.
-
-![Get Setup — Book Page](images/orbitshelf-get-setup-bookpage.png)
-
-Get Setup (2 of 7): Reading Stats on the Book Page — found on Bookshelf by holding a book, and on SimpleUI's book menu.
-
-![Get Setup — Look](images/orbitshelf-get-setup-look.png)
-
-Get Setup (5 of 7): Look — Popup Style Rainbow, Colours Vibrant, Colour on.
-
-![Get Setup — All set](images/orbitshelf-get-setup-done.png)
-
-Get Setup (7 of 7): All set — BookOrbit off, Book Page at the top of the book menu, Reading Stats on, Look Rainbow, Language Automatic.
-
-**Reading Stats**
-
-![X-Ray](images/orbitshelf-xray.png)
-
-X-Ray: And the Mountains Echoed up to p. 455 — 10 Characters, 4 Places, 3 Historical, 34 Terms, 9 Timeline.
-
-![Chapters](images/orbitshelf-chapters.png)
-
-Chapters: And the Mountains Echoed — longest Eight, Fall 2010, 2h 30m over 82 pages; now Nine, Winter 2010 (14 of 17).
-
-![Weekly pace](images/orbitshelf-weekly-pace.png)
-
-Weekly pace: 61 pages this week, up 17% on last week (52). Level 14.
-
-![Sitting Lengths](images/orbitshelf-sitting-lengths.png)
-
-Sitting Lengths (All Time): usual sitting 16m over 419 sittings — 80% under 10m, 18% 10–45m, 2% over 45m.
-
-![Streaks](images/orbitshelf-streaks.png)
-
-Streaks: 7 days now, longest 19 (Oct 21–Nov 8), 26 of 28 this month — 20-week heatmap.
-
-**Manage Downloads**
-
-![Manage Downloads](images/orbitshelf-manage-downloads.png)
-
-Manage Downloads: Beach Music, Not On Device · Saved Offline — 133 recently added, 6 on device, 127 not. Bulk Download / Bulk Remove, 11.4 GB free.
-
-![Download Books](images/orbitshelf-download-books.png)
-
-Download Books: 127 books not on this device — This shelf, Unread, Recently added, By author, By series, By genre.
-
-![This shelf — Two columns](images/orbitshelf-this-shelf-columns.png)
-
-This shelf · 127 books, Two columns view — select all 127, with Also save their BookOrbit stats for offline.
-
-![This shelf — Detailed](images/orbitshelf-this-shelf-detailed.png)
-
-This shelf · 127 books, Detailed view — series numbers, added dates.
-
-![This shelf — Covers](images/orbitshelf-this-shelf-covers.png)
-
-This shelf · 127 books, Covers view — 6-column grid.
-
-![Finished](images/orbitshelf-finished.png)
-
-Finished · 6 books: The Silent Patient, The Kite Runner, No Exit, Verity, A Thousand Splendid Suns, And the Mountains Echoed.
-
-**Bookshelf home**
-
-![Bookshelf home — Beach Music](images/orbitshelf-home-beach-music.png)
-
-Bookshelf home: Beach Music, Not On Device · Saved Offline — page 5 of 17.
-
-**Settings**
-
-![Settings — BookOrbit Account](images/orbitshelf-settings-bookorbit.png)
-
-Settings · BookOrbit Account: About The API Key, Create API Key File, Forget Saved API Key, API Key Active, Save All Stats For Offline (Nov 26).
-
-![Settings — Offline](images/orbitshelf-settings-offline.png)
-
-Settings · Offline: Keep Library Offline on, Genres ready, Rebuild Genres.
-
-![Settings — Look](images/orbitshelf-settings-look.png)
-
-Settings · Look: Cover Marks (Badge), Hero Buttons on, Colour on, Colour Theme Vibrant, Popup Style Standard, Screen Flashes.
+On-device, OrbitShelf 2.2.16.
+
+### Library
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-offline-library.png" width="300" alt="Offline Library"><br>Offline Library keeps every book's cover and details on the device — 130 of 130 books here.</td>
+<td valign="top"><img src="images/orbitshelf-check-new-books.png" width="300" alt="Check For New Books"><br>Check For New Books: On Wi-Fi Connect, On Refresh / Sync, Both, or Off (Update Now only).</td>
+<td valign="top"><img src="images/orbitshelf-downloaded.png" width="300" alt="Downloaded"><br>Downloaded — open it now or later.</td>
+</tr>
+</table>
+
+### Book Page
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-hold-menu.png" width="300" alt="Hold menu"><br>Hold a BookOrbit book for Download, Open In BookOrbit, or its Book Description.</td>
+<td valign="top"><img src="images/orbitshelf-book-description.png" width="300" alt="Book Description"><br>The Book Description popup, sized to the text.</td>
+<td valign="top"><img src="images/orbitshelf-hero-on-device.png" width="300" alt="On-device book"><br>A book on the device gets small Remove, Open In BookOrbit, and Sync icons instead.</td>
+</tr>
+<tr>
+<td valign="top"><img src="images/orbitshelf-book-page-series.png" width="300" alt="Book Page — Series"><br>Cover, status, progress and description, with the series below — Codex Alera, 0 of 6 read. Swipe left for Similar books.</td>
+<td valign="top"><img src="images/orbitshelf-book-page-similar.png" width="300" alt="Book Page — Similar books"><br>Similar books — And the Mountains Echoed, with Beach Music, The Goldfinch, The Prince of Tides and Stoner below.</td>
+<td valign="top"><img src="images/orbitshelf-book-page-download.png" width="300" alt="Book Page — Download"><br>A book not on the device — Iron Gold. With Wi-Fi off the button reads Queue Download and the download waits.</td>
+</tr>
+</table>
+
+### Shelves
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-up-next.png" width="300" alt="Up Next"><br>Up Next: the next book in every series you've started — Academ's Fury (#2) and The Wicked King (#2) here.</td>
+<td valign="top"><img src="images/orbitshelf-queue.png" width="300" alt="Queue"><br>The Queue shelf: books waiting to download, clock-marked, with their place in the series.</td>
+</tr>
+</table>
+
+### Get Setup
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-get-setup-bookorbit.png" width="300" alt="Get Setup — BookOrbit"><br>Get Setup (1 of 7): Use BookOrbit off — this Kobo only. Everything works the same without BookOrbit.</td>
+<td valign="top"><img src="images/orbitshelf-get-setup-bookpage.png" width="300" alt="Get Setup — Book Page"><br>Get Setup (2 of 7): Reading Stats on the Book Page — found on Bookshelf by holding a book, and on SimpleUI's book menu.</td>
+<td valign="top"><img src="images/orbitshelf-get-setup-look.png" width="300" alt="Get Setup — Look"><br>Get Setup (5 of 7): Look — Popup Style Rainbow, Colours Vibrant, Colour on.</td>
+</tr>
+<tr>
+<td valign="top"><img src="images/orbitshelf-get-setup-done.png" width="300" alt="Get Setup — All set"><br>Get Setup (7 of 7): All set — BookOrbit off, Book Page at the top of the book menu, Reading Stats on, Look Rainbow, Language Automatic.</td>
+</tr>
+</table>
+
+### Reading Stats
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-xray.png" width="300" alt="X-Ray"><br>X-Ray: And the Mountains Echoed up to p. 455 — 10 Characters, 4 Places, 3 Historical, 34 Terms, 9 Timeline.</td>
+<td valign="top"><img src="images/orbitshelf-chapters.png" width="300" alt="Chapters"><br>Chapters: And the Mountains Echoed — longest Eight, Fall 2010, 2h 30m over 82 pages; now Nine, Winter 2010 (14 of 17).</td>
+<td valign="top"><img src="images/orbitshelf-weekly-pace.png" width="300" alt="Weekly pace"><br>Weekly pace: 61 pages this week, up 17% on last week (52). Level 14.</td>
+</tr>
+<tr>
+<td valign="top"><img src="images/orbitshelf-sitting-lengths.png" width="300" alt="Sitting Lengths"><br>Sitting Lengths (All Time): usual sitting 16m over 419 sittings — 80% under 10m, 18% 10–45m, 2% over 45m.</td>
+<td valign="top"><img src="images/orbitshelf-streaks.png" width="300" alt="Streaks"><br>Streaks: 7 days now, longest 19 (Oct 21–Nov 8), 26 of 28 this month — 20-week heatmap.</td>
+</tr>
+</table>
+
+### Manage Downloads
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-manage-downloads.png" width="300" alt="Manage Downloads"><br>Manage Downloads — 133 recently added, 6 on device, 127 not. Bulk Download / Bulk Remove, 11.4 GB free.</td>
+<td valign="top"><img src="images/orbitshelf-download-books.png" width="300" alt="Download Books"><br>Download Books: 127 books not on this device — This shelf, Unread, Recently added, By author, By series, By genre.</td>
+<td valign="top"><img src="images/orbitshelf-this-shelf-columns.png" width="300" alt="This shelf — Two columns"><br>This shelf · 127 books, Two columns view — select all 127, with Also save their BookOrbit stats for offline.</td>
+</tr>
+<tr>
+<td valign="top"><img src="images/orbitshelf-this-shelf-detailed.png" width="300" alt="This shelf — Detailed"><br>This shelf · 127 books, Detailed view — series numbers, added dates.</td>
+<td valign="top"><img src="images/orbitshelf-this-shelf-covers.png" width="300" alt="This shelf — Covers"><br>This shelf · 127 books, Covers view — 6-column grid.</td>
+<td valign="top"><img src="images/orbitshelf-finished.png" width="300" alt="Finished"><br>Finished · 6 books: The Silent Patient, The Kite Runner, No Exit, Verity, A Thousand Splendid Suns, And the Mountains Echoed.</td>
+</tr>
+</table>
+
+### Bookshelf home
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-home-beach-music.png" width="300" alt="Bookshelf home — Beach Music"><br>Bookshelf home: Beach Music, Not On Device · Saved Offline — page 5 of 17.</td>
+</tr>
+</table>
+
+### Settings
+
+<table>
+<tr>
+<td valign="top"><img src="images/orbitshelf-settings-bookorbit.png" width="300" alt="Settings — BookOrbit Account"><br>Settings · BookOrbit Account: About The API Key, Create API Key File, Forget Saved API Key, API Key Active, Save All Stats For Offline (Nov 26).</td>
+<td valign="top"><img src="images/orbitshelf-settings-offline.png" width="300" alt="Settings — Offline"><br>Settings · Offline: Keep Library Offline on, Genres ready, Rebuild Genres.</td>
+<td valign="top"><img src="images/orbitshelf-settings-look.png" width="300" alt="Settings — Look"><br>Settings · Look: Cover Marks (Badge), Hero Buttons on, Colour on, Colour Theme Vibrant, Popup Style Standard, Screen Flashes.</td>
+</tr>
+</table>
 
 ---
 
