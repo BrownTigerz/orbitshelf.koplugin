@@ -3,7 +3,7 @@
 # Keep %1 %2 … exactly; \n is a new line. An empty msgstr shows the English.
 msgid ""
 msgstr ""
-"Project-Id-Version: OrbitShelf 2.2.11\n"
+"Project-Id-Version: OrbitShelf 2.2.17\n"
 "POT-Creation-Date: 2026-11-27 18:00+0000\n"
 "Language: ta\n"
 "MIME-Version: 1.0\n"
@@ -16,11 +16,11 @@ msgstr ""
 
 #: _meta.lua:3 orbitshelf_bookpage.lua:667 orbitshelf_homescreens.lua:291 orbitshelf_menu.lua:1299 orbitshelf_menu.lua:1357 orbitshelf_menu.lua:1371 …
 msgid "OrbitShelf"
-msgstr ""
+msgstr "OrbitShelf"
 
 #: _meta.lua:4
 msgid "BookOrbit shelves inside Bookshelf: your whole BookOrbit library on the shelf, Series / Authors / Genres, download and remove, Offline Library, footer critter."
-msgstr ""
+msgstr "Bookshelf-க்குள் BookOrbit அலமாரிகள்: உங்கள் முழு BookOrbit நூலகமும் அலமாரியில், தொடர்கள் / ஆசிரியர்கள் / வகைகள், பதிவிறக்கம் மற்றும் நீக்கம், இணையமில்லா நூலகம், அடிக்குறிப்பு செல்லப்பிராணி."
 
 #: main.lua:224 orbitshelf_setup.lua:185
 msgid "this device"
@@ -48,7 +48,7 @@ msgstr "முதலில் ஒரு புத்தகத்தைத் த
 
 #: main.lua:266 main.lua:274
 msgid "BookOrbit is off: Settings › Advanced › Use BookOrbit."
-msgstr ""
+msgstr "BookOrbit அணைக்கப்பட்டுள்ளது: அமைப்புகள் › மேம்பட்டவை › BookOrbit-ஐப் பயன்படுத்து."
 
 #: orbitshelf_alltime.lua:407
 msgid "morning"
@@ -72,11 +72,11 @@ msgstr "உங்கள் முழு வாசிப்பு"
 
 #: orbitshelf_alltime.lua:582
 msgid "your reading so far, the books, Your Year"
-msgstr ""
+msgstr "இதுவரை உங்கள் வாசிப்பு, புத்தகங்கள், உங்கள் ஆண்டு"
 
 #: orbitshelf_alltime.lua:583
 msgid "Time · Days · Books · Pages"
-msgstr ""
+msgstr "நேரம் · நாட்கள் · புத்தகங்கள் · பக்கங்கள்"
 
 #: orbitshelf_alltime.lua:583 orbitshelf_stats.lua:1556
 msgid "four small tiles"
@@ -84,11 +84,11 @@ msgstr "நான்கு சிறு கட்டங்கள்"
 
 #: orbitshelf_alltime.lua:584
 msgid "Months · This Week"
-msgstr ""
+msgstr "மாதங்கள் · இந்த வாரம்"
 
 #: orbitshelf_alltime.lua:584
 msgid "the months ring and this week's bars"
-msgstr ""
+msgstr "மாத வளையமும் இந்த வாரத்தின் பட்டைகளும்"
 
 #: orbitshelf_alltime.lua:585
 msgid "Moments · Books"
@@ -96,15 +96,15 @@ msgstr "தருணங்கள் · புத்தகங்கள்"
 
 #: orbitshelf_alltime.lua:585
 msgid "best day, longest read, your books"
-msgstr ""
+msgstr "சிறந்த நாள், நீண்ட வாசிப்பு, உங்கள் புத்தகங்கள்"
 
 #: orbitshelf_alltime.lua:586
 msgid "Authors · Genres · Habits"
-msgstr ""
+msgstr "ஆசிரியர்கள் · வகைகள் · பழக்கங்கள்"
 
 #: orbitshelf_alltime.lua:586 orbitshelf_stats.lua:1559
 msgid "three small tiles"
-msgstr ""
+msgstr "மூன்று சிறிய ஓடுகள்"
 
 #: orbitshelf_alltime.lua:592 orbitshelf_bookcards.lua:437
 msgid "Classic"
@@ -112,7 +112,7 @@ msgstr "கிளாசிக்"
 
 #: orbitshelf_alltime.lua:592
 msgid "The five cards from 2.2"
-msgstr ""
+msgstr "2.2-இன் ஐந்து அட்டைகள்"
 
 #: orbitshelf_alltime.lua:594
 msgid "Quick Look"
@@ -120,7 +120,7 @@ msgstr "விரைவுப் பார்வை"
 
 #: orbitshelf_alltime.lua:594
 msgid "One page: the totals, your streak, this week"
-msgstr ""
+msgstr "ஒரே பக்கம்: மொத்தங்கள், உங்கள் தொடர் நாட்கள், இந்த வாரம்"
 
 #: orbitshelf_alltime.lua:596 orbitshelf_alltime.lua:611 orbitshelf_stats.lua:1945 orbitshelf_stats.lua:1974 orbitshelf_stats.lua:3107
 msgid "Habits"
@@ -128,7 +128,7 @@ msgstr "பழக்கங்கள்"
 
 #: orbitshelf_alltime.lua:596
 msgid "Building a routine: streaks, when and how long you read"
-msgstr ""
+msgstr "பழக்கம் அமைத்தல்: தொடர் நாட்கள், எப்போது, எவ்வளவு நேரம் வாசிக்கிறீர்கள்"
 
 #: orbitshelf_alltime.lua:598 orbitshelf_alltime.lua:608 orbitshelf_alltime.lua:610 orbitshelf_menu.lua:844 orbitshelf_stats.lua:3689
 msgid "Books"
@@ -136,7 +136,7 @@ msgstr "புத்தகங்கள்"
 
 #: orbitshelf_alltime.lua:598
 msgid "What you read: records, milestones, finishing, series, authors"
-msgstr ""
+msgstr "நீங்கள் வாசிப்பவை: சாதனைகள், மைல்கற்கள், முடித்தல், தொடர்கள், ஆசிரியர்கள்"
 
 #: orbitshelf_alltime.lua:601 orbitshelf_bookcards.lua:442 orbitshelf_menu.lua:299
 msgid "Everything"
@@ -144,7 +144,7 @@ msgstr "எல்லாம்"
 
 #: orbitshelf_alltime.lua:601
 msgid "Every card that has something to show"
-msgstr ""
+msgstr "காட்ட ஏதாவது உள்ள ஒவ்வொரு அட்டையும்"
 
 #: orbitshelf_alltime.lua:605 orbitshelf_bookpage.lua:682 orbitshelf_rings.lua:1631 orbitshelf_setup.lua:238 orbitshelf_setup.lua:267 orbitshelf_stats.lua:3168
 msgid "All Time"
@@ -184,7 +184,7 @@ msgstr "வகைகள்"
 
 #: orbitshelf_alltime.lua:825
 msgid "Page %1 is full: %2 went to Page %3."
-msgstr ""
+msgstr "பக்கம் %1 நிரம்பியது: %2 பக்கம் %3-க்குச் சென்றது."
 
 #: orbitshelf_alltime.lua:880 orbitshelf_setup.lua:312
 msgid "Cards"
@@ -220,11 +220,11 @@ msgstr "கடைசி முன்னமைவைத் திரும்ப�
 
 #: orbitshelf_alltime.lua:915
 msgid "Presets · tap Use: your pages change at once"
-msgstr ""
+msgstr "முன்னமைவுகள் · பயன்படுத்து என்பதைத் தட்டவும்: உங்கள் பக்கங்கள் உடனே மாறும்"
 
 #: orbitshelf_alltime.lua:929
 msgid "Page %1 · the stats page"
-msgstr ""
+msgstr "பக்கம் %1 · புள்ளிவிவரப் பக்கம்"
 
 #: orbitshelf_alltime.lua:929 orbitshelf_setup.lua:467
 msgid "Page %1"
@@ -268,7 +268,7 @@ msgstr "முழு"
 
 #: orbitshelf_alltime.lua:1074
 msgid "on · nothing to show yet"
-msgstr ""
+msgstr "இயக்கத்தில் · இன்னும் காட்ட எதுவுமில்லை"
 
 #: orbitshelf_alltime.lua:1084 orbitshelf_atcards.lua:1453 orbitshelf_stats.lua:1065
 msgid "%1 of %2"
@@ -276,7 +276,7 @@ msgstr "%2-இல் %1"
 
 #: orbitshelf_alltime.lua:1089
 msgid "switch a card on or off, ↑ ↓ to move it"
-msgstr ""
+msgstr "அட்டையை இயக்க / அணைக்க, ↑ ↓ நகர்த்த"
 
 #: orbitshelf_alltime.lua:1099
 msgid "Page %1 · %2"
@@ -324,7 +324,7 @@ msgstr "முழு அகலம்"
 
 #: orbitshelf_alltime.lua:1222
 msgid "tap it again to let go"
-msgstr ""
+msgstr "விட மீண்டும் தட்டவும்"
 
 #: orbitshelf_alltime.lua:1236
 msgid "No cards here."
@@ -336,7 +336,7 @@ msgstr "பக்கம் %1 / %2"
 
 #: orbitshelf_alltime.lua:1248
 msgid "how the pages look now · tap a card to find it on Cards"
-msgstr ""
+msgstr "பக்கங்கள் இப்போது எப்படித் தெரிகின்றன · அட்டைகளில் கண்டுபிடிக்க ஒரு அட்டையைத் தட்டவும்"
 
 #: orbitshelf_alltime.lua:1250
 msgid "Edit Cards"
@@ -344,7 +344,7 @@ msgstr "அட்டைகளைத் திருத்து"
 
 #: orbitshelf_alltime.lua:1250 orbitshelf_alltime.lua:1501 orbitshelf_atcards.lua:1157 orbitshelf_atcards.lua:1264 orbitshelf_bookcards.lua:731 orbitshelf_bulk.lua:795 …
 msgid "%1 · %2"
-msgstr ""
+msgstr "%1 · %2"
 
 #: orbitshelf_alltime.lua:1340
 msgid "All your reading"
@@ -400,7 +400,7 @@ msgstr "புத்தகங்கள்"
 
 #: orbitshelf_alltime.lua:1483
 msgid "finished · %1 reading"
-msgstr ""
+msgstr "முடிந்தது · %1 வாசிப்பில்"
 
 #: orbitshelf_alltime.lua:1485
 msgid "PAGES"
@@ -420,7 +420,7 @@ msgstr "BookOrbit-இல் இல்லை"
 
 #: orbitshelf_alltime.lua:1504
 msgid "your biggest month"
-msgstr ""
+msgstr "உங்கள் மிகப் பெரிய மாதம்"
 
 #: orbitshelf_alltime.lua:1505
 msgid "this month %1"
@@ -476,23 +476,23 @@ msgstr "சிறந்த நாள்: %1, %2"
 
 #: orbitshelf_alltime.lua:1582
 msgid "Longest read: %1, %2"
-msgstr ""
+msgstr "நீண்ட வாசிப்பு: %1, %2"
 
 #: orbitshelf_alltime.lua:1587
 msgid "%1 days in a row, %2–%3"
-msgstr ""
+msgstr "தொடர்ந்து %1 நாட்கள், %2–%3"
 
 #: orbitshelf_alltime.lua:1589
 msgid "Fastest: %1 in %2 days"
-msgstr ""
+msgstr "மிக வேகமாக: %1, %2 நாட்களில்"
 
 #: orbitshelf_alltime.lua:1591
 msgid "Most in one go: %1, %2"
-msgstr ""
+msgstr "ஒரே அமர்வில் அதிகம்: %1, %2"
 
 #: orbitshelf_alltime.lua:1593
 msgid "%1 finished since %2"
-msgstr ""
+msgstr "%2 முதல் %1 முடிந்தன"
 
 #: orbitshelf_alltime.lua:1594 orbitshelf_alltime.lua:1701 orbitshelf_atcards.lua:25 orbitshelf_bulk.lua:187 orbitshelf_bulk.lua:756 orbitshelf_bulkpick.lua:34 …
 msgid "1 book"
@@ -512,7 +512,7 @@ msgstr "1 புத்தகம் முடிந்தது"
 
 #: orbitshelf_alltime.lua:1617 orbitshelf_atcards.lua:135
 msgid "%1 books finished"
-msgstr ""
+msgstr "%1 புத்தகங்கள் முடிந்தன"
 
 #: orbitshelf_alltime.lua:1647 orbitshelf_stats.lua:1881
 msgid "Longest: %1, %2"
@@ -528,7 +528,7 @@ msgstr "வகைகள்"
 
 #: orbitshelf_alltime.lua:1710
 msgid "%1 of %2 finished"
-msgstr ""
+msgstr "%2-இல் %1 முடிந்தன"
 
 #: orbitshelf_alltime.lua:1717
 msgid "%1 next"
@@ -616,11 +616,11 @@ msgstr "%1 வாசிப்பு நாட்கள்"
 
 #: orbitshelf_atcards.lua:134
 msgid "First book finished"
-msgstr ""
+msgstr "முதல் புத்தகம் முடிந்தது"
 
 #: orbitshelf_atcards.lua:438
 msgid "this year, from BookOrbit"
-msgstr ""
+msgstr "இந்த ஆண்டு, BookOrbit-இலிருந்து"
 
 #: orbitshelf_atcards.lua:759
 msgid "Records"
@@ -632,7 +632,7 @@ msgstr "சாதனைகள்"
 
 #: orbitshelf_atcards.lua:760
 msgid "Longest sitting, biggest day and week, fastest and longest book"
-msgstr ""
+msgstr "நீண்ட அமர்வு, பெரிய நாளும் வாரமும், வேகமான மற்றும் நீண்ட புத்தகம்"
 
 #: orbitshelf_atcards.lua:765 orbitshelf_atcards.lua:1144
 msgid "In one go"
@@ -656,7 +656,7 @@ msgstr "வேகமான புத்தகம்"
 
 #: orbitshelf_atcards.lua:769
 msgid "tap for the top sittings, days and weeks"
-msgstr ""
+msgstr "சிறந்த அமர்வுகள், நாட்கள், வாரங்களுக்குத் தட்டவும்"
 
 #: orbitshelf_atcards.lua:772
 msgid "Milestones"
@@ -668,19 +668,19 @@ msgstr "மைல்கற்கள்"
 
 #: orbitshelf_atcards.lua:773
 msgid "Pages as books of War and Peace, and the next round number"
-msgstr ""
+msgstr "பக்கங்கள் போரும் அமைதியும் புத்தகங்களாக, அடுத்த முழு எண்"
 
 #: orbitshelf_atcards.lua:781
 msgid "%1 of War and Peace"
-msgstr ""
+msgstr "போரும் அமைதியும்-இல் %1"
 
 #: orbitshelf_atcards.lua:782 orbitshelf_atcards.lua:1178
 msgid "About one War and Peace"
-msgstr ""
+msgstr "ஏறக்குறைய ஒரு போரும் அமைதியும்"
 
 #: orbitshelf_atcards.lua:782 orbitshelf_atcards.lua:1178
 msgid "War and Peace %1 times over"
-msgstr ""
+msgstr "போரும் அமைதியும் %1 முறை"
 
 #: orbitshelf_atcards.lua:783 orbitshelf_atcards.lua:1184
 msgid "pages"
@@ -708,7 +708,7 @@ msgstr "தொடர்கள்"
 
 #: orbitshelf_atcards.lua:795
 msgid "Days in a row: now, your longest, and this month"
-msgstr ""
+msgstr "தொடர் நாட்கள்: இப்போது, உங்கள் நீண்டது, இந்த மாதம்"
 
 #: orbitshelf_atcards.lua:798
 msgid "1 day so far"
@@ -720,15 +720,15 @@ msgstr "தொடர்ந்து %1 நாட்கள்"
 
 #: orbitshelf_atcards.lua:798
 msgid "No streak right now"
-msgstr ""
+msgstr "இப்போது தொடர் இல்லை"
 
 #: orbitshelf_atcards.lua:799
 msgid "Longest %1 · %2 of %3 days this month"
-msgstr ""
+msgstr "நீண்டது %1 · இந்த மாதம் %3 நாட்களில் %2"
 
 #: orbitshelf_atcards.lua:800
 msgid "read today to keep it going"
-msgstr ""
+msgstr "தொடர இன்று வாசியுங்கள்"
 
 #: orbitshelf_atcards.lua:807
 msgid "Reading Clock"
@@ -740,7 +740,7 @@ msgstr "வாசிப்புக் கடிகாரம்"
 
 #: orbitshelf_atcards.lua:808
 msgid "When you read: each weekday by the hour"
-msgstr ""
+msgstr "நீங்கள் வாசிக்கும் நேரம்: ஒவ்வொரு வார நாளும் மணி வாரியாக"
 
 #: orbitshelf_atcards.lua:811 orbitshelf_atcards.lua:1271
 msgid "%1 around %2"
@@ -748,11 +748,11 @@ msgstr "%1, சுமார் %2"
 
 #: orbitshelf_atcards.lua:812
 msgid "your most common time to read"
-msgstr ""
+msgstr "நீங்கள் பொதுவாக வாசிக்கும் நேரம்"
 
 #: orbitshelf_atcards.lua:812
 msgid "%1 is your biggest day"
-msgstr ""
+msgstr "%1 உங்கள் பெரிய நாள்"
 
 #: orbitshelf_atcards.lua:816
 msgid "Year vs Year"
@@ -764,23 +764,23 @@ msgstr "ஆண்டு vs ஆண்டு"
 
 #: orbitshelf_atcards.lua:817
 msgid "This year so far against last year by the same day"
-msgstr ""
+msgstr "இந்த ஆண்டு இதுவரை, கடந்த ஆண்டின் அதே நாளுடன் ஒப்பிட்டு"
 
 #: orbitshelf_atcards.lua:820
 msgid "%1% more than last year"
-msgstr ""
+msgstr "கடந்த ஆண்டை விட %1% அதிகம்"
 
 #: orbitshelf_atcards.lua:820
 msgid "%1% less than last year"
-msgstr ""
+msgstr "கடந்த ஆண்டை விட %1% குறைவு"
 
 #: orbitshelf_atcards.lua:822
 msgid "%1 so far · %2 by now last year"
-msgstr ""
+msgstr "இதுவரை %1 · கடந்த ஆண்டு இந்நேரம் %2"
 
 #: orbitshelf_atcards.lua:823
 msgid "%1 finished · %2 by now last year"
-msgstr ""
+msgstr "%1 முடிந்தன · கடந்த ஆண்டு இந்நேரம் %2"
 
 #: orbitshelf_atcards.lua:836
 msgid "Pace Trend"
@@ -792,19 +792,19 @@ msgstr "வேகப் போக்கு"
 
 #: orbitshelf_atcards.lua:837
 msgid "Pages an hour, month by month"
-msgstr ""
+msgstr "மணிக்குப் பக்கங்கள், மாதம் வாரியாக"
 
 #: orbitshelf_atcards.lua:841 orbitshelf_atcards.lua:1315
 msgid "%1% faster than the months before"
-msgstr ""
+msgstr "முந்தைய மாதங்களை விட %1% வேகம்"
 
 #: orbitshelf_atcards.lua:842 orbitshelf_atcards.lua:1316
 msgid "%1% slower than the months before"
-msgstr ""
+msgstr "முந்தைய மாதங்களை விட %1% மெதுவு"
 
 #: orbitshelf_atcards.lua:843
 msgid "Fastest month: %1"
-msgstr ""
+msgstr "வேகமான மாதம்: %1"
 
 #: orbitshelf_atcards.lua:855
 msgid "Sitting Lengths"
@@ -816,23 +816,23 @@ msgstr "அமர்வு நீளங்கள்"
 
 #: orbitshelf_atcards.lua:856
 msgid "Quick dips, medium and long sittings, and your usual one"
-msgstr ""
+msgstr "சிறு வாசிப்புகள், நடுத்தர மற்றும் நீண்ட அமர்வுகள், உங்கள் வழக்கமானது"
 
 #: orbitshelf_atcards.lua:860
 msgid "Usually %1 a sitting"
-msgstr ""
+msgstr "வழக்கமாக ஒரு அமர்வுக்கு %1"
 
 #: orbitshelf_atcards.lua:860
 msgid "Mostly quick dips"
-msgstr ""
+msgstr "பெரும்பாலும் சிறு வாசிப்புகள்"
 
 #: orbitshelf_atcards.lua:861
 msgid "%1 sittings · %2 quick dips"
-msgstr ""
+msgstr "%1 அமர்வுகள் · %2 சிறு வாசிப்புகள்"
 
 #: orbitshelf_atcards.lua:871
 msgid "under 10m · 10–30m · 30m+"
-msgstr ""
+msgstr "10நி-க்குக் கீழ் · 10–30நி · 30நி+"
 
 #: orbitshelf_atcards.lua:876
 msgid "Finish Rate"
@@ -844,15 +844,15 @@ msgstr "முடிக்கும் விகிதம்"
 
 #: orbitshelf_atcards.lua:877
 msgid "Books started against finished, and where you usually stop"
-msgstr ""
+msgstr "தொடங்கிய புத்தகங்கள் எதிர் முடித்தவை, நீங்கள் வழக்கமாக நிறுத்தும் இடம்"
 
 #: orbitshelf_atcards.lua:880
 msgid "%1 of the %2 books you started"
-msgstr ""
+msgstr "நீங்கள் தொடங்கிய %2 புத்தகங்களில் %1"
 
 #: orbitshelf_atcards.lua:881
 msgid "You usually stop around %1"
-msgstr ""
+msgstr "நீங்கள் வழக்கமாக %1 அளவில் நிறுத்துகிறீர்கள்"
 
 #: orbitshelf_atcards.lua:882
 msgid "%1 half-read"
@@ -872,15 +872,15 @@ msgstr "முடிக்க ஆகும் நேரம்"
 
 #: orbitshelf_atcards.lua:888
 msgid "How many days a book usually takes; the quickest and slowest"
-msgstr ""
+msgstr "ஒரு புத்தகத்துக்கு வழக்கமாக எத்தனை நாட்கள்; வேகமானதும் மெதுவானதும்"
 
 #: orbitshelf_atcards.lua:892
 msgid "Quickest: %1 in %2"
-msgstr ""
+msgstr "வேகமானது: %1, %2-இல்"
 
 #: orbitshelf_atcards.lua:893
 msgid "Slowest: %1 in %2"
-msgstr ""
+msgstr "மெதுவானது: %1, %2-இல்"
 
 #: orbitshelf_atcards.lua:894
 msgid "Usually %1"
@@ -900,19 +900,19 @@ msgstr "நீளம் vs சிறியது"
 
 #: orbitshelf_atcards.lua:898
 msgid "Books of 400+ pages against ones under 250"
-msgstr ""
+msgstr "400+ பக்கப் புத்தகங்கள் எதிர் 250-க்குக் கீழானவை"
 
 #: orbitshelf_atcards.lua:901
 msgid "finished, of the ones you started"
-msgstr ""
+msgstr "முடிந்தவை, நீங்கள் தொடங்கியவற்றில்"
 
 #: orbitshelf_atcards.lua:902
 msgid "Long ones take %1, short %2"
-msgstr ""
+msgstr "நீண்டவைக்கு %1, சிறியவைக்கு %2"
 
 #: orbitshelf_atcards.lua:903
 msgid "Long %1 · short %2"
-msgstr ""
+msgstr "நீண்டவை %1 · சிறியவை %2"
 
 #: orbitshelf_atcards.lua:906 orbitshelf_source.lua:357 orbitshelf_source.lua:815 orbitshelf_source.lua:865 orbitshelf_source.lua:889
 msgid "Series"
@@ -924,11 +924,11 @@ msgstr "தொடர்கள்"
 
 #: orbitshelf_atcards.lua:907
 msgid "Series you've started or finished, and the next one (BookOrbit's library)"
-msgstr ""
+msgstr "நீங்கள் தொடங்கிய அல்லது முடித்த தொடர்கள், அடுத்தது (BookOrbit நூலகம்)"
 
 #: orbitshelf_atcards.lua:910 orbitshelf_atcards.lua:1394
 msgid "%1 read · %2 finished"
-msgstr ""
+msgstr "%1 வாசித்தவை · %2 முடிந்தவை"
 
 #: orbitshelf_atcards.lua:911 orbitshelf_atcards.lua:1395
 msgid "Next: #%1 %2"
@@ -948,15 +948,15 @@ msgstr "மீண்டும் வருகைகள்"
 
 #: orbitshelf_atcards.lua:917
 msgid "Books you came back to after a month or more, and re-reads"
-msgstr ""
+msgstr "ஒரு மாதம் அல்லது அதற்கு மேல் கழித்து திரும்பிய புத்தகங்கள், மறுவாசிப்புகள்"
 
 #: orbitshelf_atcards.lua:924
 msgid "Back to %1 after %2"
-msgstr ""
+msgstr "%2 கழித்து %1-க்குத் திரும்பல்"
 
 #: orbitshelf_atcards.lua:925
 msgid "%1 picked up again after a month or more"
-msgstr ""
+msgstr "ஒரு மாதம் அல்லது அதற்கு மேல் கழித்து %1 மீண்டும் எடுக்கப்பட்டன"
 
 #: orbitshelf_atcards.lua:928
 msgid "Read again: %1"
@@ -976,11 +976,11 @@ msgstr "ஆசிரியர் விசுவாசம்"
 
 #: orbitshelf_atcards.lua:935
 msgid "How much of your reading your top 3 authors take; new authors this year (from 8 books on)"
-msgstr ""
+msgstr "உங்கள் முதல் 3 ஆசிரியர்கள் உங்கள் வாசிப்பில் எவ்வளவு; இந்த ஆண்டின் புதிய ஆசிரியர்கள் (8 புத்தகங்களிலிருந்து)"
 
 #: orbitshelf_atcards.lua:941
 msgid "Top 3 authors: %1"
-msgstr ""
+msgstr "முதல் 3 ஆசிரியர்கள்: %1"
 
 #: orbitshelf_atcards.lua:942
 msgid "%1 new this year"
@@ -1004,11 +1004,11 @@ msgstr "நீங்கள் வாசிக்கும் இடம்"
 
 #: orbitshelf_atcards.lua:956
 msgid "BookOrbit's sources: this device, the web, other apps"
-msgstr ""
+msgstr "BookOrbit-இன் மூலங்கள்: இந்தச் சாதனம், இணையம், பிற செயலிகள்"
 
 #: orbitshelf_atcards.lua:962 orbitshelf_atcards.lua:965 orbitshelf_atcards.lua:1191 orbitshelf_bookcards.lua:419 orbitshelf_bookcards.lua:420 orbitshelf_stats.lua:2518
 msgid "%1 %2"
-msgstr ""
+msgstr "%1 %2"
 
 #: orbitshelf_atcards.lua:968
 msgid "Goal"
@@ -1020,7 +1020,7 @@ msgstr "இலக்கு"
 
 #: orbitshelf_atcards.lua:969
 msgid "Your BookOrbit reading goal against your pace"
-msgstr ""
+msgstr "உங்கள் BookOrbit வாசிப்பு இலக்கு எதிர் உங்கள் வேகம்"
 
 #: orbitshelf_atcards.lua:973
 msgid "%1 of %2 books"
@@ -1040,7 +1040,7 @@ msgstr "வேகத்தை விட %1 பின்னால்"
 
 #: orbitshelf_atcards.lua:976
 msgid "On pace for %1 this year"
-msgstr ""
+msgstr "இந்த ஆண்டு %1 அடையும் வேகத்தில்"
 
 #: orbitshelf_atcards.lua:986
 msgid "Notes and Words"
@@ -1052,7 +1052,7 @@ msgstr "குறிப்புகளும் சொற்களும்"
 
 #: orbitshelf_atcards.lua:987
 msgid "Highlights, notes and words looked up, and the books with the most"
-msgstr ""
+msgstr "சிறப்புக்குறிப்புகள், குறிப்புகள், தேடிய சொற்கள், அதிகம் உள்ள புத்தகங்கள்"
 
 #: orbitshelf_atcards.lua:991 orbitshelf_bookcards.lua:332 orbitshelf_bookcards.lua:635 orbitshelf_bookmore.lua:120 orbitshelf_bookmore.lua:366 orbitshelf_stats.lua:811 …
 msgid "%1 highlights"
@@ -1064,23 +1064,23 @@ msgstr "%1 சொற்கள்"
 
 #: orbitshelf_atcards.lua:994
 msgid "Most highlighted: %1"
-msgstr ""
+msgstr "அதிகம் சிறப்புக்குறிக்கப்பட்டது: %1"
 
 #: orbitshelf_atcards.lua:995
 msgid "%1 words looked up this year"
-msgstr ""
+msgstr "இந்த ஆண்டு %1 சொற்கள் தேடப்பட்டன"
 
 #: orbitshelf_atcards.lua:999 orbitshelf_stats.lua:3768 orbitshelf_xray.lua:543
 msgid "ReadMastery"
-msgstr ""
+msgstr "ReadMastery"
 
 #: orbitshelf_atcards.lua:999
 msgid "READMASTERY"
-msgstr ""
+msgstr "READMASTERY"
 
 #: orbitshelf_atcards.lua:1000
 msgid "Your level and XP, and achievements month by month"
-msgstr ""
+msgstr "உங்கள் நிலையும் XP-யும், மாதம் வாரியான சாதனைகள்"
 
 #: orbitshelf_atcards.lua:1004 orbitshelf_atcards.lua:1509 orbitshelf_xray.lua:423
 msgid "Level %1"
@@ -1096,7 +1096,7 @@ msgstr "%1 XP"
 
 #: orbitshelf_atcards.lua:1005
 msgid "%1 achievements this year"
-msgstr ""
+msgstr "இந்த ஆண்டு %1 சாதனைகள்"
 
 #: orbitshelf_atcards.lua:1149
 msgid "Fastest: %1"
@@ -1104,7 +1104,7 @@ msgstr "வேகமானது: %1"
 
 #: orbitshelf_atcards.lua:1150
 msgid "Longest finished: %1"
-msgstr ""
+msgstr "நீண்ட முடிந்த புத்தகம்: %1"
 
 #: orbitshelf_atcards.lua:1151
 msgid "Most time: %1"
@@ -1124,11 +1124,11 @@ msgstr "பெரிய வாரங்கள்"
 
 #: orbitshelf_atcards.lua:1169
 msgid "Week of %1 · %2 days"
-msgstr ""
+msgstr "%1 வாரம் · %2 நாட்கள்"
 
 #: orbitshelf_atcards.lua:1177
 msgid "%1 of the way through War and Peace"
-msgstr ""
+msgstr "போரும் அமைதியும்-இன் %1 வரை"
 
 #: orbitshelf_atcards.lua:1179
 msgid "(%1 pages)"
@@ -1164,7 +1164,7 @@ msgstr "இன்று வாசித்தது"
 
 #: orbitshelf_atcards.lua:1207
 msgid "read today to keep it"
-msgstr ""
+msgstr "தக்க வைக்க இன்று வாசியுங்கள்"
 
 #: orbitshelf_atcards.lua:1207
 msgid "no streak"
@@ -1184,11 +1184,11 @@ msgstr "இதுவரை %1-இல்"
 
 #: orbitshelf_atcards.lua:1213
 msgid "THE LAST %1 WEEKS"
-msgstr ""
+msgstr "கடந்த %1 வாரங்கள்"
 
 #: orbitshelf_atcards.lua:1213
 msgid "%1 WEEKS, %2 WEEKS BACK"
-msgstr ""
+msgstr "%1 வாரங்கள், %2 வாரங்களுக்கு முன்"
 
 #: orbitshelf_atcards.lua:1214
 msgid "‹ older"
@@ -1200,7 +1200,7 @@ msgstr "புதியவை ›"
 
 #: orbitshelf_atcards.lua:1257
 msgid "a run of dots is a streak · ring: today"
-msgstr ""
+msgstr "தொடர் புள்ளிகள் ஒரு தொடர் · வளையம்: இன்று"
 
 #: orbitshelf_atcards.lua:1259
 msgid "LONGEST STREAKS"
@@ -1212,7 +1212,7 @@ msgstr "இப்போது"
 
 #: orbitshelf_atcards.lua:1272
 msgid "your most common time to read · a bigger square: more reading"
-msgstr ""
+msgstr "நீங்கள் பொதுவாக வாசிக்கும் நேரம் · பெரிய சதுரம்: அதிக வாசிப்பு"
 
 #: orbitshelf_atcards.lua:1275 orbitshelf_bookcards.lua:608
 msgid "BY WEEKDAY"
@@ -1220,11 +1220,11 @@ msgstr "கிழமை வாரியாக"
 
 #: orbitshelf_atcards.lua:1281 orbitshelf_atcards.lua:1447
 msgid "%1 · %2%"
-msgstr ""
+msgstr "%1 · %2%"
 
 #: orbitshelf_atcards.lua:1287 orbitshelf_atcards.lua:1288
 msgid "%1 days · %2 finished"
-msgstr ""
+msgstr "%1 நாட்கள் · %2 முடிந்தன"
 
 #: orbitshelf_atcards.lua:1288
 msgid "%1 by now"
@@ -1240,11 +1240,11 @@ msgstr "மாதம் மாதமாக"
 
 #: orbitshelf_atcards.lua:1309
 msgid "green %1 · blue %2"
-msgstr ""
+msgstr "பச்சை %1 · நீலம் %2"
 
 #: orbitshelf_atcards.lua:1314
 msgid "%1 pages an hour lately"
-msgstr ""
+msgstr "சமீபத்தில் மணிக்கு %1 பக்கங்கள்"
 
 #: orbitshelf_atcards.lua:1325
 msgid "EACH MONTH"
@@ -1280,7 +1280,7 @@ msgstr "45 நிமிடத்துக்கு மேல் %1"
 
 #: orbitshelf_atcards.lua:1339
 msgid "Your usual sitting is %1 · %2 sittings in all (a break of 10 minutes starts a new one)"
-msgstr ""
+msgstr "உங்கள் வழக்கமான அமர்வு %1 · மொத்தம் %2 அமர்வுகள் (10 நிமிட இடைவெளி புதிய அமர்வைத் தொடங்கும்)"
 
 #: orbitshelf_atcards.lua:1341 orbitshelf_rings.lua:1731
 msgid "LONGEST"
@@ -1292,7 +1292,7 @@ msgstr "தொடங்கியவை"
 
 #: orbitshelf_atcards.lua:1352
 msgid "books, 30 min or more"
-msgstr ""
+msgstr "புத்தகங்கள், 30 நிமி அல்லது அதற்கு மேல்"
 
 #: orbitshelf_atcards.lua:1353 orbitshelf_atcards.lua:1453 orbitshelf_bulkpick.lua:219 orbitshelf_homescreens.lua:140
 msgid "Finished"
@@ -1304,15 +1304,15 @@ msgstr "விட்டவை"
 
 #: orbitshelf_atcards.lua:1354
 msgid "usually, when you stop"
-msgstr ""
+msgstr "வழக்கமாக, நீங்கள் நிறுத்தும்போது"
 
 #: orbitshelf_atcards.lua:1356
 msgid "HALF-READ (NOT OPENED IN 30 DAYS)"
-msgstr ""
+msgstr "பாதி வாசித்தவை (30 நாட்களாகத் திறக்கவில்லை)"
 
 #: orbitshelf_atcards.lua:1359
 msgid "%1% · %2"
-msgstr ""
+msgstr "%1% · %2"
 
 #: orbitshelf_atcards.lua:1366
 msgid "Usually"
@@ -1344,15 +1344,15 @@ msgstr "விரைவானவை முதலில்"
 
 #: orbitshelf_atcards.lua:1379
 msgid "%1 started · %2 finished"
-msgstr ""
+msgstr "%1 தொடங்கியவை · %2 முடிந்தவை"
 
 #: orbitshelf_atcards.lua:1380
 msgid "Long (400+ pages)"
-msgstr ""
+msgstr "நீண்டவை (400+ பக்கங்கள்)"
 
 #: orbitshelf_atcards.lua:1381
 msgid "Short (under 250)"
-msgstr ""
+msgstr "சிறியவை (250-க்குக் கீழ்)"
 
 #: orbitshelf_atcards.lua:1382
 msgid "HOW THEY GO"
@@ -1368,11 +1368,11 @@ msgstr "சிறிய புத்தகங்களுக்கு"
 
 #: orbitshelf_atcards.lua:1385
 msgid "Pace in long books"
-msgstr ""
+msgstr "நீண்ட புத்தகங்களில் வேகம்"
 
 #: orbitshelf_atcards.lua:1386
 msgid "Pace in short books"
-msgstr ""
+msgstr "சிறிய புத்தகங்களில் வேகம்"
 
 #: orbitshelf_atcards.lua:1394
 msgid "%1 in BookOrbit"
@@ -1392,15 +1392,15 @@ msgstr "மீண்டும் வாசித்தவை"
 
 #: orbitshelf_atcards.lua:1416
 msgid "finished %1 times"
-msgstr ""
+msgstr "%1 முறை முடிக்கப்பட்டது"
 
 #: orbitshelf_atcards.lua:1416
 msgid "%1 days after finishing"
-msgstr ""
+msgstr "முடித்து %1 நாட்கள் கழித்து"
 
 #: orbitshelf_atcards.lua:1423
 msgid "Your top 3 authors: %1% of your reading"
-msgstr ""
+msgstr "உங்கள் முதல் 3 ஆசிரியர்கள்: உங்கள் வாசிப்பில் %1%"
 
 #: orbitshelf_atcards.lua:1424
 msgid "by time read"
@@ -1424,7 +1424,7 @@ msgstr "பெரும்பாலும் %1"
 
 #: orbitshelf_atcards.lua:1443
 msgid "all your reading, from BookOrbit"
-msgstr ""
+msgstr "உங்கள் முழு வாசிப்பும், BookOrbit-இலிருந்து"
 
 #: orbitshelf_atcards.lua:1444
 msgid "SOURCES"
@@ -1440,7 +1440,7 @@ msgstr "வேகம்"
 
 #: orbitshelf_atcards.lua:1454
 msgid "+%1"
-msgstr ""
+msgstr "+%1"
 
 #: orbitshelf_atcards.lua:1454 orbitshelf_stats.lua:2432
 msgid "ahead"
@@ -1460,7 +1460,7 @@ msgstr "இன்னும் %1 நாட்கள்"
 
 #: orbitshelf_atcards.lua:1466
 msgid "%1 a month keeps you on track"
-msgstr ""
+msgstr "மாதத்துக்கு %1 இருந்தால் இலக்கை அடைவீர்கள்"
 
 #: orbitshelf_atcards.lua:1471 orbitshelf_bookmore.lua:146 orbitshelf_bookmore.lua:365
 msgid "Highlights"
@@ -1496,11 +1496,11 @@ msgstr "%1 · %2 குறிப்புகள்"
 
 #: orbitshelf_atcards.lua:1482
 msgid "MOST WORDS LOOKED UP"
-msgstr ""
+msgstr "அதிகம் தேடிய சொற்கள்"
 
 #: orbitshelf_atcards.lua:1489
 msgid "highlights: the books in your history"
-msgstr ""
+msgstr "சிறப்புக்குறிப்புகள்: உங்கள் வரலாற்றிலுள்ள புத்தகங்கள்"
 
 #: orbitshelf_atcards.lua:1494
 msgid "Level"
@@ -1520,7 +1520,7 @@ msgstr "திறக்கப்பட்டவை"
 
 #: orbitshelf_atcards.lua:1497
 msgid "ACHIEVEMENTS BY MONTH"
-msgstr ""
+msgstr "மாத வாரியான சாதனைகள்"
 
 #: orbitshelf_atcards.lua:1506
 msgid "LEVELS"
@@ -1564,7 +1564,7 @@ msgstr "உங்கள் வழக்கத்துடன்"
 
 #: orbitshelf_bookcards.lua:256
 msgid "This book's pace, sittings and days against all your reading on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்திலுள்ள உங்கள் முழு வாசிப்புடன் இந்தப் புத்தகத்தின் வேகம், அமர்வுகள், நாட்கள்"
 
 #: orbitshelf_bookcards.lua:260 orbitshelf_bookcards.lua:581 orbitshelf_bookcards.lua:594
 msgid "%1 / hr"
@@ -1604,7 +1604,7 @@ msgstr "இதுவரை நாட்கள்"
 
 #: orbitshelf_bookcards.lua:265
 msgid "usual %1 to finish"
-msgstr ""
+msgstr "முடிக்க வழக்கமாக %1"
 
 #: orbitshelf_bookcards.lua:266
 msgid "Rank"
@@ -1612,31 +1612,31 @@ msgstr "தரவரிசை"
 
 #: orbitshelf_bookcards.lua:266
 msgid "most time of %1 books"
-msgstr ""
+msgstr "%1 புத்தகங்களில் அதிக நேரம்"
 
 #: orbitshelf_bookcards.lua:267 orbitshelf_bookcards.lua:562
 msgid "against all your reading on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்திலுள்ள உங்கள் முழு வாசிப்புடன் ஒப்பிட்டு"
 
 #: orbitshelf_bookcards.lua:270
 msgid "Pace Through the Book"
-msgstr ""
+msgstr "புத்தகம் முழுதும் வேகம்"
 
 #: orbitshelf_bookcards.lua:270
 msgid "PACE THROUGH THE BOOK"
-msgstr ""
+msgstr "புத்தகம் முழுதும் வேகம்"
 
 #: orbitshelf_bookcards.lua:271
 msgid "Pages an hour, chapter by chapter, up to where you are"
-msgstr ""
+msgstr "மணிக்குப் பக்கங்கள், அத்தியாயம் வாரியாக, நீங்கள் உள்ள இடம் வரை"
 
 #: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
 msgid "Faster in the second half"
-msgstr ""
+msgstr "இரண்டாம் பாதியில் வேகம்"
 
 #: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
 msgid "Slower in the second half"
-msgstr ""
+msgstr "இரண்டாம் பாதியில் மெதுவு"
 
 #: orbitshelf_bookcards.lua:275 orbitshelf_bookcards.lua:589
 msgid "A steady pace"
@@ -1644,19 +1644,19 @@ msgstr "சீரான வேகம்"
 
 #: orbitshelf_bookcards.lua:277
 msgid "pages an hour, chapter by chapter · fastest: chapter %1"
-msgstr ""
+msgstr "மணிக்குப் பக்கங்கள், அத்தியாயம் வாரியாக · வேகமானது: அத்தியாயம் %1"
 
 #: orbitshelf_bookcards.lua:291
 msgid "When You Read This One"
-msgstr ""
+msgstr "இதை நீங்கள் வாசிக்கும் நேரம்"
 
 #: orbitshelf_bookcards.lua:291
 msgid "WHEN YOU READ THIS ONE"
-msgstr ""
+msgstr "இதை நீங்கள் வாசிக்கும் நேரம்"
 
 #: orbitshelf_bookcards.lua:292
 msgid "The time of day and the weekday you read this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தை நீங்கள் வாசிக்கும் நாளின் நேரமும் வார நாளும்"
 
 #: orbitshelf_bookcards.lua:296
 msgid "mostly %1"
@@ -1680,7 +1680,7 @@ msgstr "இடைவெளிகள்"
 
 #: orbitshelf_bookcards.lua:306
 msgid "Days off between your reading days in this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் உங்கள் வாசிப்பு நாட்களுக்கு இடையிலான ஓய்வு நாட்கள்"
 
 #: orbitshelf_bookcards.lua:310
 msgid "%1 off, %2"
@@ -1692,15 +1692,15 @@ msgstr "இடைவெளி நாட்கள் இல்லை"
 
 #: orbitshelf_bookcards.lua:311
 msgid "your longest break in this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் உங்கள் நீண்ட இடைவெளி"
 
 #: orbitshelf_bookcards.lua:311
 msgid "read every day for %1"
-msgstr ""
+msgstr "%1 ஒவ்வொரு நாளும் வாசித்தீர்கள்"
 
 #: orbitshelf_bookcards.lua:312
 msgid "%1 of %2 days read"
-msgstr ""
+msgstr "%2 நாட்களில் %1 வாசித்தீர்கள்"
 
 #: orbitshelf_bookcards.lua:327
 msgid "Highlight Map"
@@ -1712,7 +1712,7 @@ msgstr "சிறப்பம்ச வரைபடம்"
 
 #: orbitshelf_bookcards.lua:328
 msgid "Where your highlights sit in the book"
-msgstr ""
+msgstr "புத்தகத்தில் உங்கள் சிறப்புக்குறிப்புகள் உள்ள இடங்கள்"
 
 #: orbitshelf_bookcards.lua:332 orbitshelf_bookcards.lua:635 orbitshelf_bookmore.lua:120 orbitshelf_bookmore.lua:366 orbitshelf_stats.lua:811 orbitshelf_stats.lua:3762
 msgid "1 highlight"
@@ -1724,15 +1724,15 @@ msgstr "%1-இல் அதிகம்"
 
 #: orbitshelf_bookcards.lua:344
 msgid "Who Shows Up Where"
-msgstr ""
+msgstr "யார் எங்கே வருகிறார்கள்"
 
 #: orbitshelf_bookcards.lua:344 orbitshelf_bookcards.lua:662
 msgid "WHO SHOWS UP WHERE"
-msgstr ""
+msgstr "யார் எங்கே வருகிறார்கள்"
 
 #: orbitshelf_bookcards.lua:345
 msgid "X-Ray's people and where they appear, only up to your page"
-msgstr ""
+msgstr "X-Ray-இன் நபர்களும் அவர்கள் வரும் இடங்களும், உங்கள் பக்கம் வரை மட்டும்"
 
 #: orbitshelf_bookcards.lua:351
 msgid "%1, most"
@@ -1740,7 +1740,7 @@ msgstr "%1, அதிகம்"
 
 #: orbitshelf_bookcards.lua:351
 msgid "X-Ray · up to your page"
-msgstr ""
+msgstr "X-Ray · உங்கள் பக்கம் வரை"
 
 #: orbitshelf_bookcards.lua:366
 msgid "Finish Forecast"
@@ -1752,11 +1752,11 @@ msgstr "முடிவு முன்கணிப்பு"
 
 #: orbitshelf_bookcards.lua:367
 msgid "When you'll likely finish at your pace"
-msgstr ""
+msgstr "உங்கள் வேகத்தில் நீங்கள் முடிக்கக்கூடிய நேரம்"
 
 #: orbitshelf_bookcards.lua:371
 msgid "%1 pages · %2 left"
-msgstr ""
+msgstr "%1 பக்கங்கள் · %2 மீதம்"
 
 #: orbitshelf_bookcards.lua:372 orbitshelf_stats.lua:2100
 msgid "Done around %1"
@@ -1764,15 +1764,15 @@ msgstr "சுமார் %1-இல் முடியும்"
 
 #: orbitshelf_bookcards.lua:388
 msgid "This vs Last Read"
-msgstr ""
+msgstr "இது எதிர் கடந்த வாசிப்பு"
 
 #: orbitshelf_bookcards.lua:388
 msgid "THIS VS LAST READ"
-msgstr ""
+msgstr "இது எதிர் கடந்த வாசிப்பு"
 
 #: orbitshelf_bookcards.lua:389
 msgid "When you read a book again: this read against the last"
-msgstr ""
+msgstr "ஒரு புத்தகத்தை மீண்டும் வாசிக்கும்போது: இந்த வாசிப்பு எதிர் கடந்தது"
 
 #: orbitshelf_bookcards.lua:393 orbitshelf_bookcards.lua:691
 msgid "Read #%1"
@@ -1780,23 +1780,23 @@ msgstr "வாசிப்பு #%1"
 
 #: orbitshelf_bookcards.lua:393
 msgid "%1 so far · last time %2"
-msgstr ""
+msgstr "இதுவரை %1 · கடந்த முறை %2"
 
 #: orbitshelf_bookcards.lua:394
 msgid "last read took %1"
-msgstr ""
+msgstr "கடந்த வாசிப்புக்கு %1 ஆனது"
 
 #: orbitshelf_bookcards.lua:397
 msgid "Words From This Book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் சொற்கள்"
 
 #: orbitshelf_bookcards.lua:397
 msgid "WORDS FROM THIS BOOK"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் சொற்கள்"
 
 #: orbitshelf_bookcards.lua:398
 msgid "The words you looked up in this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் நீங்கள் தேடிய சொற்கள்"
 
 #: orbitshelf_bookcards.lua:402 orbitshelf_bookcards.lua:702
 msgid "1 word looked up"
@@ -1804,7 +1804,7 @@ msgstr "1 சொல் தேடியது"
 
 #: orbitshelf_bookcards.lua:402 orbitshelf_bookcards.lua:702
 msgid "%1 words looked up"
-msgstr ""
+msgstr "%1 சொற்கள் தேடப்பட்டன"
 
 #: orbitshelf_bookcards.lua:403
 msgid "latest: %1"
@@ -1812,15 +1812,15 @@ msgstr "சமீபத்தியது: %1"
 
 #: orbitshelf_bookcards.lua:406
 msgid "Pictures Along the Book"
-msgstr ""
+msgstr "புத்தகம் நெடுகப் படங்கள்"
 
 #: orbitshelf_bookcards.lua:406
 msgid "PICTURES ALONG THE BOOK"
-msgstr ""
+msgstr "புத்தகம் நெடுகப் படங்கள்"
 
 #: orbitshelf_bookcards.lua:407
 msgid "Glimpse's pictures, up to your page"
-msgstr ""
+msgstr "Glimpse-இன் படங்கள், உங்கள் பக்கம் வரை"
 
 #: orbitshelf_bookcards.lua:410 orbitshelf_bookcards.lua:711
 msgid "1 picture so far"
@@ -1828,11 +1828,11 @@ msgstr "இதுவரை 1 படம்"
 
 #: orbitshelf_bookcards.lua:410 orbitshelf_bookcards.lua:711
 msgid "%1 pictures so far"
-msgstr ""
+msgstr "இதுவரை %1 படங்கள்"
 
 #: orbitshelf_bookcards.lua:411
 msgid "Glimpse · up to your page"
-msgstr ""
+msgstr "Glimpse · உங்கள் பக்கம் வரை"
 
 #: orbitshelf_bookcards.lua:411 orbitshelf_xray.lua:529
 msgid "%1 still ahead"
@@ -1840,19 +1840,19 @@ msgstr "இன்னும் %1 வரவுள்ளன"
 
 #: orbitshelf_bookcards.lua:414
 msgid "Where You Read It"
-msgstr ""
+msgstr "நீங்கள் இதை வாசித்த இடம்"
 
 #: orbitshelf_bookcards.lua:414 orbitshelf_stats.lua:2173
 msgid "WHERE YOU READ IT"
-msgstr ""
+msgstr "நீங்கள் இதை வாசித்த இடம்"
 
 #: orbitshelf_bookcards.lua:415
 msgid "Where your BookOrbit sessions for this book came from (2 places or more)"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் BookOrbit அமர்வுகள் எங்கிருந்து வந்தன (2 இடங்கள் அல்லது அதற்கு மேல்)"
 
 #: orbitshelf_bookcards.lua:427
 msgid "This Book's Stats"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் புள்ளிவிவரம்"
 
 #: orbitshelf_bookcards.lua:434 orbitshelf_setup.lua:240 orbitshelf_setup.lua:268
 msgid "Book Stats"
@@ -1860,7 +1860,7 @@ msgstr "புத்தகப் புள்ளிவிவரம்"
 
 #: orbitshelf_bookcards.lua:437
 msgid "The stats page as it was"
-msgstr ""
+msgstr "புள்ளிவிவரப் பக்கம் முன்பு இருந்தபடி"
 
 #: orbitshelf_bookcards.lua:438
 msgid "Progress"
@@ -1868,7 +1868,7 @@ msgstr "முன்னேற்றம்"
 
 #: orbitshelf_bookcards.lua:438
 msgid "How it's going: forecast, pace through the book, your usual, breaks"
-msgstr ""
+msgstr "எப்படிப் போகிறது: கணிப்பு, புத்தகம் முழுதும் வேகம், உங்கள் வழக்கம், இடைவெளிகள்"
 
 #: orbitshelf_bookcards.lua:440
 msgid "Story"
@@ -1876,11 +1876,11 @@ msgstr "கதை"
 
 #: orbitshelf_bookcards.lua:440
 msgid "The story so far, spoiler-free: who shows up, pictures, highlights, words"
-msgstr ""
+msgstr "இதுவரையிலான கதை, திருப்பங்கள் இல்லாமல்: யார் வருகிறார்கள், படங்கள், சிறப்புக்குறிப்புகள், சொற்கள்"
 
 #: orbitshelf_bookcards.lua:442
 msgid "Every card that has something for this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு ஏதாவது உள்ள ஒவ்வொரு அட்டையும்"
 
 #: orbitshelf_bookcards.lua:565
 msgid "usual: %1"
@@ -1888,7 +1888,7 @@ msgstr "வழக்கம்: %1"
 
 #: orbitshelf_bookcards.lua:567
 msgid "THIS BOOK AND YOUR USUAL"
-msgstr ""
+msgstr "இந்தப் புத்தகமும் உங்கள் வழக்கமும்"
 
 #: orbitshelf_bookcards.lua:571
 msgid "Usual sitting"
@@ -1896,7 +1896,7 @@ msgstr "வழக்கமான அமர்வு"
 
 #: orbitshelf_bookcards.lua:573
 msgid "Time a reading day"
-msgstr ""
+msgstr "ஒரு வாசிப்பு நாளுக்கு நேரம்"
 
 #: orbitshelf_bookcards.lua:575
 msgid "Days to finish"
@@ -1916,19 +1916,19 @@ msgstr "அதே ஆசிரியர்"
 
 #: orbitshelf_bookcards.lua:590
 msgid "pages an hour in each chapter you've read (%1 of %2)"
-msgstr ""
+msgstr "நீங்கள் வாசித்த ஒவ்வொரு அத்தியாயத்திலும் மணிக்குப் பக்கங்கள் (%2-இல் %1)"
 
 #: orbitshelf_bookcards.lua:591
 msgid "CHAPTER BY CHAPTER"
-msgstr ""
+msgstr "அத்தியாயம் வாரியாக"
 
 #: orbitshelf_bookcards.lua:594 orbitshelf_queue.lua:498
 msgid "%1. %2"
-msgstr ""
+msgstr "%1. %2"
 
 #: orbitshelf_bookcards.lua:600 orbitshelf_bookcards.lua:692
 msgid "%1, %2"
-msgstr ""
+msgstr "%1, %2"
 
 #: orbitshelf_bookcards.lua:601
 msgid "mostly %1 · %2"
@@ -1968,7 +1968,7 @@ msgstr "%1-இல் அதிகம் (%2)"
 
 #: orbitshelf_bookcards.lua:645
 msgid "start · your page (the dot) · end"
-msgstr ""
+msgstr "தொடக்கம் · உங்கள் பக்கம் (புள்ளி) · முடிவு"
 
 #: orbitshelf_bookcards.lua:647
 msgid "BY CHAPTER"
@@ -1980,11 +1980,11 @@ msgstr "அத்தியாயம் %1"
 
 #: orbitshelf_bookcards.lua:660 orbitshelf_bookmore.lua:189
 msgid "%1 people met so far"
-msgstr ""
+msgstr "இதுவரை %1 நபர்களைச் சந்தித்தீர்கள்"
 
 #: orbitshelf_bookcards.lua:661
 msgid "X-Ray · only up to your page · each mark is a page they're on"
-msgstr ""
+msgstr "X-Ray · உங்கள் பக்கம் வரை மட்டும் · ஒவ்வொரு குறியும் அவர்கள் வரும் ஒரு பக்கம்"
 
 #: orbitshelf_bookcards.lua:681
 msgid "Done around"
@@ -2004,7 +2004,7 @@ msgstr "உங்கள் வேகத்தில்"
 
 #: orbitshelf_bookcards.lua:685
 msgid "from your pace and how often you've been reading it lately"
-msgstr ""
+msgstr "உங்கள் வேகத்திலிருந்தும், சமீபத்தில் எவ்வளவு அடிக்கடி வாசிக்கிறீர்கள் என்பதிலிருந்தும்"
 
 #: orbitshelf_bookcards.lua:692
 msgid "Last time"
@@ -2024,11 +2024,11 @@ msgstr "புதியவை"
 
 #: orbitshelf_bookcards.lua:706
 msgid "from KOReader's vocabulary builder"
-msgstr ""
+msgstr "KOReader-இன் சொல்லகராதி உருவாக்கியிலிருந்து"
 
 #: orbitshelf_bookcards.lua:712
 msgid "%1 still ahead (not shown: no spoilers)"
-msgstr ""
+msgstr "இன்னும் %1 முன்னால் (காட்டப்படவில்லை: திருப்பங்கள் இல்லை)"
 
 #: orbitshelf_bookcards.lua:713
 msgid "SO FAR"
@@ -2036,15 +2036,15 @@ msgstr "இதுவரை"
 
 #: orbitshelf_bookcards.lua:719 orbitshelf_bookmore.lua:132 orbitshelf_stats.lua:1911 orbitshelf_stats.lua:1915 orbitshelf_stats.lua:2456 orbitshelf_stats.lua:3737 …
 msgid "p. %1"
-msgstr ""
+msgstr "ப. %1"
 
 #: orbitshelf_bookcards.lua:721
 msgid "open Glimpse from the book's chip for the pictures themselves"
-msgstr ""
+msgstr "படங்களைக் காண புத்தகத்தின் சில்லிலிருந்து Glimpse-ஐத் திறக்கவும்"
 
 #: orbitshelf_bookcards.lua:727
 msgid "BookOrbit's sessions for this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் BookOrbit அமர்வுகள்"
 
 #: orbitshelf_bookcards.lua:728
 msgid "WHERE"
@@ -2052,11 +2052,11 @@ msgstr "எங்கே"
 
 #: orbitshelf_bookmore.lua:106
 msgid "No bookmarks in this book yet."
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் இன்னும் புத்தகக்குறிகள் இல்லை."
 
 #: orbitshelf_bookmore.lua:106
 msgid "No highlights in this book yet."
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் இன்னும் சிறப்புக்குறிப்புகள் இல்லை."
 
 #: orbitshelf_bookmore.lua:111 orbitshelf_bookmore.lua:370 orbitshelf_stats.lua:815
 msgid "1 bookmark"
@@ -2088,7 +2088,7 @@ msgstr "புத்தகக்குறி"
 
 #: orbitshelf_bookmore.lua:134
 msgid "tap to open the book here"
-msgstr ""
+msgstr "புத்தகத்தை இங்கே திறக்கத் தட்டவும்"
 
 #: orbitshelf_bookmore.lua:140 orbitshelf_bulkpick.lua:742 orbitshelf_setup.lua:363 orbitshelf_sheet.lua:732
 msgid "‹ Back"
@@ -2112,7 +2112,7 @@ msgstr "அதிக நேரம் இதில்"
 
 #: orbitshelf_bookmore.lua:185 orbitshelf_bookmore.lua:189 orbitshelf_bookmore.lua:381 orbitshelf_stats.lua:823 orbitshelf_stats.lua:1974 orbitshelf_xray.lua:771 …
 msgid "X-Ray"
-msgstr ""
+msgstr "X-Ray"
 
 #: orbitshelf_bookmore.lua:186
 msgid "Open X-Ray"
@@ -2124,11 +2124,11 @@ msgstr "X-Ray பெறு"
 
 #: orbitshelf_bookmore.lua:187
 msgid "Opens the book, then X-Ray's menu."
-msgstr ""
+msgstr "புத்தகத்தைத் திறக்கும், பின் X-Ray-இன் பட்டியல்."
 
 #: orbitshelf_bookmore.lua:187
 msgid "Not fetched for this book yet. Opens the book, then X-Ray's menu to fetch it."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு இன்னும் பெறப்படவில்லை. புத்தகத்தைத் திறக்கும், பின் பெற X-Ray-இன் பட்டியல்."
 
 #: orbitshelf_bookmore.lua:188 orbitshelf_bookmore.lua:399 orbitshelf_bookorbit.lua:1349 orbitshelf_extras.lua:194
 msgid "Open"
@@ -2140,11 +2140,11 @@ msgstr "பெறு"
 
 #: orbitshelf_bookmore.lua:238
 msgid "ShelfSync: waiting updates sent."
-msgstr ""
+msgstr "ShelfSync: காத்திருந்த புதுப்பிப்புகள் அனுப்பப்பட்டன."
 
 #: orbitshelf_bookmore.lua:238
 msgid "ShelfSync: nothing sent (no Wi-Fi, or nothing waiting)."
-msgstr ""
+msgstr "ShelfSync: எதுவும் அனுப்பப்படவில்லை (Wi-Fi இல்லை, அல்லது காத்திருப்பது எதுவுமில்லை)."
 
 #: orbitshelf_bookmore.lua:271 orbitshelf_bookmore.lua:342
 msgid "linked"
@@ -2152,11 +2152,11 @@ msgstr "இணைக்கப்பட்டது"
 
 #: orbitshelf_bookmore.lua:277
 msgid "Link this book to"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தை இணை:"
 
 #: orbitshelf_bookmore.lua:277
 msgid "The book opens, then ShelfSync's Link."
-msgstr ""
+msgstr "புத்தகம் திறக்கும், பின் ShelfSync-இன் இணை."
 
 #: orbitshelf_bookmore.lua:319
 msgid "Sync This Book"
@@ -2168,15 +2168,15 @@ msgstr "ஒத்திசை"
 
 #: orbitshelf_bookmore.lua:320
 msgid "Opens the book, then sends its progress to %1."
-msgstr ""
+msgstr "புத்தகத்தைத் திறக்கும், பின் அதன் முன்னேற்றத்தை %1-க்கு அனுப்பும்."
 
 #: orbitshelf_bookmore.lua:321
 msgid "Not linked on ShelfSync yet: link it below first."
-msgstr ""
+msgstr "ShelfSync-இல் இன்னும் இணைக்கப்படவில்லை: முதலில் கீழே இணைக்கவும்."
 
 #: orbitshelf_bookmore.lua:325
 msgid "Send Waiting Updates"
-msgstr ""
+msgstr "காத்திருக்கும் புதுப்பிப்புகளை அனுப்பு"
 
 #: orbitshelf_bookmore.lua:325
 msgid "Send"
@@ -2196,15 +2196,15 @@ msgstr " (இதுவும்)"
 
 #: orbitshelf_bookmore.lua:327
 msgid "Nothing waiting · ShelfSync"
-msgstr ""
+msgstr "காத்திருப்பது எதுவுமில்லை · ShelfSync"
 
 #: orbitshelf_bookmore.lua:331
 msgid "Sync With BookOrbit"
-msgstr ""
+msgstr "BookOrbit-உடன் ஒத்திசை"
 
 #: orbitshelf_bookmore.lua:332
 msgid "BookOrbit's library sync: your reading, progress and highlights, this book too."
-msgstr ""
+msgstr "BookOrbit-இன் நூலக ஒத்திசைவு: உங்கள் வாசிப்பு, முன்னேற்றம், சிறப்புக்குறிப்புகள், இந்தப் புத்தகமும்."
 
 #: orbitshelf_bookmore.lua:343 orbitshelf_bookmore.lua:351
 msgid "not linked"
@@ -2220,7 +2220,7 @@ msgstr "இணை"
 
 #: orbitshelf_bookmore.lua:351
 msgid "Hardcover · Bookshelf"
-msgstr ""
+msgstr "Hardcover · Bookshelf"
 
 #: orbitshelf_bookmore.lua:351
 msgid "Change"
@@ -2236,7 +2236,7 @@ msgstr "இன்னும் இல்லை"
 
 #: orbitshelf_bookmore.lua:382
 msgid "%1 people, %2 places so far"
-msgstr ""
+msgstr "இதுவரை %1 நபர்கள், %2 இடங்கள்"
 
 #: orbitshelf_bookmore.lua:383
 msgid "fetched"
@@ -2244,7 +2244,7 @@ msgstr "பெறப்பட்டது"
 
 #: orbitshelf_bookmore.lua:383
 msgid "not fetched yet · opens the book, then X-Ray's menu"
-msgstr ""
+msgstr "இன்னும் பெறப்படவில்லை · புத்தகத்தைத் திறக்கும், பின் X-Ray-இன் பட்டியல்"
 
 #: orbitshelf_bookmore.lua:388 orbitshelf_bulk.lua:114
 msgid "This Book"
@@ -2256,11 +2256,11 @@ msgstr "பதிவிறக்கங்களை நிர்வகி"
 
 #: orbitshelf_bookmore.lua:398
 msgid "Running now · this shelf, the queue, the space"
-msgstr ""
+msgstr "இப்போது இயங்குகிறது · இந்த அலமாரி, வரிசை, இடம்"
 
 #: orbitshelf_bookmore.lua:399
 msgid "This shelf's books, the queue, the space"
-msgstr ""
+msgstr "இந்த அலமாரியின் புத்தகங்கள், வரிசை, இடம்"
 
 #: orbitshelf_bookmore.lua:403 orbitshelf_bookmore.lua:408 orbitshelf_settings.lua:405
 msgid "Settings"
@@ -2268,7 +2268,7 @@ msgstr "அமைப்புகள்"
 
 #: orbitshelf_bookmore.lua:408
 msgid "Downloads And Settings"
-msgstr ""
+msgstr "பதிவிறக்கங்களும் அமைப்புகளும்"
 
 #: orbitshelf_bookmore.lua:411 orbitshelf_bulk.lua:742 orbitshelf_extras.lua:239 orbitshelf_stats.lua:3678
 msgid "This book"
@@ -2284,19 +2284,19 @@ msgstr "BookOrbit அடையாளம் இல்லை"
 
 #: orbitshelf_bookorbit.lua:1044 orbitshelf_extras.lua:46
 msgid "BookOrbit is not signed in"
-msgstr ""
+msgstr "BookOrbit-இல் உள்நுழையவில்லை"
 
 #: orbitshelf_bookorbit.lua:1075
 msgid "Already downloading"
-msgstr ""
+msgstr "ஏற்கெனவே பதிவிறங்குகிறது"
 
 #: orbitshelf_bookorbit.lua:1082
 msgid "Set a download folder in BookOrbit first."
-msgstr ""
+msgstr "முதலில் BookOrbit-இல் பதிவிறக்கக் கோப்புறையை அமைக்கவும்."
 
 #: orbitshelf_bookorbit.lua:1084
 msgid "Couldn't download it."
-msgstr ""
+msgstr "பதிவிறக்க முடியவில்லை."
 
 #: orbitshelf_bookorbit.lua:1086 orbitshelf_bulk.lua:132 orbitshelf_queue.lua:86
 msgid "book"
@@ -2308,37 +2308,39 @@ msgstr "%1 பதிவிறங்குகிறது"
 
 #: orbitshelf_bookorbit.lua:1250
 msgid "Couldn't download it. Check Wi-Fi and try again."
-msgstr ""
+msgstr "பதிவிறக்க முடியவில்லை. Wi-Fi-ஐச் சரிபார்த்து மீண்டும் முயலவும்."
 
 #: orbitshelf_bookorbit.lua:1254
 msgid "Could not load book details"
-msgstr ""
+msgstr "புத்தக விவரங்களை ஏற்ற முடியவில்லை"
 
 #: orbitshelf_bookorbit.lua:1255
 msgid "No file this reader can open"
-msgstr ""
+msgstr "இந்த வாசிப்பான் திறக்கக்கூடிய கோப்பு இல்லை"
 
 #: orbitshelf_bookorbit.lua:1256
 msgid "This BookOrbit version can't download from here."
-msgstr ""
+msgstr "இந்த BookOrbit பதிப்பால் இங்கிருந்து பதிவிறக்க முடியாது."
 
 #: orbitshelf_bookorbit.lua:1258
 msgid "No narration file for this book."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு ஒலிவாசிப்புக் கோப்பு இல்லை."
 
 #: orbitshelf_bookorbit.lua:1261
 msgid "This BookOrbit server can't send the narration. Update BookOrbit, or set Downloads › Book Type to Text Only."
-msgstr ""
+msgstr "இந்த BookOrbit சேவையகத்தால் ஒலிவாசிப்பை அனுப்ப முடியாது. BookOrbit-ஐப் புதுப்பிக்கவும், அல்லது பதிவிறக்கங்கள் › புத்தக வகை என்பதை உரை மட்டும் என அமைக்கவும்."
 
 #: orbitshelf_bookorbit.lua:1265
 msgid "Not enough space: needs %1, %2 free"
-msgstr ""
+msgstr "போதிய இடமில்லை: %1 தேவை, %2 காலி"
 
 #: orbitshelf_bookorbit.lua:1268
 msgid ""
 "Couldn't download it:\n"
 "%1"
 msgstr ""
+"பதிவிறக்க முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_bookorbit.lua:1270
 msgid "Cancelled"
@@ -2350,6 +2352,9 @@ msgid ""
 "• Text\n"
 "• With Narration"
 msgstr ""
+"%1 பதிவிறக்கப்பட்டது:\n"
+"• உரை\n"
+"• ஒலிவாசிப்புடன்"
 
 #: orbitshelf_bookorbit.lua:1335
 msgid ""
@@ -2357,6 +2362,9 @@ msgid ""
 "• Text\n"
 "• Narration: none for this book"
 msgstr ""
+"%1 பதிவிறக்கப்பட்டது:\n"
+"• உரை\n"
+"• ஒலிவாசிப்பு: இந்தப் புத்தகத்துக்கு இல்லை"
 
 #: orbitshelf_bookorbit.lua:1337
 msgid ""
@@ -2364,12 +2372,17 @@ msgid ""
 "• Text\n"
 "• Narration: failed"
 msgstr ""
+"%1 பதிவிறக்கப்பட்டது:\n"
+"• உரை\n"
+"• ஒலிவாசிப்பு: தோல்வி"
 
 #: orbitshelf_bookorbit.lua:1339
 msgid ""
 "Downloaded %1:\n"
 "• Text"
 msgstr ""
+"%1 பதிவிறக்கப்பட்டது:\n"
+"• உரை"
 
 #: orbitshelf_bookorbit.lua:1342 orbitshelf_bookorbit.lua:1345
 msgid "Downloaded %1."
@@ -2377,7 +2390,7 @@ msgstr "%1 பதிவிறக்கப்பட்டது."
 
 #: orbitshelf_bookorbit.lua:1343
 msgid "This book has no narration, so only the regular EPUB was downloaded."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு ஒலிவாசிப்பு இல்லை, அதனால் வழக்கமான EPUB மட்டும் பதிவிறக்கப்பட்டது."
 
 #: orbitshelf_bookorbit.lua:1348
 msgid "Open it now?"
@@ -2389,7 +2402,7 @@ msgstr "பின்னர்"
 
 #: orbitshelf_bookorbit.lua:1451 orbitshelf_bookpage.lua:835 orbitshelf_bulk.lua:744 orbitshelf_extras.lua:210
 msgid "Not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லை"
 
 #: orbitshelf_bookorbit.lua:1455
 msgid ""
@@ -2397,6 +2410,9 @@ msgid ""
 "\n"
 "It stays in BookOrbit."
 msgstr ""
+"%1-ஐ இந்தச் சாதனத்திலிருந்து நீக்கவா?\n"
+"\n"
+"BookOrbit-இல் அப்படியே இருக்கும்."
 
 #: orbitshelf_bookorbit.lua:1456 orbitshelf_bookorbit.lua:1538 orbitshelf_bookpage.lua:982 orbitshelf_bulk.lua:582 orbitshelf_bulk.lua:725 orbitshelf_extras.lua:198 …
 msgid "Remove"
@@ -2404,15 +2420,15 @@ msgstr "நீக்கு"
 
 #: orbitshelf_bookorbit.lua:1462
 msgid "Removed from device"
-msgstr ""
+msgstr "சாதனத்திலிருந்து நீக்கப்பட்டது"
 
 #: orbitshelf_bookorbit.lua:1528
 msgid "No finished books here that you haven't opened in %1 days."
-msgstr ""
+msgstr "%1 நாட்களாக நீங்கள் திறக்காத முடிந்த புத்தகங்கள் இங்கு இல்லை."
 
 #: orbitshelf_bookorbit.lua:1529
 msgid "No finished books on this device."
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் முடிந்த புத்தகங்கள் இல்லை."
 
 #: orbitshelf_bookorbit.lua:1535
 msgid "…and %1 more"
@@ -2426,14 +2442,19 @@ msgid ""
 "\n"
 "They stay in BookOrbit."
 msgstr ""
+"%1 முடிந்த புத்தகங்களை இந்தச் சாதனத்திலிருந்து நீக்கவா?\n"
+"\n"
+"%2\n"
+"\n"
+"BookOrbit-இல் அப்படியே இருக்கும்."
 
 #: orbitshelf_bookorbit.lua:1545
 msgid "Removed %1 books from this device."
-msgstr ""
+msgstr "இந்தச் சாதனத்திலிருந்து %1 புத்தகங்கள் நீக்கப்பட்டன."
 
 #: orbitshelf_bookorbit.lua:1611 orbitshelf_bookorbit.lua:1667 orbitshelf_bulkpick.lua:802 orbitshelf_hero.lua:53
 msgid "Remove From Device"
-msgstr ""
+msgstr "சாதனத்திலிருந்து நீக்கு"
 
 #: orbitshelf_bookorbit.lua:1632 orbitshelf_bookorbit.lua:1658 orbitshelf_bookorbit.lua:1997 orbitshelf_extras.lua:219 orbitshelf_hero.lua:413 orbitshelf_homescreens.lua:290 …
 msgid "Book Page"
@@ -2449,23 +2470,23 @@ msgstr "புத்தகம்"
 
 #: orbitshelf_bookorbit.lua:1888
 msgid "No description for this book."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு விவரம் இல்லை."
 
 #: orbitshelf_bookorbit.lua:1892
 msgid "No description saved: Wi-Fi is off"
-msgstr ""
+msgstr "விவரம் சேமிக்கப்படவில்லை: Wi-Fi அணைக்கப்பட்டுள்ளது"
 
 #: orbitshelf_bookorbit.lua:1903
 msgid "No description in BookOrbit"
-msgstr ""
+msgstr "BookOrbit-இல் விவரம் இல்லை"
 
 #: orbitshelf_bookorbit.lua:1937 orbitshelf_bookorbit.lua:1943
 msgid "Couldn't open your BookOrbit collections."
-msgstr ""
+msgstr "உங்கள் BookOrbit தொகுப்புகளைத் திறக்க முடியவில்லை."
 
 #: orbitshelf_bookorbit.lua:1959 orbitshelf_bulkpick.lua:540 orbitshelf_extras.lua:188
 msgid "%1 #%2"
-msgstr ""
+msgstr "%1 #%2"
 
 #: orbitshelf_bookorbit.lua:1961 orbitshelf_hero.lua:498 orbitshelf_source.lua:902 orbitshelf_source.lua:923
 msgid "Not On Device"
@@ -2473,15 +2494,15 @@ msgstr "சாதனத்தில் இல்லை"
 
 #: orbitshelf_bookorbit.lua:1968
 msgid "Not On Device · Queued"
-msgstr ""
+msgstr "சாதனத்தில் இல்லை · வரிசையில்"
 
 #: orbitshelf_bookorbit.lua:1969 orbitshelf_bookpage.lua:952 orbitshelf_bulk.lua:729 orbitshelf_extras.lua:208 orbitshelf_queue.lua:510
 msgid "Remove From Queue"
-msgstr ""
+msgstr "வரிசையிலிருந்து நீக்கு"
 
 #: orbitshelf_bookorbit.lua:1973
 msgid "Move To Top Of Queue"
-msgstr ""
+msgstr "வரிசையின் மேலே நகர்த்து"
 
 #: orbitshelf_bookorbit.lua:1978 orbitshelf_bulk.lua:739 orbitshelf_extras.lua:214 orbitshelf_menu.lua:305 orbitshelf_menu.lua:1336
 msgid "Add To Queue"
@@ -2497,7 +2518,7 @@ msgstr "பதிவிறக்கு"
 
 #: orbitshelf_bookorbit.lua:1988 orbitshelf_extras.lua:223 orbitshelf_hero.lua:94
 msgid "Open In BookOrbit"
-msgstr ""
+msgstr "BookOrbit-இல் திற"
 
 #: orbitshelf_bookorbit.lua:1992 orbitshelf_hero.lua:405
 msgid "Book Description"
@@ -2549,23 +2570,23 @@ msgstr "அட்டைப்படங்களில்"
 
 #: orbitshelf_bookpage.lua:534
 msgid "• Arrow: not on this device"
-msgstr ""
+msgstr "• அம்புக்குறி: இந்தச் சாதனத்தில் இல்லை"
 
 #: orbitshelf_bookpage.lua:535
 msgid "• Clock: waiting in the Queue (a download or a status, sent on the next Wi-Fi)"
-msgstr ""
+msgstr "• கடிகாரம்: வரிசையில் காத்திருக்கிறது (பதிவிறக்கம் அல்லது நிலை, அடுத்த Wi-Fi-இல் அனுப்பப்படும்)"
 
 #: orbitshelf_bookpage.lua:536
 msgid "• Bookshelf's own badges: progress bar, bookmark = reading, tick = read, pause = on hold"
-msgstr ""
+msgstr "• Bookshelf-இன் சொந்த அடையாளங்கள்: முன்னேற்றப் பட்டை, புத்தகக்குறி = வாசிப்பில், டிக் = வாசித்தது, இடைநிறுத்தம் = நிறுத்திவைப்பு"
 
 #: orbitshelf_bookpage.lua:537
 msgid "In the series strip"
-msgstr ""
+msgstr "தொடர்ப் பட்டையில்"
 
 #: orbitshelf_bookpage.lua:538
 msgid "Under each book: its number and status (Read, Reading, On Hold, Want), and On device or Queued. This book's number is in bold. Arrows show when the series has more than 5."
-msgstr ""
+msgstr "ஒவ்வொரு புத்தகத்தின் கீழும்: அதன் எண்ணும் நிலையும் (வாசித்தது, வாசிப்பில், நிறுத்திவைப்பு, விருப்பம்), மற்றும் சாதனத்தில் அல்லது வரிசையில். இந்தப் புத்தகத்தின் எண் தடிமனில். தொடரில் 5-க்கு மேல் இருந்தால் அம்புக்குறிகள் தெரியும்."
 
 #: orbitshelf_bookpage.lua:539
 msgid "On this page"
@@ -2573,15 +2594,15 @@ msgstr "இந்தப் பக்கத்தில்"
 
 #: orbitshelf_bookpage.lua:540
 msgid "• Grey buttons don't apply to this book right now (Open and Remove need it on the device)."
-msgstr ""
+msgstr "• சாம்பல் பொத்தான்கள் இப்போது இந்தப் புத்தகத்துக்குப் பொருந்தாது (திற, நீக்கு இரண்டுக்கும் அது சாதனத்தில் இருக்க வேண்டும்)."
 
 #: orbitshelf_bookpage.lua:541
 msgid "• Tap a book in a strip to see it here; swipe the series strip (or the arrows) for more."
-msgstr ""
+msgstr "• இங்கே காண ஒரு பட்டையில் உள்ள புத்தகத்தைத் தட்டவும்; மேலும் காண தொடர்ப் பட்டையை (அல்லது அம்புக்குறிகளை) நகர்த்தவும்."
 
 #: orbitshelf_bookpage.lua:542
 msgid "• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
-msgstr ""
+msgstr "• ✕ அல்லது ‹ OrbitShelf அலமாரிக்குத் திரும்பும்; கீழே இழுத்தால் KOReader-இன் மேல் பட்டியல் வரும்."
 
 #: orbitshelf_bookpage.lua:681 orbitshelf_glimpse.lua:481 orbitshelf_rings.lua:1561 orbitshelf_stats.lua:3166
 msgid "Stats"
@@ -2593,10 +2614,13 @@ msgid ""
 "\n"
 "Turn it on in OrbitShelf's Settings › Books › Book Page: Reading Stats."
 msgstr ""
+"வாசிப்புப் புள்ளிவிவரம் அணைக்கப்பட்டுள்ளது.\n"
+"\n"
+"OrbitShelf-இன் அமைப்புகள் › புத்தகங்கள் › புத்தகப் பக்கம்: வாசிப்புப் புள்ளிவிவரம் என்பதில் இயக்கவும்."
 
 #: orbitshelf_bookpage.lua:704 orbitshelf_bookpage.lua:1421 orbitshelf_stats.lua:2896
 msgid "No reading stats for this book yet (on this device or saved from BookOrbit)."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு இன்னும் வாசிப்புப் புள்ளிவிவரம் இல்லை (இந்தச் சாதனத்திலோ BookOrbit-இலிருந்து சேமித்ததோ)."
 
 #: orbitshelf_bookpage.lua:733 orbitshelf_stats.lua:3189
 msgid "More ▾"
@@ -2616,7 +2640,7 @@ msgstr "கடைசியாக வாசித்தது %1"
 
 #: orbitshelf_bookpage.lua:869
 msgid "last read %1 (BookOrbit)"
-msgstr ""
+msgstr "கடைசியாக வாசித்தது %1 (BookOrbit)"
 
 #: orbitshelf_bookpage.lua:871
 msgid "queued for Wi-Fi"
@@ -2632,11 +2656,11 @@ msgstr "ஒலிவாசிப்புடன்"
 
 #: orbitshelf_bookpage.lua:874
 msgid "text + with narration"
-msgstr ""
+msgstr "உரை + ஒலிவாசிப்புடன்"
 
 #: orbitshelf_bookpage.lua:876
 msgid "this book only: %1"
-msgstr ""
+msgstr "இந்தப் புத்தகம் மட்டும்: %1"
 
 #: orbitshelf_bookpage.lua:876
 msgid "another file"
@@ -2656,7 +2680,7 @@ msgstr "திறக்க முடியாது"
 
 #: orbitshelf_bookpage.lua:946
 msgid "▶  Continue Reading"
-msgstr ""
+msgstr "▶  வாசிப்பைத் தொடர்"
 
 #: orbitshelf_bookpage.lua:946
 msgid "▶  Start Reading"
@@ -2676,7 +2700,7 @@ msgstr "↓  பதிவிறக்கு"
 
 #: orbitshelf_bookpage.lua:958
 msgid "↓  Download 2 files"
-msgstr ""
+msgstr "↓  2 கோப்புகளைப் பதிவிறக்கு"
 
 #: orbitshelf_bookpage.lua:978 orbitshelf_homescreens.lua:113 orbitshelf_menu.lua:187 orbitshelf_menu.lua:256
 msgid "Delete"
@@ -2720,7 +2744,7 @@ msgstr "இரண்டும்"
 
 #: orbitshelf_bookpage.lua:1006 orbitshelf_menu.lua:893
 msgid "Same As BookOrbit"
-msgstr ""
+msgstr "BookOrbit போலவே"
 
 #: orbitshelf_bookpage.lua:1013 orbitshelf_bookpage.lua:1025 orbitshelf_bulk.lua:605 orbitshelf_bulk.lua:786 orbitshelf_bulk.lua:795 orbitshelf_bulkpick.lua:778 …
 msgid "%1 free"
@@ -2736,7 +2760,7 @@ msgstr "புத்தக வகை: %1"
 
 #: orbitshelf_bookpage.lua:1026
 msgid "tap a file: this book only"
-msgstr ""
+msgstr "ஒரு கோப்பைத் தட்டவும்: இந்தப் புத்தகம் மட்டும்"
 
 #: orbitshelf_bookpage.lua:1027
 msgid "Files"
@@ -2744,7 +2768,7 @@ msgstr "கோப்புகள்"
 
 #: orbitshelf_bookpage.lua:1030
 msgid "BookOrbit's list of files shows here after the shelf next refreshes."
-msgstr ""
+msgstr "அலமாரி அடுத்து புதுப்பிக்கப்பட்ட பின் BookOrbit-இன் கோப்புப் பட்டியல் இங்கே தெரியும்."
 
 #: orbitshelf_bookpage.lua:1157
 msgid "%1 of %2 read"
@@ -2780,15 +2804,15 @@ msgstr "%1 எழுதியவை"
 
 #: orbitshelf_bookpage.lua:1265
 msgid "No description in this book's details."
-msgstr ""
+msgstr "இந்தப் புத்தகத்தின் விவரங்களில் விவரம் இல்லை."
 
 #: orbitshelf_bookpage.lua:1266
 msgid "Tap here to look up the description in BookOrbit."
-msgstr ""
+msgstr "BookOrbit-இல் விவரத்தைத் தேட இங்கே தட்டவும்."
 
 #: orbitshelf_bookpage.lua:1267
 msgid "No description saved (Offline Library keeps them)."
-msgstr ""
+msgstr "விவரம் சேமிக்கப்படவில்லை (இணையமில்லா நூலகம் அவற்றை வைத்திருக்கும்)."
 
 #: orbitshelf_bulk.lua:116
 msgid "Search: %1"
@@ -2796,11 +2820,11 @@ msgstr "தேடல்: %1"
 
 #: orbitshelf_bulk.lua:120 orbitshelf_menu.lua:980 orbitshelf_menu.lua:983 orbitshelf_setup.lua:166 orbitshelf_setup.lua:275 orbitshelf_setup.lua:303 …
 msgid "BookOrbit"
-msgstr ""
+msgstr "BookOrbit"
 
 #: orbitshelf_bulk.lua:163
 msgid "%1 were already on the device."
-msgstr ""
+msgstr "%1 ஏற்கெனவே சாதனத்தில் இருந்தன."
 
 #: orbitshelf_bulk.lua:166
 msgid "Not downloaded:"
@@ -2812,29 +2836,31 @@ msgstr "… மேலும் %1"
 
 #: orbitshelf_bulk.lua:181
 msgid "Downloaded 1 book"
-msgstr ""
+msgstr "1 புத்தகம் பதிவிறக்கப்பட்டது"
 
 #: orbitshelf_bulk.lua:181
 msgid "Downloaded %1 books"
-msgstr ""
+msgstr "%1 புத்தகங்கள் பதிவிறக்கப்பட்டன"
 
 #: orbitshelf_bulk.lua:187
 msgid "%1 downloaded, stats saved for %2"
-msgstr ""
+msgstr "%1 பதிவிறக்கப்பட்டன, %2-க்குப் புள்ளிவிவரம் சேமிக்கப்பட்டது"
 
 #: orbitshelf_bulk.lua:194
 msgid "Bulk download stopped: %1"
-msgstr ""
+msgstr "மொத்தப் பதிவிறக்கம் நின்றது: %1"
 
 #: orbitshelf_bulk.lua:196
 msgid "Downloaded %1 of %2."
-msgstr ""
+msgstr "%2-இல் %1 பதிவிறக்கப்பட்டன."
 
 #: orbitshelf_bulk.lua:206
 msgid ""
 "Bulk download stopped: %1.\n"
 "%2 of %3 downloaded."
 msgstr ""
+"மொத்தப் பதிவிறக்கம் நின்றது: %1.\n"
+"%3-இல் %2 பதிவிறக்கப்பட்டன."
 
 #: orbitshelf_bulk.lua:224 orbitshelf_extras.lua:210
 msgid "Wi-Fi is off"
@@ -2842,11 +2868,11 @@ msgstr "Wi-Fi அணைந்துள்ளது"
 
 #: orbitshelf_bulk.lua:226
 msgid "Downloading %1 of %2: %3"
-msgstr ""
+msgstr "%2-இல் %1 பதிவிறங்குகிறது: %3"
 
 #: orbitshelf_bulk.lua:285
 msgid "Stopping after this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்குப் பின் நிறுத்துகிறது"
 
 #: orbitshelf_bulk.lua:309
 msgid ""
@@ -2855,6 +2881,10 @@ msgid ""
 "\n"
 "Continue?"
 msgstr ""
+"சாதனம் உறங்கியபோது மொத்தப் பதிவிறக்கம் இடைநிறுத்தப்பட்டது.\n"
+"%2-இல் %1 பதிவிறக்கப்பட்டன.\n"
+"\n"
+"தொடரவா?"
 
 #: orbitshelf_bulk.lua:310 orbitshelf_collections.lua:456
 msgid "Continue"
@@ -2878,7 +2908,7 @@ msgstr "%1 புத்தகங்கள் நீக்கப்பட்ட�
 
 #: orbitshelf_bulk.lua:434
 msgid "Removed %1 of %2."
-msgstr ""
+msgstr "%2-இல் %1 நீக்கப்பட்டன."
 
 #: orbitshelf_bulk.lua:434
 msgid "Not removed:"
@@ -2886,15 +2916,15 @@ msgstr "நீக்கப்படாதவை:"
 
 #: orbitshelf_bulk.lua:454
 msgid "No book here is on the device"
-msgstr ""
+msgstr "இங்குள்ள எந்தப் புத்தகமும் சாதனத்தில் இல்லை"
 
 #: orbitshelf_bulk.lua:454
 msgid "Every book here is on the device"
-msgstr ""
+msgstr "இங்குள்ள எல்லாப் புத்தகங்களும் சாதனத்தில் உள்ளன"
 
 #: orbitshelf_bulk.lua:487
 msgid "(tick some books)"
-msgstr ""
+msgstr "(சில புத்தகங்களைத் தேர்ந்தெடுக்கவும்)"
 
 #: orbitshelf_bulk.lua:489
 msgid "Remove 1 Book"
@@ -2910,7 +2940,7 @@ msgstr "1 புத்தகத்தைப் பதிவிறக்கு"
 
 #: orbitshelf_bulk.lua:491
 msgid "Download %1 Books"
-msgstr ""
+msgstr "%1 புத்தகங்களைப் பதிவிறக்கு"
 
 #: orbitshelf_bulk.lua:495
 msgid "Select…"
@@ -2922,7 +2952,7 @@ msgstr "அனைத்தும்"
 
 #: orbitshelf_bulk.lua:559
 msgid "Finished Books (%1)"
-msgstr ""
+msgstr "முடிந்த புத்தகங்கள் (%1)"
 
 #: orbitshelf_bulk.lua:561
 msgid "Same Series"
@@ -2942,19 +2972,19 @@ msgstr "தேர்ந்தெடு"
 
 #: orbitshelf_bulk.lua:580
 msgid "Remove 1 book from this device?"
-msgstr ""
+msgstr "1 புத்தகத்தை இந்தச் சாதனத்திலிருந்து நீக்கவா?"
 
 #: orbitshelf_bulk.lua:580
 msgid "Remove %1 books from this device?"
-msgstr ""
+msgstr "%1 புத்தகங்களை இந்தச் சாதனத்திலிருந்து நீக்கவா?"
 
 #: orbitshelf_bulk.lua:581
 msgid "They stay in BookOrbit."
-msgstr ""
+msgstr "BookOrbit-இல் அப்படியே இருக்கும்."
 
 #: orbitshelf_bulk.lua:598
 msgid "Not enough space: these need about %1 and %2 is free."
-msgstr ""
+msgstr "போதிய இடமில்லை: இவற்றுக்குச் சுமார் %1 தேவை, %2 காலி."
 
 #: orbitshelf_bulk.lua:601
 msgid "Download 1 book?"
@@ -2962,7 +2992,7 @@ msgstr "1 புத்தகத்தைப் பதிவிறக்கவா
 
 #: orbitshelf_bulk.lua:601
 msgid "Download %1 books?"
-msgstr ""
+msgstr "%1 புத்தகங்களைப் பதிவிறக்கவா?"
 
 #: orbitshelf_bulk.lua:604
 msgid "About %1"
@@ -2970,31 +3000,31 @@ msgstr "சுமார் %1"
 
 #: orbitshelf_bulk.lua:604
 msgid " (%1 without a size)"
-msgstr ""
+msgstr " (%1 அளவு தெரியாதவை)"
 
 #: orbitshelf_bulk.lua:607
 msgid "%1 free on the device"
-msgstr ""
+msgstr "சாதனத்தில் %1 காலி"
 
 #: orbitshelf_bulk.lua:611
 msgid "They download one at a time. To stop, hold a book that isn't on the device and tap Stop Bulk Download."
-msgstr ""
+msgstr "ஒவ்வொன்றாகப் பதிவிறங்கும். நிறுத்த, சாதனத்தில் இல்லாத ஒரு புத்தகத்தை அழுத்திப் பிடித்து மொத்தப் பதிவிறக்கத்தை நிறுத்து என்பதைத் தட்டவும்."
 
 #: orbitshelf_bulk.lua:625
 msgid "1 book on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் 1 புத்தகம்"
 
 #: orbitshelf_bulk.lua:625
 msgid "%1 books on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் %1 புத்தகங்கள்"
 
 #: orbitshelf_bulk.lua:627
 msgid "1 book not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத 1 புத்தகம்"
 
 #: orbitshelf_bulk.lua:627
 msgid "%1 books not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத %1 புத்தகங்கள்"
 
 #: orbitshelf_bulk.lua:630
 msgid "Bulk Remove: %1"
@@ -3002,15 +3032,15 @@ msgstr "மொத்த நீக்கம்: %1"
 
 #: orbitshelf_bulk.lua:630
 msgid "Bulk Download: %1"
-msgstr ""
+msgstr "மொத்தப் பதிவிறக்கம்: %1"
 
 #: orbitshelf_bulk.lua:659
 msgid "Couldn't open the list."
-msgstr ""
+msgstr "பட்டியலைத் திறக்க முடியவில்லை."
 
 #: orbitshelf_bulk.lua:672
 msgid "Stop Bulk Download (%1 of %2)"
-msgstr ""
+msgstr "மொத்தப் பதிவிறக்கத்தை நிறுத்து (%2-இல் %1)"
 
 #: orbitshelf_bulk.lua:679
 msgid "Bulk Download…"
@@ -3022,7 +3052,7 @@ msgstr "மொத்த நீக்கம்…"
 
 #: orbitshelf_bulk.lua:709
 msgid "Downloading %1 of %2"
-msgstr ""
+msgstr "%2-இல் %1 பதிவிறங்குகிறது"
 
 #: orbitshelf_bulk.lua:712 orbitshelf_bulkpick.lua:365
 msgid "Stopping…"
@@ -3034,11 +3064,11 @@ msgstr "பல புத்தகங்கள்"
 
 #: orbitshelf_bulk.lua:756
 msgid "This shelf · %1: %2"
-msgstr ""
+msgstr "இந்த அலமாரி · %1: %2"
 
 #: orbitshelf_bulk.lua:757
 msgid "%1 on this device · %2 not"
-msgstr ""
+msgstr "%1 இந்தச் சாதனத்தில் · %2 இல்லை"
 
 #: orbitshelf_bulk.lua:760
 msgid "Bulk Download"
@@ -3050,7 +3080,7 @@ msgstr "மொத்த நீக்கம்"
 
 #: orbitshelf_bulk.lua:766
 msgid "Wi-Fi is off: picked books wait in the queue"
-msgstr ""
+msgstr "Wi-Fi அணைக்கப்பட்டுள்ளது: தேர்ந்தெடுத்த புத்தகங்கள் வரிசையில் காத்திருக்கும்"
 
 #: orbitshelf_bulk.lua:775
 msgid "Nothing waiting"
@@ -3058,11 +3088,11 @@ msgstr "காத்திருப்பவை இல்லை"
 
 #: orbitshelf_bulk.lua:775
 msgid "1 book waiting for Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi-க்காக 1 புத்தகம் காத்திருக்கிறது"
 
 #: orbitshelf_bulk.lua:775
 msgid "%1 books waiting for Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi-க்காக %1 புத்தகங்கள் காத்திருக்கின்றன"
 
 #: orbitshelf_bulk.lua:785
 msgid "Storage"
@@ -3070,11 +3100,11 @@ msgstr "சேமிப்பகம்"
 
 #: orbitshelf_bulkpick.lua:220
 msgid "Not opened in 6 months"
-msgstr ""
+msgstr "6 மாதங்களாகத் திறக்கப்படவில்லை"
 
 #: orbitshelf_bulkpick.lua:221
 msgid "Not opened in a year"
-msgstr ""
+msgstr "ஒரு ஆண்டாகத் திறக்கப்படவில்லை"
 
 #: orbitshelf_bulkpick.lua:222
 msgid "Biggest files"
@@ -3082,7 +3112,7 @@ msgstr "பெரிய கோப்புகள்"
 
 #: orbitshelf_bulkpick.lua:222
 msgid "the %1 largest · %2"
-msgstr ""
+msgstr "பெரிய %1 · %2"
 
 #: orbitshelf_bulkpick.lua:224 orbitshelf_bulkpick.lua:296
 msgid "By author"
@@ -3106,7 +3136,7 @@ msgstr "%1 தொகுப்புகள்"
 
 #: orbitshelf_bulkpick.lua:241
 msgid "Everything on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் உள்ள அனைத்தும்"
 
 #: orbitshelf_bulkpick.lua:255
 msgid "This shelf"
@@ -3118,7 +3148,7 @@ msgstr "தொடரில் அடுத்தது"
 
 #: orbitshelf_bulkpick.lua:288
 msgid "Reading in BookOrbit"
-msgstr ""
+msgstr "BookOrbit-இல் வாசிப்பில்"
 
 #: orbitshelf_bulkpick.lua:294 orbitshelf_source.lua:355 orbitshelf_source.lua:813
 msgid "Recently added"
@@ -3134,7 +3164,7 @@ msgstr "%1 வகைகள்"
 
 #: orbitshelf_bulkpick.lua:310
 msgid "Everything not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத அனைத்தும்"
 
 #: orbitshelf_bulkpick.lua:317
 msgid "Last opened"
@@ -3158,35 +3188,35 @@ msgstr "சேர்த்தது"
 
 #: orbitshelf_bulkpick.lua:363
 msgid "Removing… %1 of %2"
-msgstr ""
+msgstr "நீக்குகிறது… %2-இல் %1"
 
 #: orbitshelf_bulkpick.lua:376
 msgid "%1 couldn't be removed."
-msgstr ""
+msgstr "%1 நீக்க முடியவில்லை."
 
 #: orbitshelf_bulkpick.lua:377
 msgid "Stopped: %1 not removed."
-msgstr ""
+msgstr "நின்றது: %1 நீக்கப்படவில்லை."
 
 #: orbitshelf_bulkpick.lua:405
 msgid "1 of these isn't in BookOrbit"
-msgstr ""
+msgstr "இவற்றில் 1 BookOrbit-இல் இல்லை"
 
 #: orbitshelf_bulkpick.lua:405
 msgid "%1 of these aren't in BookOrbit"
-msgstr ""
+msgstr "இவற்றில் %1 BookOrbit-இல் இல்லை"
 
 #: orbitshelf_bulkpick.lua:406
 msgid "Removing them deletes your only copy (and its highlights and notes)."
-msgstr ""
+msgstr "அவற்றை நீக்கினால் உங்கள் ஒரே நகல் அழியும் (அதன் சிறப்புக்குறிப்புகள், குறிப்புகளுடன்)."
 
 #: orbitshelf_bulkpick.lua:408
 msgid "%1 are in BookOrbit: you can download them again any time."
-msgstr ""
+msgstr "%1 BookOrbit-இல் உள்ளன: எப்போது வேண்டுமானாலும் மீண்டும் பதிவிறக்கலாம்."
 
 #: orbitshelf_bulkpick.lua:409
 msgid "Remove the %1 only"
-msgstr ""
+msgstr "%1 மட்டும் நீக்கு"
 
 #: orbitshelf_bulkpick.lua:411
 msgid "Remove all %1"
@@ -3194,7 +3224,7 @@ msgstr "அனைத்து %1-ஐயும் நீக்கு"
 
 #: orbitshelf_bulkpick.lua:413
 msgid "They stay in BookOrbit: you can download them again any time."
-msgstr ""
+msgstr "BookOrbit-இல் அப்படியே இருக்கும்: எப்போது வேண்டுமானாலும் மீண்டும் பதிவிறக்கலாம்."
 
 #: orbitshelf_bulkpick.lua:414
 msgid "Remove %1"
@@ -3222,15 +3252,15 @@ msgstr "இங்கே எதுவுமில்லை."
 
 #: orbitshelf_bulkpick.lua:631
 msgid "‹"
-msgstr ""
+msgstr "‹"
 
 #: orbitshelf_bulkpick.lua:632 orbitshelf_glimpse.lua:401 orbitshelf_rings.lua:1603 orbitshelf_settings.lua:272 orbitshelf_xray.lua:622 orbitshelf_xray.lua:732
 msgid "%1 / %2"
-msgstr ""
+msgstr "%1 / %2"
 
 #: orbitshelf_bulkpick.lua:633
 msgid "›"
-msgstr ""
+msgstr "›"
 
 #: orbitshelf_bulkpick.lua:635
 msgid "Select page"
@@ -3274,31 +3304,31 @@ msgstr "பார்வை: %1 ▾"
 
 #: orbitshelf_bulkpick.lua:705
 msgid "Also save their BookOrbit stats for offline"
-msgstr ""
+msgstr "அவற்றின் BookOrbit புள்ளிவிவரத்தையும் இணையமில்லாமல் பயன்படுத்தச் சேமி"
 
 #: orbitshelf_bulkpick.lua:709
 msgid "tap a book to tick it · hold for its Book Page"
-msgstr ""
+msgstr "தேர்ந்தெடுக்க ஒரு புத்தகத்தைத் தட்டவும் · அதன் புத்தகப் பக்கத்துக்கு அழுத்திப் பிடிக்கவும்"
 
 #: orbitshelf_bulkpick.lua:747
 msgid "%1 · page %2 of %3"
-msgstr ""
+msgstr "%1 · பக்கம் %2 / %3"
 
 #: orbitshelf_bulkpick.lua:776
 msgid "%1 on this device · %2"
-msgstr ""
+msgstr "%1 இந்தச் சாதனத்தில் · %2"
 
 #: orbitshelf_bulkpick.lua:777
 msgid "%1 not on this device"
-msgstr ""
+msgstr "%1 இந்தச் சாதனத்தில் இல்லை"
 
 #: orbitshelf_bulkpick.lua:780
 msgid "⌕ Search title or author"
-msgstr ""
+msgstr "⌕ தலைப்பு அல்லது ஆசிரியரைத் தேடு"
 
 #: orbitshelf_bulkpick.lua:782
 msgid "Search title or author"
-msgstr ""
+msgstr "தலைப்பு அல்லது ஆசிரியரைத் தேடு"
 
 #: orbitshelf_bulkpick.lua:784
 msgid "Search"
@@ -3306,15 +3336,15 @@ msgstr "தேடு"
 
 #: orbitshelf_bulkpick.lua:793
 msgid "“%1”"
-msgstr ""
+msgstr "“%1”"
 
 #: orbitshelf_bulkpick.lua:801
 msgid "No books on this device."
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் புத்தகங்கள் இல்லை."
 
 #: orbitshelf_bulkpick.lua:801
 msgid "Every BookOrbit book is on this device."
-msgstr ""
+msgstr "எல்லா BookOrbit புத்தகங்களும் இந்தச் சாதனத்தில் உள்ளன."
 
 #: orbitshelf_bulkpick.lua:802
 msgid "Download Books"
@@ -3322,7 +3352,7 @@ msgstr "புத்தகங்களைப் பதிவிறக்கு"
 
 #: orbitshelf_collections.lua:96
 msgid "Couldn't create koreader/orbitshelf_api_key.txt"
-msgstr ""
+msgstr "koreader/orbitshelf_api_key.txt-ஐ உருவாக்க முடியவில்லை"
 
 #: orbitshelf_collections.lua:99
 msgid ""
@@ -3331,6 +3361,10 @@ msgid ""
 "\n"
 "Paste your bok_ key on the ENTER API KEY HERE line, save, unplug, then use Add To Collection or Set API Key…"
 msgstr ""
+"API சாவிக் கோப்பு தயார்:\n"
+"%1\n"
+"\n"
+"உங்கள் bok_ சாவியை ENTER API KEY HERE வரியில் ஒட்டி, சேமித்து, இணைப்பைத் துண்டித்து, பின் தொகுப்பில் சேர் அல்லது API சாவியை அமை… பயன்படுத்தவும்"
 
 #: orbitshelf_collections.lua:100
 msgid "Key file created"
@@ -3356,10 +3390,27 @@ msgid ""
 "\n"
 "• Remove it anytime: OrbitShelf > BookOrbit Account > Forget Saved API Key (or BookOrbit Tweaks > Forget Saved API Key).\n"
 msgstr ""
+"தொகுப்பில் சேர்க்க ஒரு BookOrbit API சாவி தேவை.\n"
+"\n"
+"• ஏன்: BookOrbit-இன் KOReader உள்நுழைவு உங்கள் நூலகத்தைப் படித்து ஒத்திசைக்கலாம், ஆனால் தொகுப்புகளை மாற்ற முடியாது. படிக்க-எழுத அனுமதியுள்ள API சாவியால் முடியும்.\n"
+"\n"
+"• உருவாக்க: BookOrbit இணையதளத்தில் Settings > You > API keys செல்லவும். ஒரு சாவியை உருவாக்கி, \"Read and write\" தேர்ந்தெடுத்து, வேண்டிய அனுமதிகளைக் கொடுத்து (அல்லது இயல்புநிலையை விட்டு), சாவியை நகலெடுக்கவும் (அது bok_ என்று தொடங்கும், ஒருமுறை மட்டுமே காட்டப்படும்).\n"
+"\n"
+"• சாதனத்தில் சேர்க்க (மின்வாசிப்பானில் நீண்ட சாவியைத் தட்டச்சு செய்வது கடினம்):\n"
+"  1. எளிது – USB வழியாக koreader/orbitshelf_api_key.txt-ஐத் திறக்கவும் (OrbitShelf அங்கே ஒரு மாதிரியை வைக்கும்). குறித்த வரியில் சாவியை ஒட்டி, சேமித்து, துண்டித்து, பின் தொகுப்பில் சேர் அல்லது OrbitShelf → BookOrbit கணக்கு பயன்படுத்தவும். சாவி இறக்குமதியாகி, மறையாக்கப்பட்டு, அந்தத் தற்காலிகக் கோப்பு நீக்கப்படும்.\n"
+"  2. அல்லது OrbitShelf > BookOrbit கணக்கு > API சாவியை அமை… திறந்து சாவியை ஒட்டவும் / தட்டச்சு செய்யவும் (USB விசைப்பலகை அல்லது ஒட்டுதல் மிகவும் உதவும்).\n"
+"\n"
+"• சேமிப்பு: சாவி koreader/settings/orbitshelf_api_key.lua-இல் மறையாக்கப்பட்டுள்ளது (AES-256), சாவிப் பொருள் orbitshelf_api_keyring.lua-இல். இது உங்கள் கோப்புகளை எளிதாகப் பார்ப்பதைத் தடுக்கும். சாதனத்தை முழுமையாக அணுகக்கூடியவரைத் தடுக்காது.\n"
+"\n"
+"• காப்புப்பிரதிகள்: அந்த இரண்டு கோப்புகளும் Patch Backup & Restore-இலிருந்தும் சாதாரண சாதனக் காப்புப்பிரதிகளிலிருந்தும் விலக்கப்பட்டுள்ளன.\n"
+"\n"
+"• BookOrbit Tweaks-உடன் பகிரப்படுகிறது: Tweaks நிறுவப்பட்டிருந்தால் அதே மறையாக்கப்பட்ட சாவி இரண்டிலும் பயன்படும்.\n"
+"\n"
+"• எப்போது வேண்டுமானாலும் நீக்கலாம்: OrbitShelf > BookOrbit கணக்கு > சேமித்த API சாவியை மறந்துவிடு (அல்லது BookOrbit Tweaks > Forget Saved API Key).\n"
 
 #: orbitshelf_collections.lua:375
 msgid "API key imported from the temp file and encrypted. The temp file was removed."
-msgstr ""
+msgstr "தற்காலிகக் கோப்பிலிருந்து API சாவி இறக்குமதியாகி மறையாக்கப்பட்டது. தற்காலிகக் கோப்பு நீக்கப்பட்டது."
 
 #: orbitshelf_collections.lua:375
 msgid "Key imported"
@@ -3367,7 +3418,7 @@ msgstr "சாவி இறக்கப்பட்டது"
 
 #: orbitshelf_collections.lua:415
 msgid "BookOrbit API Key"
-msgstr ""
+msgstr "BookOrbit API சாவி"
 
 #: orbitshelf_collections.lua:416
 msgid ""
@@ -3375,6 +3426,9 @@ msgid ""
 "\n"
 "Easier over USB: put the key in koreader/orbitshelf_api_key.txt (a temp file OrbitShelf creates there). After you continue, it is imported, encrypted, and that file is deleted."
 msgstr ""
+"bok_ என்று தொடங்கும் சாவியை ஒட்டவும் அல்லது தட்டச்சு செய்யவும்.\n"
+"\n"
+"USB வழியாக எளிது: சாவியை koreader/orbitshelf_api_key.txt-இல் வைக்கவும் (OrbitShelf அங்கே உருவாக்கும் தற்காலிகக் கோப்பு). தொடர்ந்த பின், அது இறக்குமதியாகி, மறையாக்கப்பட்டு, அந்தக் கோப்பு நீக்கப்படும்."
 
 #: orbitshelf_collections.lua:418
 msgid "bok_…"
@@ -3386,7 +3440,7 @@ msgstr "சேமி"
 
 #: orbitshelf_collections.lua:430
 msgid "API key saved on this device (encrypted)."
-msgstr ""
+msgstr "API சாவி இந்தச் சாதனத்தில் சேமிக்கப்பட்டது (மறையாக்கப்பட்டது)."
 
 #: orbitshelf_collections.lua:430
 msgid "Key saved"
@@ -3394,17 +3448,19 @@ msgstr "சாவி சேமிக்கப்பட்டது"
 
 #: orbitshelf_collections.lua:433
 msgid "Couldn't save the API key."
-msgstr ""
+msgstr "API சாவியைச் சேமிக்க முடியவில்லை."
 
 #: orbitshelf_collections.lua:494
 msgid "Loading your collections…"
-msgstr ""
+msgstr "உங்கள் தொகுப்புகள் ஏற்றப்படுகின்றன…"
 
 #: orbitshelf_collections.lua:496
 msgid ""
 "Couldn't load your BookOrbit collections:\n"
 "%1"
 msgstr ""
+"உங்கள் BookOrbit தொகுப்புகளை ஏற்ற முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_collections.lua:508
 msgid "Removing…"
@@ -3419,6 +3475,8 @@ msgid ""
 "Couldn't change the collection:\n"
 "%1"
 msgstr ""
+"தொகுப்பை மாற்ற முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_collections.lua:516
 msgid "Removed from %1"
@@ -3457,12 +3515,16 @@ msgid ""
 "Couldn't create the collection:\n"
 "%1"
 msgstr ""
+"தொகுப்பை உருவாக்க முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_collections.lua:546
 msgid ""
 "Made %1, but couldn't add the book:\n"
 "%2"
 msgstr ""
+"%1 உருவாக்கப்பட்டது, ஆனால் புத்தகத்தைச் சேர்க்க முடியவில்லை:\n"
+"%2"
 
 #: orbitshelf_collections.lua:560
 msgid "Collections · %1"
@@ -3474,27 +3536,27 @@ msgstr "ஏற்றுகிறது…"
 
 #: orbitshelf_collections.lua:666
 msgid "Connecting to Wi-Fi…"
-msgstr ""
+msgstr "Wi-Fi-உடன் இணைகிறது…"
 
 #: orbitshelf_collections.lua:675
 msgid "Wi-Fi didn't connect. Try again in a moment."
-msgstr ""
+msgstr "Wi-Fi இணையவில்லை. சற்று நேரத்தில் மீண்டும் முயலவும்."
 
 #: orbitshelf_collections.lua:690
 msgid "Saved BookOrbit API key removed from this device."
-msgstr ""
+msgstr "சேமித்த BookOrbit API சாவி இந்தச் சாதனத்திலிருந்து நீக்கப்பட்டது."
 
 #: orbitshelf_collections.lua:690
 msgid "API key forgotten"
-msgstr ""
+msgstr "API சாவி மறக்கப்பட்டது"
 
 #: orbitshelf_collections.lua:698 orbitshelf_menu.lua:810
 msgid "About The API Key"
-msgstr ""
+msgstr "API சாவி பற்றி"
 
 #: orbitshelf_collections.lua:710
 msgid "BookOrbit is not signed in, so there is no server address to attach the key to."
-msgstr ""
+msgstr "BookOrbit-இல் உள்நுழையவில்லை, அதனால் சாவியை இணைக்கச் சேவையக முகவரி இல்லை."
 
 #: orbitshelf_collections.lua:715
 msgid ""
@@ -3502,6 +3564,9 @@ msgid ""
 "\n"
 "To use a different key: Forget Saved API Key, then Set API Key… or Create API Key File."
 msgstr ""
+"இந்தச் சாதனத்தில் API சாவி இயக்கத்தில் உள்ளது (மறையாக்கப்பட்டது).\n"
+"\n"
+"வேறு சாவியைப் பயன்படுத்த: சேமித்த API சாவியை மறந்துவிடு, பின் API சாவியை அமை… அல்லது API சாவிக் கோப்பை உருவாக்கு."
 
 #: orbitshelf_collections.lua:716
 msgid "API key active"
@@ -3517,7 +3582,7 @@ msgstr "%1 எனக் குறித்தது"
 
 #: orbitshelf_extras.lua:66
 msgid "Couldn't save the reading status. Check Wi-Fi and try again."
-msgstr ""
+msgstr "வாசிப்பு நிலையைச் சேமிக்க முடியவில்லை. Wi-Fi-ஐச் சரிபார்த்து மீண்டும் முயலவும்."
 
 #: orbitshelf_extras.lua:81
 msgid "Don't Send %1"
@@ -3525,7 +3590,7 @@ msgstr "%1 அனுப்ப வேண்டாம்"
 
 #: orbitshelf_extras.lua:81
 msgid "waiting for Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi-க்காகக் காத்திருக்கிறது"
 
 #: orbitshelf_extras.lua:88 orbitshelf_extras.lua:142 orbitshelf_extras.lua:231
 msgid "Reading Status"
@@ -3533,11 +3598,11 @@ msgstr "வாசிப்பு நிலை"
 
 #: orbitshelf_extras.lua:98
 msgid "Don't Send %1 (Waiting For Wi-Fi)"
-msgstr ""
+msgstr "%1-ஐ அனுப்ப வேண்டாம் (Wi-Fi-க்காகக் காத்திருக்கிறது)"
 
 #: orbitshelf_extras.lua:112
 msgid "Reading Status: %1"
-msgstr ""
+msgstr "வாசிப்பு நிலை: %1"
 
 #: orbitshelf_extras.lua:124
 msgid "Reading Status…"
@@ -3549,7 +3614,7 @@ msgstr "மேலும்…"
 
 #: orbitshelf_extras.lua:139 orbitshelf_extras.lua:155 orbitshelf_extras.lua:227
 msgid "Add To Collection"
-msgstr ""
+msgstr "தொகுப்பில் சேர்"
 
 #: orbitshelf_extras.lua:146 orbitshelf_extras.lua:241
 msgid "More"
@@ -3561,7 +3626,7 @@ msgstr "மேலே நகர்த்து"
 
 #: orbitshelf_extras.lua:231
 msgid "Reading Status · Queued"
-msgstr ""
+msgstr "வாசிப்பு நிலை · வரிசையில்"
 
 #: orbitshelf_extras.lua:238
 msgid "Get it"
@@ -3573,7 +3638,7 @@ msgstr "நீங்கள் %1 முடித்தீர்கள்."
 
 #: orbitshelf_extras.lua:336
 msgid "You finished the book."
-msgstr ""
+msgstr "நீங்கள் புத்தகத்தை முடித்துவிட்டீர்கள்."
 
 #: orbitshelf_extras.lua:338
 msgid ""
@@ -3581,6 +3646,9 @@ msgid ""
 "\n"
 "Download it?"
 msgstr ""
+"%1-இல் அடுத்தது: #%2 %3 (இந்தச் சாதனத்தில் இல்லை).\n"
+"\n"
+"பதிவிறக்கவா?"
 
 #: orbitshelf_extras.lua:341
 msgid "Not Now"
@@ -3596,7 +3664,7 @@ msgstr "இந்த அலமாரி"
 
 #: orbitshelf_footer.lua:360
 msgid "Page %d of %d · %s"
-msgstr ""
+msgstr "பக்கம் %d / %d · %s"
 
 #: orbitshelf_footer.lua:368 orbitshelf_footer.lua:626
 msgid "Page %d of %d."
@@ -3608,7 +3676,7 @@ msgstr "%s-இல் %d புத்தகங்கள்"
 
 #: orbitshelf_footer.lua:370
 msgid "You're on page %d."
-msgstr ""
+msgstr "நீங்கள் பக்கம் %d-இல் இருக்கிறீர்கள்."
 
 #: orbitshelf_footer.lua:371
 msgid "Browsing %1."
@@ -3620,7 +3688,7 @@ msgstr "பக்கம் %d / %d"
 
 #: orbitshelf_footer.lua:373
 msgid "Books %d–%d of %d."
-msgstr ""
+msgstr "புத்தகங்கள் %d–%d / %d."
 
 #: orbitshelf_footer.lua:374
 msgid "Page %d · %s"
@@ -3628,67 +3696,67 @@ msgstr "பக்கம் %d · %s"
 
 #: orbitshelf_footer.lua:376
 msgid "Page 1. The very beginning."
-msgstr ""
+msgstr "பக்கம் 1. ஆரம்பம்."
 
 #: orbitshelf_footer.lua:377
 msgid "Page %d. That's the last one!"
-msgstr ""
+msgstr "பக்கம் %d. இதுதான் கடைசி!"
 
 #: orbitshelf_footer.lua:388
 msgid "Page %d. The books are behaving."
-msgstr ""
+msgstr "பக்கம் %d. புத்தகங்கள் ஒழுங்காக இருக்கின்றன."
 
 #: orbitshelf_footer.lua:389
 msgid "I judge books by their covers. Sorry."
-msgstr ""
+msgstr "நான் புத்தகங்களை அட்டையைப் பார்த்து மதிப்பிடுகிறேன். மன்னிக்கவும்."
 
 #: orbitshelf_footer.lua:390
 msgid "Browsing is just reading's warm-up."
-msgstr ""
+msgstr "உலாவுவது வாசிப்புக்கு முன்பயிற்சி மட்டுமே."
 
 #: orbitshelf_footer.lua:391
 msgid "Another page, another maybe."
-msgstr ""
+msgstr "இன்னொரு பக்கம், இன்னொரு ஒருவேளை."
 
 #: orbitshelf_footer.lua:392
 msgid "%1 sends its regards."
-msgstr ""
+msgstr "%1 வணக்கம் சொல்கிறது."
 
 #: orbitshelf_footer.lua:393
 msgid "Tap me again. I have opinions."
-msgstr ""
+msgstr "என்னை மீண்டும் தட்டுங்கள். எனக்குக் கருத்துகள் உண்டு."
 
 #: orbitshelf_footer.lua:394
 msgid "Somebody has to keep the spines in line."
-msgstr ""
+msgstr "முதுகுகளை வரிசையில் வைக்க யாராவது வேண்டுமே."
 
 #: orbitshelf_footer.lua:395
 msgid "Page %d of %d. Still counting."
-msgstr ""
+msgstr "பக்கம் %d / %d. இன்னும் எண்ணுகிறேன்."
 
 #: orbitshelf_footer.lua:396
 msgid "No dust here. I checked."
-msgstr ""
+msgstr "இங்கே தூசி இல்லை. பார்த்துவிட்டேன்."
 
 #: orbitshelf_footer.lua:397
 msgid "You can't read them all tonight. Try anyway."
-msgstr ""
+msgstr "இன்றிரவு எல்லாவற்றையும் வாசிக்க முடியாது. இருந்தாலும் முயலுங்கள்."
 
 #: orbitshelf_footer.lua:398
 msgid "Every one of these started as someone's idea."
-msgstr ""
+msgstr "இவை ஒவ்வொன்றும் யாரோ ஒருவரின் யோசனையாகத் தொடங்கியவை."
 
 #: orbitshelf_footer.lua:399
 msgid "That cover is doing a lot of work."
-msgstr ""
+msgstr "அந்த அட்டை நிறைய வேலை செய்கிறது."
 
 #: orbitshelf_footer.lua:400
 msgid "Shelves don't judge. I do, a little."
-msgstr ""
+msgstr "அலமாரிகள் மதிப்பிடுவதில்லை. நான் கொஞ்சம் செய்வேன்."
 
 #: orbitshelf_footer.lua:401
 msgid "Pick one. The others will understand."
-msgstr ""
+msgstr "ஒன்றைத் தேர்ந்தெடுங்கள். மற்றவை புரிந்துகொள்ளும்."
 
 #: orbitshelf_footer.lua:402
 msgid "%1 again? Loyal."
@@ -3696,79 +3764,79 @@ msgstr "மீண்டும் %1? விசுவாசம்."
 
 #: orbitshelf_footer.lua:403
 msgid "Page one. Where every good pile starts."
-msgstr ""
+msgstr "பக்கம் ஒன்று. ஒவ்வொரு நல்ல குவியலும் இங்கே தொடங்குகிறது."
 
 #: orbitshelf_footer.lua:404
 msgid "Last page. The shelf ran out before the books did."
-msgstr ""
+msgstr "கடைசிப் பக்கம். புத்தகங்களுக்கு முன் அலமாரி தீர்ந்துவிட்டது."
 
 #: orbitshelf_footer.lua:405
 msgid "%d pages of shelf. Brave."
-msgstr ""
+msgstr "%d பக்க அலமாரி. துணிச்சல்தான்."
 
 #: orbitshelf_footer.lua:406
 msgid "Tiny shelf. Very curated."
-msgstr ""
+msgstr "சிறிய அலமாரி. மிகவும் கவனமாகத் தேர்ந்தது."
 
 #: orbitshelf_footer.lua:407
 msgid "Empty shelf. So much potential."
-msgstr ""
+msgstr "காலி அலமாரி. எவ்வளவு வாய்ப்பு."
 
 #: orbitshelf_footer.lua:408
 msgid "%d books. Bold of you to keep browsing."
-msgstr ""
+msgstr "%d புத்தகங்கள். இன்னும் உலாவுவது துணிச்சல்."
 
 #: orbitshelf_footer.lua:410
 msgid "Browsing at this hour? Respect."
-msgstr ""
+msgstr "இந்த நேரத்தில் உலாவுகிறீர்களா? மரியாதை."
 
 #: orbitshelf_footer.lua:411
 msgid "Morning browse. Tea first?"
-msgstr ""
+msgstr "காலை உலா. முதலில் தேநீர்?"
 
 #: orbitshelf_footer.lua:412
 msgid "One more chapter, you said."
-msgstr ""
+msgstr "இன்னும் ஒரு அத்தியாயம் என்றீர்கள்."
 
 #: orbitshelf_footer.lua:455
 msgid "%s is %d%% done. One more push?"
-msgstr ""
+msgstr "%s %d%% முடிந்தது. இன்னும் கொஞ்சம்?"
 
 #: orbitshelf_footer.lua:457
 msgid "Back to %s? You're %d%% in."
-msgstr ""
+msgstr "%s-க்குத் திரும்பவா? நீங்கள் %d%% வந்துவிட்டீர்கள்."
 
 #: orbitshelf_footer.lua:460
 msgid "%s is on hold. It misses you."
-msgstr ""
+msgstr "%s நிறுத்திவைப்பில் உள்ளது. உங்களைத் தேடுகிறது."
 
 #: orbitshelf_footer.lua:463
 msgid "%s #%s is still unread."
-msgstr ""
+msgstr "%s #%s இன்னும் வாசிக்கப்படவில்லை."
 
 #: orbitshelf_footer.lua:465
 msgid "Start the %s series?"
-msgstr ""
+msgstr "%s தொடரைத் தொடங்கவா?"
 
 #: orbitshelf_footer.lua:467
 msgid "%s by %s. Still unread."
-msgstr ""
+msgstr "%s, %s எழுதியது. இன்னும் வாசிக்கப்படவில்லை."
 
 #: orbitshelf_footer.lua:469
 msgid "Still unread: %s."
-msgstr ""
+msgstr "இன்னும் வாசிக்கப்படவில்லை: %s."
 
 #: orbitshelf_footer.lua:481
 msgid "Two by %s: %s or %s?"
-msgstr ""
+msgstr "%s எழுதிய இரண்டு: %s அல்லது %s?"
 
 #: orbitshelf_footer.lua:485
 msgid "All read on this page. Impressive."
-msgstr ""
+msgstr "இந்தப் பக்கத்தில் எல்லாம் வாசித்தாயிற்று. அருமை."
 
 #: orbitshelf_footer.lua:566
 msgid "p. %d/%d"
-msgstr ""
+msgstr "ப. %d/%d"
 
 #: orbitshelf_genres.lua:346 orbitshelf_genres.lua:373
 msgid "Saving library"
@@ -3780,11 +3848,11 @@ msgstr "வகைகளை உருவாக்குகிறது"
 
 #: orbitshelf_genres.lua:350
 msgid "Offline Library paused: Wi-Fi off"
-msgstr ""
+msgstr "இணையமில்லா நூலகம் இடைநிறுத்தம்: Wi-Fi அணைப்பு"
 
 #: orbitshelf_genres.lua:351
 msgid "Genres paused: Wi-Fi off"
-msgstr ""
+msgstr "வகைகள் இடைநிறுத்தம்: Wi-Fi அணைப்பு"
 
 #: orbitshelf_genres.lua:358
 msgid "%1: 0 of %2"
@@ -3792,7 +3860,7 @@ msgstr "%1: %2-இல் 0"
 
 #: orbitshelf_genres.lua:386 orbitshelf_menu.lua:107
 msgid "Offline Library ready"
-msgstr ""
+msgstr "இணையமில்லா நூலகம் தயார்"
 
 #: orbitshelf_genres.lua:386
 msgid "Genres ready"
@@ -3804,7 +3872,7 @@ msgstr "%1: %3-இல் %2"
 
 #: orbitshelf_genres.lua:421
 msgid "%1 paused: Wi-Fi off (%2/%3)"
-msgstr ""
+msgstr "%1 இடைநிறுத்தம்: Wi-Fi அணைப்பு (%2/%3)"
 
 #: orbitshelf_genres.lua:464
 msgid ""
@@ -3812,6 +3880,9 @@ msgid ""
 "\n"
 "BookOrbit doesn't send genres with its book lists, so each book's genres are looked up once: %1 books, about %2 min with Wi-Fi on. It runs in the background; the shelf fills in as it goes. Wi-Fi off pauses it, and it carries on when Wi-Fi is back."
 msgstr ""
+"முதலில் வகைகளை உருவாக்க வேண்டும்.\n"
+"\n"
+"BookOrbit தன் புத்தகப் பட்டியல்களுடன் வகைகளை அனுப்புவதில்லை, அதனால் ஒவ்வொரு புத்தகத்தின் வகைகளும் ஒருமுறை தேடப்படும்: %1 புத்தகங்கள், Wi-Fi இயக்கத்தில் சுமார் %2 நிமி. இது பின்னணியில் இயங்கும்; அலமாரி படிப்படியாக நிரம்பும். Wi-Fi அணைத்தால் இடைநிற்கும், Wi-Fi திரும்பியதும் தொடரும்."
 
 #: orbitshelf_genres.lua:465 orbitshelf_menu.lua:117
 msgid "Start"
@@ -3851,15 +3922,15 @@ msgstr "இன்னும் வரவுள்ளது"
 
 #: orbitshelf_glimpse.lua:338 orbitshelf_glimpse.lua:425 orbitshelf_glimpse.lua:485 orbitshelf_stats.lua:829
 msgid "Glimpse"
-msgstr ""
+msgstr "Glimpse"
 
 #: orbitshelf_glimpse.lua:340
 msgid "Glimpse found no maps, family trees or pictures worth showing in this book."
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் காட்டத்தக்க வரைபடங்கள், குடும்ப மரங்கள், படங்கள் எதையும் Glimpse கண்டுபிடிக்கவில்லை."
 
 #: orbitshelf_glimpse.lua:341
 msgid "This book isn't an EPUB Glimpse can look through, or it couldn't be read."
-msgstr ""
+msgstr "இந்தப் புத்தகம் Glimpse பார்க்கக்கூடிய EPUB அல்ல, அல்லது அதைப் படிக்க முடியவில்லை."
 
 #: orbitshelf_glimpse.lua:348
 msgid "Pictures"
@@ -3879,15 +3950,15 @@ msgstr "இன்னும் வரவுள்ளவை"
 
 #: orbitshelf_glimpse.lua:405
 msgid "The whole book (Glimpse's Mode)."
-msgstr ""
+msgstr "முழுப் புத்தகமும் (Glimpse-இன் பயன்முறை)."
 
 #: orbitshelf_glimpse.lua:406
 msgid "Up to your chapter. Gold edge: the one you looked at last. Tap one for full screen."
-msgstr ""
+msgstr "உங்கள் அத்தியாயம் வரை. தங்க விளிம்பு: நீங்கள் கடைசியாகப் பார்த்தது. முழுத்திரைக்கு ஒன்றைத் தட்டவும்."
 
 #: orbitshelf_glimpse.lua:407
 msgid "Open the book once so OrbitShelf knows where you are; until then the pictures stay hidden."
-msgstr ""
+msgstr "நீங்கள் எங்கே இருக்கிறீர்கள் என்று OrbitShelf-க்குத் தெரிய புத்தகத்தை ஒருமுறை திறக்கவும்; அதுவரை படங்கள் மறைந்திருக்கும்."
 
 #: orbitshelf_glimpse.lua:413
 msgid "Full Screen"
@@ -3899,7 +3970,7 @@ msgstr "Glimpse-இல் திற"
 
 #: orbitshelf_glimpse.lua:419
 msgid "Show All (spoilers)"
-msgstr ""
+msgstr "எல்லாவற்றையும் காட்டு (திருப்பங்கள்)"
 
 #: orbitshelf_glimpse.lua:423
 msgid "whole book"
@@ -3907,7 +3978,7 @@ msgstr "முழுப் புத்தகம்"
 
 #: orbitshelf_glimpse.lua:423
 msgid "up to your chapter"
-msgstr ""
+msgstr "உங்கள் அத்தியாயம் வரை"
 
 #: orbitshelf_glimpse.lua:424
 msgid "from Glimpse"
@@ -3923,15 +3994,15 @@ msgstr "உங்கள் பக்கம் வரை"
 
 #: orbitshelf_glimpse.lua:528
 msgid "%1 of %2 so far · about %3 into the book"
-msgstr ""
+msgstr "இதுவரை %2-இல் %1 · புத்தகத்தில் சுமார் %3"
 
 #: orbitshelf_glimpse.lua:529
 msgid "you looked here last"
-msgstr ""
+msgstr "நீங்கள் கடைசியாக இங்கே பார்த்தீர்கள்"
 
 #: orbitshelf_glimpse.lua:547
 msgid "WHERE THEY ARE IN THE BOOK"
-msgstr ""
+msgstr "புத்தகத்தில் அவை உள்ள இடம்"
 
 #: orbitshelf_glimpse.lua:572
 msgid "you · %1%"
@@ -3963,15 +4034,15 @@ msgstr "நிலை"
 
 #: orbitshelf_hero.lua:150
 msgid "BookOrbit lists refreshed"
-msgstr ""
+msgstr "BookOrbit பட்டியல்கள் புதுப்பிக்கப்பட்டன"
 
 #: orbitshelf_hero.lua:153
 msgid "Syncing BookOrbit…"
-msgstr ""
+msgstr "BookOrbit ஒத்திசைகிறது…"
 
 #: orbitshelf_hero.lua:155
 msgid "BookOrbit sync did not finish"
-msgstr ""
+msgstr "BookOrbit ஒத்திசைவு முடியவில்லை"
 
 #: orbitshelf_hero.lua:160
 msgid "Sync stopped: %1"
@@ -3983,15 +4054,15 @@ msgstr "BookOrbit ஒத்திசைந்தது"
 
 #: orbitshelf_hero.lua:168
 msgid "Sync could not start"
-msgstr ""
+msgstr "ஒத்திசைவைத் தொடங்க முடியவில்லை"
 
 #: orbitshelf_hero.lua:498
 msgid "Not On Device · Saved Offline"
-msgstr ""
+msgstr "சாதனத்தில் இல்லை · இணையமில்லாமல் சேமிக்கப்பட்டது"
 
 #: orbitshelf_homescreens.lua:112
 msgid "Delete this book from the device?"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தைச் சாதனத்திலிருந்து நீக்கவா?"
 
 #: orbitshelf_homescreens.lua:138
 msgid "Reading status"
@@ -4019,7 +4090,7 @@ msgstr "தற்காலிக நினைவகத்தைச் சுத�
 
 #: orbitshelf_menu.lua:56
 msgid "Old covers and leftovers go. The newest cover of each book is kept (at most 600). Half-finished downloads and deleted Side Panel downloads are removed. The saved BookOrbit lists are pulled fresh. Nothing you set changes, and nothing on your BookOrbit server."
-msgstr ""
+msgstr "பழைய அட்டைகளும் மிச்சங்களும் நீங்கும். ஒவ்வொரு புத்தகத்தின் புதிய அட்டை வைக்கப்படும் (அதிகபட்சம் 600). பாதி முடிந்த பதிவிறக்கங்களும் நீக்கப்பட்ட Side Panel பதிவிறக்கங்களும் நீக்கப்படும். சேமித்த BookOrbit பட்டியல்கள் புதிதாகப் பெறப்படும். நீங்கள் அமைத்த எதுவும் மாறாது, உங்கள் BookOrbit சேவையகத்தில் எதுவும் மாறாது."
 
 #: orbitshelf_menu.lua:60
 msgid ""
@@ -4027,6 +4098,9 @@ msgid ""
 "\n"
 "Old covers and leftovers go. Newest cover of each book is kept (at most 600). Half-finished downloads and deleted Side Panel downloads are removed. Nothing you set changes, and nothing on your BookOrbit server."
 msgstr ""
+"தற்காலிக நினைவகத்தைச் சுத்தம் செய்யவா?\n"
+"\n"
+"பழைய அட்டைகளும் மிச்சங்களும் நீங்கும். ஒவ்வொரு புத்தகத்தின் புதிய அட்டை வைக்கப்படும் (அதிகபட்சம் 600). பாதி முடிந்த பதிவிறக்கங்களும் நீக்கப்பட்ட Side Panel பதிவிறக்கங்களும் நீக்கப்படும். நீங்கள் அமைத்த எதுவும் மாறாது, உங்கள் BookOrbit சேவையகத்தில் எதுவும் மாறாது."
 
 #: orbitshelf_menu.lua:61
 msgid "Clean Up"
@@ -4034,7 +4108,7 @@ msgstr "சுத்தம் செய்"
 
 #: orbitshelf_menu.lua:83
 msgid "Cache already clean"
-msgstr ""
+msgstr "தற்காலிக நினைவகம் ஏற்கெனவே சுத்தமாக உள்ளது"
 
 #: orbitshelf_menu.lua:92
 msgid "Cleaned: "
@@ -4046,6 +4120,9 @@ msgid ""
 "\n"
 "Every BookOrbit book's cover and details (description, pages, genres) are saved on the device, not the books themselves: %1 books, about %2 MB, about %3 min with Wi-Fi on. It runs in the background. Wi-Fi off pauses it, and it carries on when Wi-Fi is back. New books are added when Wi-Fi comes on."
 msgstr ""
+"நூலகத்தை இணையமில்லாமல் பயன்படுத்தச் சேமிக்கவா?\n"
+"\n"
+"ஒவ்வொரு BookOrbit புத்தகத்தின் அட்டையும் விவரங்களும் (விவரம், பக்கங்கள், வகைகள்) சாதனத்தில் சேமிக்கப்படும், புத்தகங்கள் அல்ல: %1 புத்தகங்கள், சுமார் %2 MB, Wi-Fi இயக்கத்தில் சுமார் %3 நிமி. இது பின்னணியில் இயங்கும். Wi-Fi அணைத்தால் இடைநிற்கும், Wi-Fi திரும்பியதும் தொடரும். Wi-Fi வரும்போது புதிய புத்தகங்கள் சேர்க்கப்படும்."
 
 #: orbitshelf_menu.lua:116
 msgid ""
@@ -4053,6 +4130,9 @@ msgid ""
 "\n"
 "Every BookOrbit book's cover and details are saved on the device, not the books themselves. It runs in the background with Wi-Fi on."
 msgstr ""
+"நூலகத்தை இணையமில்லாமல் பயன்படுத்தச் சேமிக்கவா?\n"
+"\n"
+"ஒவ்வொரு BookOrbit புத்தகத்தின் அட்டையும் விவரங்களும் சாதனத்தில் சேமிக்கப்படும், புத்தகங்கள் அல்ல. Wi-Fi இயக்கத்தில் பின்னணியில் இயங்கும்."
 
 #: orbitshelf_menu.lua:159 orbitshelf_menu.lua:448
 msgid "Offline Library"
@@ -4060,11 +4140,11 @@ msgstr "இணையமில்லா நூலகம்"
 
 #: orbitshelf_menu.lua:162 orbitshelf_menu.lua:1098
 msgid "Keep Library Offline"
-msgstr ""
+msgstr "நூலகத்தை இணையமில்லாமல் வை"
 
 #: orbitshelf_menu.lua:163
 msgid "Saves every BookOrbit book's cover and details (description, pages, published, genres) on the device, so the whole library shows on the shelf with Wi-Fi off. Books themselves are not downloaded: those still show Download. Off by default."
-msgstr ""
+msgstr "ஒவ்வொரு BookOrbit புத்தகத்தின் அட்டையும் விவரங்களும் (விவரம், பக்கங்கள், வெளியீடு, வகைகள்) சாதனத்தில் சேமிக்கப்படும், அதனால் Wi-Fi அணைப்பிலும் முழு நூலகமும் அலமாரியில் தெரியும். புத்தகங்கள் பதிவிறக்கப்படாது: அவை இன்னும் பதிவிறக்கு என்றே காட்டும். இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:175
 msgid ""
@@ -4072,6 +4152,9 @@ msgid ""
 "\n"
 "Keep the saved covers and details for later, or delete them?"
 msgstr ""
+"இணையமில்லா நூலகத்தை அணைக்கவா?\n"
+"\n"
+"சேமித்த அட்டைகளையும் விவரங்களையும் பின்னால் பயன்படுத்த வைக்கவா, அல்லது நீக்கவா?"
 
 #: orbitshelf_menu.lua:176
 msgid "Keep"
@@ -4083,15 +4166,15 @@ msgstr "நிலை: அணைந்தது"
 
 #: orbitshelf_menu.lua:201
 msgid "Status: saving, %1 of %2"
-msgstr ""
+msgstr "நிலை: சேமிக்கிறது, %2-இல் %1"
 
 #: orbitshelf_menu.lua:206
 msgid "Status: paused (Wi-Fi off), %1 left"
-msgstr ""
+msgstr "நிலை: இடைநிறுத்தம் (Wi-Fi அணைப்பு), %1 மீதம்"
 
 #: orbitshelf_menu.lua:208
 msgid "Status: %1 of %2 books · %3 MB"
-msgstr ""
+msgstr "நிலை: %2-இல் %1 புத்தகங்கள் · %3 MB"
 
 #: orbitshelf_menu.lua:214
 msgid "Update Now"
@@ -4099,7 +4182,7 @@ msgstr "இப்போது புதுப்பி"
 
 #: orbitshelf_menu.lua:215
 msgid "Pulls the library list fresh and saves any book that's new, changed, or still missing its cover or details. Needs Wi-Fi."
-msgstr ""
+msgstr "நூலகப் பட்டியலைப் புதிதாகப் பெற்று, புதிய, மாறிய, அல்லது இன்னும் அட்டை / விவரம் இல்லாத எந்தப் புத்தகத்தையும் சேமிக்கும். Wi-Fi தேவை."
 
 #: orbitshelf_menu.lua:224 orbitshelf_menu.lua:232
 msgid "On Wi-Fi Connect"
@@ -4107,27 +4190,27 @@ msgstr "Wi-Fi இணையும்போது"
 
 #: orbitshelf_menu.lua:224 orbitshelf_menu.lua:232
 msgid "On Refresh / Sync"
-msgstr ""
+msgstr "புதுப்பிப்பு / ஒத்திசைவின்போது"
 
 #: orbitshelf_menu.lua:225 orbitshelf_menu.lua:233
 msgid "Off (Update Now only)"
-msgstr ""
+msgstr "அணைப்பு (இப்போது புதுப்பி மட்டும்)"
 
 #: orbitshelf_menu.lua:226
 msgid "Check For New Books: %1"
-msgstr ""
+msgstr "புதிய புத்தகங்களைச் சரிபார்: %1"
 
 #: orbitshelf_menu.lua:228
 msgid "When Offline Library looks for new or changed books by itself. On Wi-Fi Connect: when KOReader starts and every time Wi-Fi connects (the default). On Refresh / Sync: when you tap the hero's Sync button or swipe down to refresh a BookOrbit shelf. Both. Off (Update Now only): never by itself; new books come in when you tap Update Now, the row below. A run that was cut short by Wi-Fi going off always finishes when it's back."
-msgstr ""
+msgstr "இணையமில்லா நூலகம் தானாகவே புதிய அல்லது மாறிய புத்தகங்களைத் தேடும் நேரம். Wi-Fi இணையும்போது: KOReader தொடங்கும்போதும் ஒவ்வொரு முறை Wi-Fi இணையும்போதும் (இயல்புநிலை). புதுப்பிப்பு / ஒத்திசைவின்போது: ஹீரோவின் ஒத்திசை பொத்தானைத் தட்டும்போது அல்லது BookOrbit அலமாரியைப் புதுப்பிக்கக் கீழே இழுக்கும்போது. இரண்டும். அணைப்பு (இப்போது புதுப்பி மட்டும்): தானாக ஒருபோதும் இல்லை; கீழே உள்ள இப்போது புதுப்பி-ஐத் தட்டும்போது புதிய புத்தகங்கள் வரும். Wi-Fi அணைந்ததால் பாதியில் நின்ற ஓட்டம் Wi-Fi திரும்பியதும் எப்போதும் முடியும்."
 
 #: orbitshelf_menu.lua:249
 msgid "Delete Offline Library…"
-msgstr ""
+msgstr "இணையமில்லா நூலகத்தை நீக்கு…"
 
 #: orbitshelf_menu.lua:250
 msgid "Deletes the saved details and trims covers back to the usual (newest per book, at most 600), and turns Offline Library off. Books on the device are not touched."
-msgstr ""
+msgstr "சேமித்த விவரங்களை நீக்கி, அட்டைகளை வழக்கமான அளவுக்குக் குறைத்து (ஒவ்வொரு புத்தகத்துக்கும் புதியது, அதிகபட்சம் 600), இணையமில்லா நூலகத்தை அணைக்கும். சாதனத்திலுள்ள புத்தகங்கள் தொடப்படாது."
 
 #: orbitshelf_menu.lua:255
 msgid ""
@@ -4135,6 +4218,9 @@ msgid ""
 "\n"
 "Saved covers and details go. Books on the device stay."
 msgstr ""
+"இணையமில்லா நூலகத்தை நீக்கவா?\n"
+"\n"
+"சேமித்த அட்டைகளும் விவரங்களும் நீங்கும். சாதனத்திலுள்ள புத்தகங்கள் இருக்கும்."
 
 #: orbitshelf_menu.lua:298 orbitshelf_menu.lua:608
 msgid "Popups"
@@ -4142,11 +4228,11 @@ msgstr "பாப்அப்கள்"
 
 #: orbitshelf_menu.lua:298
 msgid "Popups + Shelf Pages"
-msgstr ""
+msgstr "பாப்அப்கள் + அலமாரிப் பக்கங்கள்"
 
 #: orbitshelf_menu.lua:299
 msgid "Custom (kept from 1.x)"
-msgstr ""
+msgstr "தனிப்பயன் (1.x-இலிருந்து வைக்கப்பட்டது)"
 
 #: orbitshelf_menu.lua:305 orbitshelf_menu.lua:1336
 msgid "Ask"
@@ -4154,11 +4240,11 @@ msgstr "கேள்"
 
 #: orbitshelf_menu.lua:307
 msgid "Next Book In Series: %1"
-msgstr ""
+msgstr "தொடரின் அடுத்த புத்தகம்: %1"
 
 #: orbitshelf_menu.lua:308
 msgid "Finishing a BookOrbit book when the next one in its series isn't on the device. Ask: back on the home screen, you're asked whether to download it (nothing pops up inside the book). Add To Queue: no question, it goes into the Queue and downloads with Wi-Fi on (now, or at the next connect). Off by default."
-msgstr ""
+msgstr "தொடரின் அடுத்த புத்தகம் சாதனத்தில் இல்லாதபோது ஒரு BookOrbit புத்தகத்தை முடித்தல். கேள்: முகப்புத் திரைக்குத் திரும்பியதும், அதைப் பதிவிறக்கவா என்று கேட்கப்படும் (புத்தகத்துக்குள் எதுவும் தோன்றாது). வரிசையில் சேர்: கேள்வி இல்லை, அது வரிசைக்குச் சென்று Wi-Fi இயக்கத்தில் பதிவிறங்கும் (இப்போது, அல்லது அடுத்த இணைப்பில்). இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:330 orbitshelf_menu.lua:1335
 msgid "Right"
@@ -4174,7 +4260,7 @@ msgstr "மூடு X: %1"
 
 #: orbitshelf_menu.lua:344
 msgid "The footer's hamburger becomes a close X: one tap closes Bookshelf, no menu first. Left or Right: that bottom corner. Bookshelf's Side: where Bookshelf's own Start menu sits. Off: Bookshelf's hamburger as usual."
-msgstr ""
+msgstr "அடிக்குறிப்பின் மூன்றுகோட்டுப் பொத்தான் மூடு X ஆகிறது: ஒரு தட்டல் Bookshelf-ஐ மூடும், முதலில் பட்டியல் இல்லை. இடது அல்லது வலது: அந்தக் கீழ் மூலை. Bookshelf-இன் பக்கம்: Bookshelf-இன் சொந்தத் தொடக்கப் பட்டியல் உள்ள இடம். அணைப்பு: வழக்கம் போல Bookshelf-இன் மூன்றுகோட்டுப் பொத்தான்."
 
 #: orbitshelf_menu.lua:376
 msgid "Home Button: Off"
@@ -4190,11 +4276,11 @@ msgstr "இந்த அலமாரி"
 
 #: orbitshelf_menu.lua:379
 msgid "A house in the footer corner opposite the close X / hamburger. This Shelf: one tap back to page 1 of the shelf you're on (inside a folder it comes back out first). Or pick a shelf: always page 1 of that one. Off by default."
-msgstr ""
+msgstr "மூடு X / மூன்றுகோட்டுப் பொத்தானுக்கு எதிர் அடிக்குறிப்பு மூலையில் ஒரு வீடு. இந்த அலமாரி: நீங்கள் உள்ள அலமாரியின் பக்கம் 1-க்கு ஒரு தட்டலில் திரும்பல் (ஒரு கோப்புறைக்குள் இருந்தால் முதலில் வெளியே வரும்). அல்லது ஒரு அலமாரியைத் தேர்ந்தெடுக்கவும்: எப்போதும் அதன் பக்கம் 1. இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:405
 msgid "Open Bookshelf once to list its shelves"
-msgstr ""
+msgstr "அலமாரிகளைப் பட்டியலிட Bookshelf-ஐ ஒருமுறை திறக்கவும்"
 
 #: orbitshelf_menu.lua:420
 msgid "Getting Started"
@@ -4210,6 +4296,13 @@ msgid ""
 "\n"
 "Tap a book on the device to open it. Tap one that isn't to see it in the hero (Download / Status / BookOrbit). Hold a book for its Book Page or the quick menu (Books › Hold A Book Opens)."
 msgstr ""
+"OrbitShelf உங்கள் BookOrbit நூலகத்தை Bookshelf-க்குள் வைக்கிறது.\n"
+"\n"
+"1. BookOrbit-இல் உள்நுழையவும் (BookOrbit-இன் சொந்தப் பட்டியல்).\n"
+"2. கருவிகள் › OrbitShelf › அலமாரிகள் › Bookshelf-இல் BookOrbit-ஐப் பயன்படுத்து.\n"
+"3. Bookshelf-இன் அலமாரித் திருத்தியில் BookOrbit அலமாரிகளைத் தேர்ந்தெடுக்கவும்: சமீபத்தில் சேர்த்தவை, ஆசிரியர்கள், தொடர்கள், வகைகள், வரிசை, அடுத்து வருவது மற்றும் பல.\n"
+"\n"
+"சாதனத்திலுள்ள புத்தகத்தைத் திறக்க அதைத் தட்டவும். இல்லாததைத் தட்டினால் அது ஹீரோவில் தெரியும் (பதிவிறக்கு / நிலை / BookOrbit). அதன் புத்தகப் பக்கம் அல்லது விரைவுப் பட்டியலுக்கு ஒரு புத்தகத்தை அழுத்திப் பிடிக்கவும் (புத்தகங்கள் › புத்தகத்தைப் பிடித்தால் திறப்பது)."
 
 #: orbitshelf_menu.lua:427 orbitshelf_menu.lua:1156
 msgid "Shelves"
@@ -4224,6 +4317,12 @@ msgid ""
 "• Return To: which shelf Bookshelf opens on after you close a book.\n"
 "• Search BookOrbit: search your BookOrbit library from Bookshelf's search."
 msgstr ""
+"BookOrbit அலமாரிகள் சாதனத்தில் சேமித்த உங்கள் நூலகப் பட்டியலிலிருந்து வருகின்றன, அதனால் விரைவாகத் திறக்கும், இணையமில்லாமலும் இயங்கும்.\n"
+"\n"
+"• அடுத்து வருவது: நீங்கள் தொடங்கிய ஒவ்வொரு தொடருக்கும், நீங்கள் வாசித்த அல்லது வாசிக்கும் தொலைதூரப் புத்தகத்துக்கு அடுத்தது. எண் விடுபட்ட அல்லது இரட்டிப்பான தொடர் தவிர்க்கப்படும்.\n"
+"• வரிசை: பதிவிறக்கக் காத்திருக்கும் புத்தகங்கள். Wi-Fi-க்காகக் காத்திருக்கும் வாசிப்பு நிலை புத்தகத்தில் தெரியும்; அதன் வாசிப்பு நிலையில் அனுப்ப வேண்டாம் அதைக் கைவிடும்.\n"
+"• திரும்பு: புத்தகத்தை மூடிய பின் Bookshelf எந்த அலமாரியில் திறக்கும்.\n"
+"• BookOrbit-இல் தேடு: Bookshelf-இன் தேடலிலிருந்து உங்கள் BookOrbit நூலகத்தைத் தேடவும்."
 
 #: orbitshelf_menu.lua:433
 msgid ""
@@ -4236,10 +4335,18 @@ msgid ""
 "• The bottom: the series, more by the author, or similar books. Similar books are one tap away (Similar ›, or swipe left past the series / More by); ‹ Series or a swipe right goes back. Covers show their status (Read, On Hold 30%…) and On device / Queued.\n"
 "• BookOrbit opens over the page; closing it comes back here. Sleep closes the page."
 msgstr ""
+"ஒரு புத்தகத்தின் பக்கத்துக்கு அதை அழுத்திப் பிடிக்கவும் (அல்லது புத்தகப் பட்டியலிலிருந்து புத்தகப் பக்கம் தேர்ந்தெடுக்கவும்). இந்தச் சாதனத்திலுள்ள புத்தகம்: Bookshelf-இன் புத்தகப் பட்டியலுக்கு அழுத்திப் பிடித்து, பின் புத்தகப் பக்கம்.\n"
+"\n"
+"• மேலே: மொத்தப் பதிவிறக்கம், மொத்த நீக்கம், உதவி; புத்தகம் உள்ள இடமும் காலி இடமும்; X மூடும்.\n"
+"• அட்டையின் அருகே: பதிவிறக்கு / திற, வாசிப்பு நிலை / தொகுப்பு, BookOrbit / நீக்கு. உயரமான புத்தகத்துக்கு அவை அட்டையின் கீழ்.\n"
+"• நிலை வரி: வாசிப்பில், முன்னேற்றம், கடைசியாக வாசித்தது (இந்தச் சாதனத்தின் வரலாறு அல்லது BookOrbit-இன்). இந்தச் சாதனத்தில் முடித்த புத்தகம் எப்போது என்று காட்டும்.\n"
+"• எல்லாவற்றுக்கும் தலைப்பைத் தட்டவும், முழுதும் படிக்க விவரத்தைத் தட்டவும்.\n"
+"• கீழே: தொடர், ஆசிரியரின் மேலும் சில, அல்லது ஒத்த புத்தகங்கள். ஒத்த புத்தகங்கள் ஒரு தட்டலில் (ஒத்தவை ›, அல்லது தொடர் / மேலும் கடந்து இடப்பக்கம் இழுக்கவும்); ‹ தொடர் அல்லது வலப்பக்கம் இழுத்தல் திரும்பும். அட்டைகள் அவற்றின் நிலையைக் காட்டும் (வாசித்தது, நிறுத்திவைப்பு 30%…) மற்றும் சாதனத்தில் / வரிசையில்.\n"
+"• BookOrbit பக்கத்தின் மேல் திறக்கும்; மூடினால் இங்கே திரும்பும். உறக்கம் பக்கத்தை மூடும்."
 
 #: orbitshelf_menu.lua:441
 msgid "Downloads And The Queue"
-msgstr ""
+msgstr "பதிவிறக்கங்களும் வரிசையும்"
 
 #: orbitshelf_menu.lua:441
 msgid ""
@@ -4251,6 +4358,13 @@ msgid ""
 "\n"
 "Remove Finished Books: removes the finished BookOrbit books you haven't opened here for a while (Not Opened For). It always asks first. Books stay in BookOrbit."
 msgstr ""
+"Wi-Fi அணைப்பில், பதிவிறக்கு என்பது வரிசை ஆகிறது, வாசிப்பு நிலை மாற்றங்கள் பின்னர் அனுப்பச் சேமிக்கப்படும். வரிசையிலுள்ள புத்தகங்களில் கடிகாரக் குறி தெரியும்.\n"
+"\n"
+"Wi-Fi இணைந்து 15 வினாடிகளில் வரிசை ஒருமுறை இயங்கும் (அல்லது வரிசையை இப்போது பதிவிறக்கு): முதலில் நிலைகள், பின் புத்தகங்கள் ஒவ்வொன்றாக. பொருந்தாத புத்தகம் (50 MB காலியாக வைக்கப்படும்) குறிப்புடன் வரிசையிலேயே இருக்கும். உறக்கம் அதை இடைநிறுத்தும்.\n"
+"\n"
+"மொத்தப் பதிவிறக்கம் / மொத்த நீக்கம்: அலமாரியில் புத்தகங்களைத் தேர்ந்தெடுக்கவும். மொத்த நீக்கம் › தேர்ந்தெடு › முடிந்த புத்தகங்கள் முடிந்தவற்றை மட்டும் தேர்ந்தெடுக்கும்.\n"
+"\n"
+"முடிந்த புத்தகங்களை நீக்கு: நீங்கள் இங்கே சில காலமாகத் திறக்காத முடிந்த BookOrbit புத்தகங்களை நீக்கும் (திறக்காத காலம்). எப்போதும் முதலில் கேட்கும். புத்தகங்கள் BookOrbit-இல் இருக்கும்."
 
 #: orbitshelf_menu.lua:448
 msgid ""
@@ -4260,10 +4374,15 @@ msgid ""
 "\n"
 "Build / Rebuild Genres runs in the background and carries on after sleep."
 msgstr ""
+"புத்தகப் பக்கமும் வகைகளும் Wi-Fi இல்லாமல் இயங்க ஒவ்வொரு புத்தகத்தின் விவரங்களையும் (விவரம், பக்கங்கள், வகைகள்) சேமிக்கும்.\n"
+"\n"
+"புதிய புத்தகங்களைச் சரிபார்: அது தானாகப் புதிய புத்தகங்களைத் தேடும் நேரம்: Wi-Fi இணையும்போது, ஒத்திசைவு / கீழே இழுத்துப் புதுப்பிக்கும்போது, இரண்டும், அல்லது அணைப்பு (இப்போது புதுப்பி மட்டும்).\n"
+"\n"
+"வகைகளை உருவாக்கு / மீண்டும் உருவாக்கு பின்னணியில் இயங்கி, உறக்கத்துக்குப் பின் தொடரும்."
 
 #: orbitshelf_menu.lua:453
 msgid "Look, Footer And Flashing"
-msgstr ""
+msgstr "தோற்றம், அடிக்குறிப்பு, மினுக்கல்"
 
 #: orbitshelf_menu.lua:453
 msgid ""
@@ -4272,15 +4391,26 @@ msgid ""
 "• Colour: on, the buttons, the popups' sections, the Book Page's boxes and Settings are in colour; off (the default), everything is plain. Charts and rings keep their colours.\n"
 "• Colour Theme: the colours used (Vibrant, Pastel, Ocean, …, or your own).\n"
 "• Popup Style: the popups' edge: Standard, Rainbow or Solid (one colour you pick).\n"
+"• Book Sheet Cover: a book's popup with its cover small beside the title, or across the top, fading down.\n"
 "• Screen Flashes: how each kind of screen refreshes to clear ghosting (Book Page, its changes, Hero, Popups, Shelf Pages, Stats Page, its changes): No Flash, Quick Flash or Full Flash.\n"
 "• Settings from anywhere: More ▾ › Settings on the Book Page opens the same Settings window. Groups on the left, their settings on the right; hold one for what it does.\n"
 "• A switch with a › has settings: tap its box to turn it on or off, tap its words for its settings.\n"
 "• Footer: the critter and what it says, the Close X, and the Home button."
 msgstr ""
+"• ஹீரோ பொத்தான்களும் அவற்றின் அளவும்: ஹீரோவின் பதிவிறக்கு / நிலை / BookOrbit மற்றும் வட்டச் சின்னங்கள்.\n"
+"• அட்டைக் குறிகள்: சாதனத்தில் இல்லை குறியும் வரிசைக் கடிகாரமும்; குறிப் பாணி அவை எப்படித் தெரியும் என்பதைத் தேர்ந்தெடுக்கும்.\n"
+"• நிறம்: இயக்கத்தில், பொத்தான்கள், பாப்அப்களின் பிரிவுகள், புத்தகப் பக்கத்தின் பெட்டிகள், அமைப்புகள் நிறத்தில்; அணைப்பில் (இயல்புநிலை), எல்லாம் எளிமையாக. வரைபடங்களும் வளையங்களும் தங்கள் நிறங்களை வைத்திருக்கும்.\n"
+"• நிறக் கருப்பொருள்: பயன்படுத்தப்படும் நிறங்கள் (Vibrant, Pastel, Ocean, …, அல்லது உங்களுடையது).\n"
+"• பாப்அப் பாணி: பாப்அப்களின் விளிம்பு: நிலையானது, வானவில், அல்லது ஒற்றை நிறம் (நீங்கள் தேர்ந்தெடுக்கும் ஒரு நிறம்).\n"
+"• புத்தகத் தாள் அட்டை: ஒரு புத்தகத்தின் பாப்அப்பில் அதன் அட்டை தலைப்புக்கு அருகில் சிறியதாக, அல்லது மேலே முழு அகலத்தில், கீழ்நோக்கி மங்கியபடி.\n"
+"• திரை மினுக்கல்: பேய்ப்படிவை நீக்க ஒவ்வொரு வகைத் திரையும் எப்படிப் புதுப்பிக்கும் (புத்தகப் பக்கம், அதன் மாற்றங்கள், ஹீரோ, பாப்அப்கள், அலமாரிப் பக்கங்கள், புள்ளிவிவரப் பக்கம், அதன் மாற்றங்கள்): மினுக்கல் இல்லை, விரைவு மினுக்கல், அல்லது முழு மினுக்கல்.\n"
+"• எங்கிருந்தும் அமைப்புகள்: புத்தகப் பக்கத்தில் மேலும் ▾ › அமைப்புகள் அதே அமைப்புகள் சாளரத்தைத் திறக்கும். இடதில் குழுக்கள், வலதில் அவற்றின் அமைப்புகள்; அது என்ன செய்கிறது என்று அறிய ஒன்றை அழுத்திப் பிடிக்கவும்.\n"
+"• › உள்ள சுவிட்சுக்கு அமைப்புகள் உண்டு: இயக்க / அணைக்க அதன் பெட்டியைத் தட்டவும், அதன் அமைப்புகளுக்கு அதன் சொற்களைத் தட்டவும்.\n"
+"• அடிக்குறிப்பு: செல்லப்பிராணியும் அது சொல்வதும், மூடு X, முகப்புப் பொத்தான்."
 
 #: orbitshelf_menu.lua:462
 msgid "Something's Wrong"
-msgstr ""
+msgstr "ஏதோ சரியில்லை"
 
 #: orbitshelf_menu.lua:462
 msgid ""
@@ -4289,6 +4419,10 @@ msgid ""
 "• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 30 minutes after each start (off by itself after 3 days). Send crash.log.\n"
 "• Clean Up Cache frees cover space; covers come back when shown."
 msgstr ""
+"• அலமாரிகள் காலி: BookOrbit உள்நுழைவையும் Wi-Fi-ஐயும் சரிபார்த்து, பின் ஒத்திசை. சேமித்த பட்டியல்கள் இணையமில்லாமலும் தெரியும்.\n"
+"• ஒரு புத்தகம் இல்லை: ஒத்திசை, அல்லது இணையமில்லா › இப்போது புதுப்பி.\n"
+"• மெதுவாக அல்லது விசித்திரமாக: மேம்பட்டவை › கண்டறிதல் ஒவ்வொரு தொடக்கத்துக்குப் பின் 30 நிமிடங்கள் OrbitShelf செய்வதை crash.log-இல் எழுதும் (3 நாட்களுக்குப் பின் தானாக அணையும்). crash.log-ஐ அனுப்பவும்.\n"
+"• தற்காலிக நினைவகத்தைச் சுத்தம் செய் அட்டை இடத்தை விடுவிக்கும்; காட்டும்போது அட்டைகள் திரும்ப வரும்."
 
 #: orbitshelf_menu.lua:467
 msgid "What's New"
@@ -4313,6 +4447,22 @@ msgid ""
 "\n"
 "Nothing you set was changed by the update."
 msgstr ""
+"2.2\n"
+"• வாசிப்புப் புள்ளிவிவரம் (புத்தகங்கள் › புத்தகப் பக்கம்: வாசிப்புப் புள்ளிவிவரம்): புத்தகப் பக்கத்தின் மேலே புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும். புள்ளிவிவரம்: ஒரு புத்தகத்தின் நேரம், நாட்கள், வேகம், நாட்காட்டி, அத்தியாயங்கள், தருணங்கள், வெகுமதிகள் (ReadMastery), X-Ray (அல்லது KOAssistant-இன்) மற்றும் Glimpse-இன் படங்கள், திருப்பங்கள் இல்லாமல். எல்லாக் காலமும்: உங்கள் முழு வாசிப்பு, உங்கள் ஆண்டுடன் (அதன் வளையமும் அலமாரியும்: அந்தப் புத்தகத்துக்கு ஒரு முதுகைத் தட்டவும்). இந்த Kobo-இலிருந்து அல்லது BookOrbit-இலிருந்து; ஒருமுறை பார்த்தது இணையமில்லாமல் இயங்கும், BookOrbit கணக்கு › எல்லாப் புள்ளிவிவரத்தையும் இணையமில்லாமல் சேமி அனைத்தையும் ஒரே முறையில் சேமிக்கும்.\n"
+"• அமைப்புகள் ஒரு சாளரம்: இடதில் குழுக்கள், வலதில் அமைப்புகள், ✕ வரை திறந்திருக்கும்.\n"
+"• தோற்றம்: நிறம் (அணைப்பு: எல்லாம் எளிமை), நிறக் கருப்பொருள், பாப்அப் பாணி (நிலையானது, வானவில், ஒற்றை நிறம்) மற்றும் ஒவ்வொரு வகைத் திரைக்கும் திரை மினுக்கல்.\n"
+"• புத்தகப் பக்கத்தில் மேலும் ▾: ஒத்திசைவு, இணைப்பு, சிறப்புக்குறிப்புகள், புத்தகக்குறிகள், X-Ray, பதிவிறக்கங்களை நிர்வகி ஒரே பாப்அப்பில்.\n"
+"• ஒலியுடன் வாசிக்கும் புத்தகங்களுக்கு பதிவிறக்கங்கள் › புத்தக வகை (உரை மட்டும், ஒலிவாசிப்புடன், இரண்டும், அல்லது BookOrbit போல).\n"
+"\n"
+"2.0\n"
+"• புத்தகப் பக்கம்: ஒரு புத்தகத்தைப் பற்றிய அனைத்தும் ஒரே பக்கத்தில்.\n"
+"• வரிசை: பதிவிறக்கங்களும் வாசிப்பு நிலைகளும் Wi-Fi-க்காகக் காத்திருக்கும்.\n"
+"• அடுத்து வருவது அலமாரி, ஒத்த புத்தகங்கள், அட்டைகளில் நிலை, முடித்த தேதிகள்.\n"
+"• முடிந்த புத்தகங்களை நீக்கு, மொத்த நீக்கத்தில் முடிந்தவை வடிகட்டி.\n"
+"• அமைப்புகள் மீண்டும் குழுவாக்கப்பட்டன (அலமாரிகள், புத்தகங்கள், பதிவிறக்கங்கள், தோற்றம், இணையமில்லா, அடிக்குறிப்பு, மேம்பட்டவை); தொகுப்பில் சேர், வாசிப்பு நிலை, மொத்தப் பதிவிறக்கம் / நீக்கம் எப்போதும் இருக்கும்.\n"
+"• இந்த உதவி.\n"
+"\n"
+"புதுப்பிப்பு நீங்கள் அமைத்த எதையும் மாற்றவில்லை."
 
 #: orbitshelf_menu.lua:524
 msgid "Help"
@@ -4320,11 +4470,11 @@ msgstr "உதவி"
 
 #: orbitshelf_menu.lua:524
 msgid "How OrbitShelf works, one topic at a time."
-msgstr ""
+msgstr "OrbitShelf எப்படி இயங்குகிறது, ஒரு நேரத்தில் ஒரு தலைப்பு."
 
 #: orbitshelf_menu.lua:537
 msgid "Tap the box to turn it on or off; tap the words for its settings."
-msgstr ""
+msgstr "இயக்க / அணைக்கப் பெட்டியைத் தட்டவும்; அதன் அமைப்புகளுக்குச் சொற்களைத் தட்டவும்."
 
 #: orbitshelf_menu.lua:561 orbitshelf_menu.lua:585
 msgid "No Flash"
@@ -4340,7 +4490,7 @@ msgstr "முழு ஒளிர்வு"
 
 #: orbitshelf_menu.lua:564
 msgid "%1: %2"
-msgstr ""
+msgstr "%1: %2"
 
 #: orbitshelf_menu.lua:585
 msgid "Every Change"
@@ -4360,19 +4510,19 @@ msgstr "திரை ஒளிர்வுகள்"
 
 #: orbitshelf_menu.lua:589
 msgid "How each kind of screen refreshes, to clear e-ink ghosting: No Flash, Quick Flash (a quick blink, the popup only) or Full Flash (the whole screen). Changes: another book or Series ↔ Similar on the Book Page, a tile, card, month or the Device | BookOrbit switch on the stats page."
-msgstr ""
+msgstr "மின்மைப் பேய்ப்படிவை நீக்க ஒவ்வொரு வகைத் திரையும் எப்படிப் புதுப்பிக்கும்: மினுக்கல் இல்லை, விரைவு மினுக்கல் (விரைவான சிமிட்டல், பாப்அப் மட்டும்) அல்லது முழு மினுக்கல் (முழுத் திரை). மாற்றங்கள்: புத்தகப் பக்கத்தில் வேறு புத்தகம் அல்லது தொடர் ↔ ஒத்தவை, புள்ளிவிவரப் பக்கத்தில் ஒரு ஓடு, அட்டை, மாதம் அல்லது சாதனம் | BookOrbit சுவிட்சு."
 
 #: orbitshelf_menu.lua:592
 msgid "The Book Page opening and closing. Full Flash by default."
-msgstr ""
+msgstr "புத்தகப் பக்கம் திறப்பதும் மூடுவதும். இயல்பாக முழு மினுக்கல்."
 
 #: orbitshelf_menu.lua:593
 msgid "Book Page Changes"
-msgstr ""
+msgstr "புத்தகப் பக்க மாற்றங்கள்"
 
 #: orbitshelf_menu.lua:593
 msgid "Another book on the Book Page, Series ↔ Similar, a strip's swipe. Quick Flash by default."
-msgstr ""
+msgstr "புத்தகப் பக்கத்தில் வேறு புத்தகம், தொடர் ↔ ஒத்தவை, ஒரு பட்டையை இழுத்தல். இயல்பாக விரைவு மினுக்கல்."
 
 #: orbitshelf_menu.lua:595
 msgid "Hero: %1"
@@ -4380,11 +4530,11 @@ msgstr "முதன்மை: %1"
 
 #: orbitshelf_menu.lua:596
 msgid "The hero showing another book: a quick flash every time, or every 4th or 6th time so most taps stay quick."
-msgstr ""
+msgstr "ஹீரோ வேறு புத்தகத்தைக் காட்டுதல்: ஒவ்வொரு முறையும் விரைவு மினுக்கல், அல்லது 4-வது அல்லது 6-வது முறை மட்டும், பெரும்பாலான தட்டல்கள் விரைவாக இருக்க."
 
 #: orbitshelf_menu.lua:608
 msgid "OrbitShelf's popups opening and closing (More, Manage Downloads, a book's popup, Reading Status, …) and the older ones (Book Description, Bookshelf's book menu and shelf editor). Quick Flash by default."
-msgstr ""
+msgstr "OrbitShelf-இன் பாப்அப்கள் திறப்பதும் மூடுவதும் (மேலும், பதிவிறக்கங்களை நிர்வகி, ஒரு புத்தகத்தின் பாப்அப், வாசிப்பு நிலை, …) மற்றும் பழையவை (புத்தக விவரம், Bookshelf-இன் புத்தகப் பட்டியல், அலமாரித் திருத்தி). இயல்பாக விரைவு மினுக்கல்."
 
 #: orbitshelf_menu.lua:610
 msgid "Shelf Pages: %1"
@@ -4392,7 +4542,7 @@ msgstr "அலமாரிப் பக்கங்கள்: %1"
 
 #: orbitshelf_menu.lua:611
 msgid "Every shelf page turn in Bookshelf."
-msgstr ""
+msgstr "Bookshelf-இல் ஒவ்வொரு அலமாரிப் பக்கத் திருப்பமும்."
 
 #: orbitshelf_menu.lua:619
 msgid "Stats Page"
@@ -4400,19 +4550,19 @@ msgstr "புள்ளிவிவரப் பக்கம்"
 
 #: orbitshelf_menu.lua:619
 msgid "The stats page opening and closing. Full Flash by default."
-msgstr ""
+msgstr "புள்ளிவிவரப் பக்கம் திறப்பதும் மூடுவதும். இயல்பாக முழு மினுக்கல்."
 
 #: orbitshelf_menu.lua:620
 msgid "Stats Page Changes"
-msgstr ""
+msgstr "புள்ளிவிவரப் பக்க மாற்றங்கள்"
 
 #: orbitshelf_menu.lua:620
 msgid "A tile or card, a month, Your Year, the Device | BookOrbit switch. Full Flash by default."
-msgstr ""
+msgstr "ஒரு ஓடு அல்லது அட்டை, ஒரு மாதம், உங்கள் ஆண்டு, சாதனம் | BookOrbit சுவிட்சு. இயல்பாக முழு மினுக்கல்."
 
 #: orbitshelf_menu.lua:643
 msgid "Automatic (KOReader's: %1)"
-msgstr ""
+msgstr "தானியங்கு (KOReader-இன்: %1)"
 
 #: orbitshelf_menu.lua:644 orbitshelf_setup.lua:288
 msgid "draft"
@@ -4424,27 +4574,27 @@ msgstr "மொழி: %1"
 
 #: orbitshelf_menu.lua:653
 msgid "The language OrbitShelf's words are in. Automatic uses KOReader's. A line with no translation shows in English. Draft: not checked by a native speaker yet. Changes after a restart. Translators: turn on Translation Diagnostics to see what's missing."
-msgstr ""
+msgstr "OrbitShelf-இன் சொற்கள் உள்ள மொழி. தானியங்கு KOReader-இன் மொழியைப் பயன்படுத்தும். மொழிபெயர்ப்பு இல்லாத வரி ஆங்கிலத்தில் தெரியும். வரைவு: தாய்மொழியாளர் இன்னும் சரிபார்க்கவில்லை. மறுதொடக்கத்துக்குப் பின் மாறும். மொழிபெயர்ப்பாளர்கள்: விடுபட்டவற்றைக் காண மொழிபெயர்ப்புக் கண்டறிதலை இயக்கவும்."
 
 #: orbitshelf_menu.lua:660 orbitshelf_menu.lua:662 orbitshelf_setup.lua:337
 msgid "OrbitShelf's language changes after a restart."
-msgstr ""
+msgstr "மறுதொடக்கத்துக்குப் பின் OrbitShelf-இன் மொழி மாறும்."
 
 #: orbitshelf_menu.lua:677
 msgid "Save All Stats For Offline"
-msgstr ""
+msgstr "எல்லாப் புள்ளிவிவரத்தையும் இணையமில்லாமல் சேமி"
 
 #: orbitshelf_menu.lua:678
 msgid "Save All Stats For Offline: %1"
-msgstr ""
+msgstr "எல்லாப் புள்ளிவிவரத்தையும் இணையமில்லாமல் சேமி: %1"
 
 #: orbitshelf_menu.lua:680
 msgid "Fetches BookOrbit's stats for every book you've read there, and Your Year / All Time, and saves them on this device, so they all open with Wi-Fi off. Without this, each book's stats are saved the first time you look at them. Needs Wi-Fi; it takes a little while (one look-up per book). It only runs when you tap it."
-msgstr ""
+msgstr "நீங்கள் அங்கே வாசித்த ஒவ்வொரு புத்தகத்துக்கும் BookOrbit-இன் புள்ளிவிவரத்தையும், உங்கள் ஆண்டு / எல்லாக் காலமும்-ஐயும் பெற்று இந்தச் சாதனத்தில் சேமிக்கும், அதனால் அனைத்தும் Wi-Fi அணைப்பில் திறக்கும். இது இல்லாமல், ஒவ்வொரு புத்தகத்தின் புள்ளிவிவரமும் முதல் முறை பார்க்கும்போது சேமிக்கப்படும். Wi-Fi தேவை; சற்று நேரம் எடுக்கும் (ஒரு புத்தகத்துக்கு ஒரு தேடல்). நீங்கள் தட்டும்போது மட்டுமே இயங்கும்."
 
 #: orbitshelf_menu.lua:689
 msgid "Turn Wi-Fi on first, then Save All Stats For Offline again."
-msgstr ""
+msgstr "முதலில் Wi-Fi-ஐ இயக்கி, பின் மீண்டும் எல்லாப் புள்ளிவிவரத்தையும் இணையமில்லாமல் சேமி."
 
 #: orbitshelf_menu.lua:693
 msgid ""
@@ -4452,14 +4602,17 @@ msgid ""
 "\n"
 "BookOrbit's stats for every book you've read there, and your years, are fetched now and saved on this device. It takes a little while."
 msgstr ""
+"எல்லாப் புள்ளிவிவரத்தையும் இணையமில்லாமல் சேமிக்கவா?\n"
+"\n"
+"நீங்கள் அங்கே வாசித்த ஒவ்வொரு புத்தகத்துக்கும் BookOrbit-இன் புள்ளிவிவரமும், உங்கள் ஆண்டுகளும் இப்போது பெறப்பட்டு இந்தச் சாதனத்தில் சேமிக்கப்படும். சற்று நேரம் எடுக்கும்."
 
 #: orbitshelf_menu.lua:701
 msgid "Couldn't save the stats."
-msgstr ""
+msgstr "புள்ளிவிவரத்தைச் சேமிக்க முடியவில்லை."
 
 #: orbitshelf_menu.lua:702
 msgid "Saved for offline: %1 books, %2 years."
-msgstr ""
+msgstr "இணையமில்லாமல் சேமிக்கப்பட்டது: %1 புத்தகங்கள், %2 ஆண்டுகள்."
 
 #: orbitshelf_menu.lua:714 orbitshelf_theme.lua:14
 msgid "Blue"
@@ -4495,11 +4648,11 @@ msgstr "நீலப்பச்சை"
 
 #: orbitshelf_menu.lua:730
 msgid "Reading Stats Source: %1"
-msgstr ""
+msgstr "வாசிப்புப் புள்ளிவிவர மூலம்: %1"
 
 #: orbitshelf_menu.lua:731
 msgid "Where Reading Stats, All Time and Your Year come from, and only that shows. This device: its own KOReader statistics only (no BookOrbit, no switch). BookOrbit: BookOrbit's reading sessions only (every device, listening too). Both (as before): a switch at the top to go back and forth; Your Year keeps its own side (tap its name on the year's page)."
-msgstr ""
+msgstr "வாசிப்புப் புள்ளிவிவரம், எல்லாக் காலமும், உங்கள் ஆண்டு எங்கிருந்து வருகின்றன, அது மட்டுமே தெரியும். இந்தச் சாதனம்: அதன் சொந்த KOReader புள்ளிவிவரம் மட்டும் (BookOrbit இல்லை, சுவிட்சு இல்லை). BookOrbit: BookOrbit-இன் வாசிப்பு அமர்வுகள் மட்டும் (ஒவ்வொரு சாதனமும், கேட்டதும்). இரண்டும் (முன்பு போல): மேலே முன்னும் பின்னும் போக ஒரு சுவிட்சு; உங்கள் ஆண்டு தன் சொந்தப் பக்கத்தை வைத்திருக்கும் (ஆண்டுப் பக்கத்தில் அதன் பெயரைத் தட்டவும்)."
 
 #: orbitshelf_menu.lua:740
 msgid "At The Bottom"
@@ -4511,15 +4664,15 @@ msgstr "மேலே"
 
 #: orbitshelf_menu.lua:740 orbitshelf_menu.lua:755 orbitshelf_menu.lua:758 orbitshelf_menu.lua:765 orbitshelf_menu.lua:768
 msgid "Hold Opens The Book Page"
-msgstr ""
+msgstr "பிடித்தால் புத்தகப் பக்கம் திறக்கும்"
 
 #: orbitshelf_menu.lua:745
 msgid "Book Page In The Book Menu: %1"
-msgstr ""
+msgstr "புத்தகப் பட்டியலில் புத்தகப் பக்கம்: %1"
 
 #: orbitshelf_menu.lua:746
 msgid "KOReader's own book menu (holding a book in the file browser, Cover Browser or Project: Title). At The Bottom (as before): Book Page under KOReader's buttons. At The Top: the first row. Hold Opens The Book Page: holding a book goes straight to its Book Page; KOReader's menu is its Book menu… button. Folders always keep KOReader's menu. SimpleUI and Bookshelf have their own menus with the Book Page in them."
-msgstr ""
+msgstr "KOReader-இன் சொந்தப் புத்தகப் பட்டியல் (கோப்பு உலாவி, Cover Browser அல்லது Project: Title-இல் ஒரு புத்தகத்தைப் பிடித்தல்). கீழே (முன்பு போல): KOReader-இன் பொத்தான்களுக்குக் கீழ் புத்தகப் பக்கம். மேலே: முதல் வரிசை. பிடித்தால் புத்தகப் பக்கம் திறக்கும்: புத்தகத்தைப் பிடித்தால் நேராக அதன் புத்தகப் பக்கம்; KOReader-இன் பட்டியல் அதன் புத்தகப் பட்டியல்… பொத்தான். கோப்புறைகள் எப்போதும் KOReader-இன் பட்டியலை வைத்திருக்கும். SimpleUI-க்கும் Bookshelf-க்கும் புத்தகப் பக்கத்துடன் சொந்தப் பட்டியல்கள் உண்டு."
 
 #: orbitshelf_menu.lua:755
 msgid "CyberUI: %1"
@@ -4531,7 +4684,7 @@ msgstr "புத்தகப் பக்கப் பொத்தான்"
 
 #: orbitshelf_menu.lua:756
 msgid "Holding a book in CyberUI. Book Page Button (the default): a Book Page tile in CyberUI's own sheet. Hold Opens The Book Page: straight to the Book Page; its CyberUI ⇄ button opens CyberUI's sheet."
-msgstr ""
+msgstr "CyberUI-இல் ஒரு புத்தகத்தைப் பிடித்தல். புத்தகப் பக்கப் பொத்தான் (இயல்புநிலை): CyberUI-இன் சொந்தத் தாளில் ஒரு புத்தகப் பக்க ஓடு. பிடித்தால் புத்தகப் பக்கம் திறக்கும்: நேராகப் புத்தகப் பக்கம்; அதன் CyberUI ⇄ பொத்தான் CyberUI-இன் தாளைத் திறக்கும்."
 
 #: orbitshelf_menu.lua:765
 msgid "Aleph: %1"
@@ -4539,55 +4692,55 @@ msgstr "Aleph: %1"
 
 #: orbitshelf_menu.lua:765 orbitshelf_menu.lua:768
 msgid "Aleph's Page + Switch"
-msgstr ""
+msgstr "Aleph-இன் பக்கம் + சுவிட்சு"
 
 #: orbitshelf_menu.lua:766
 msgid "Holding a book in Aleph. Aleph's Page + Switch (the default): Aleph's own book page stays, with a Book Page ⇄ button at its top to switch over (and Aleph ⇄ back). Hold Opens The Book Page: straight to the Book Page; Aleph ⇄ goes to Aleph's page."
-msgstr ""
+msgstr "Aleph-இல் ஒரு புத்தகத்தைப் பிடித்தல். Aleph-இன் பக்கம் + சுவிட்சு (இயல்புநிலை): Aleph-இன் சொந்தப் புத்தகப் பக்கம் இருக்கும், அதன் மேலே மாற ஒரு புத்தகப் பக்கம் ⇄ பொத்தானுடன் (திரும்ப Aleph ⇄). பிடித்தால் புத்தகப் பக்கம் திறக்கும்: நேராகப் புத்தகப் பக்கம்; Aleph ⇄ Aleph-இன் பக்கத்துக்குச் செல்லும்."
 
 #: orbitshelf_menu.lua:774
 msgid "ZenOS: Plugin Actions"
-msgstr ""
+msgstr "ZenOS: செருகுநிரல் செயல்கள்"
 
 #: orbitshelf_menu.lua:775
 msgid "ZenOS has its own book menu: other plugins' rows (the Book Page among them) show when its Library › Context Menu › Plugin actions is on. It's off in ZenOS by default."
-msgstr ""
+msgstr "ZenOS-க்குச் சொந்தப் புத்தகப் பட்டியல் உண்டு: அதன் Library › Context Menu › Plugin actions இயக்கத்தில் இருக்கும்போது பிற செருகுநிரல்களின் வரிசைகள் (புத்தகப் பக்கம் உட்பட) தெரியும். ZenOS-இல் இயல்பாக அது அணைப்பில்."
 
 #: orbitshelf_menu.lua:777
 msgid "In ZenOS: Library › Context Menu › Plugin actions, on. The Book Page then shows when you hold a book."
-msgstr ""
+msgstr "ZenOS-இல்: Library › Context Menu › Plugin actions, இயக்கவும். பின் புத்தகத்தைப் பிடிக்கும்போது புத்தகப் பக்கம் தெரியும்."
 
 #: orbitshelf_menu.lua:790
 msgid "Sign in to BookOrbit first"
-msgstr ""
+msgstr "முதலில் BookOrbit-இல் உள்நுழையவும்"
 
 #: orbitshelf_menu.lua:803
 msgid "BookOrbit Account · API key active"
-msgstr ""
+msgstr "BookOrbit கணக்கு · API சாவி இயக்கத்தில்"
 
 #: orbitshelf_menu.lua:805
 msgid "BookOrbit Account"
-msgstr ""
+msgstr "BookOrbit கணக்கு"
 
 #: orbitshelf_menu.lua:807
 msgid "The BookOrbit API key OrbitShelf uses for Add To Collection, BookOrbit's stats and Your Year (Settings > You > API keys on the website, Read and write). Saved on this device encrypted, shared with BookOrbit Tweaks. Easiest: Create API Key File, paste over USB, then Set API Key… (the file is deleted)."
-msgstr ""
+msgstr "தொகுப்பில் சேர், BookOrbit-இன் புள்ளிவிவரம், உங்கள் ஆண்டு ஆகியவற்றுக்கு OrbitShelf பயன்படுத்தும் BookOrbit API சாவி (இணையதளத்தில் Settings > You > API keys, Read and write). இந்தச் சாதனத்தில் மறையாக்கிச் சேமிக்கப்படும், BookOrbit Tweaks-உடன் பகிரப்படும். எளிது: API சாவிக் கோப்பை உருவாக்கு, USB வழியாக ஒட்டி, பின் API சாவியை அமை… (கோப்பு நீக்கப்படும்)."
 
 #: orbitshelf_menu.lua:815
 msgid "Create API Key File"
-msgstr ""
+msgstr "API சாவிக் கோப்பை உருவாக்கு"
 
 #: orbitshelf_menu.lua:816
 msgid "Writes koreader/orbitshelf_api_key.txt (over USB). Paste your bok_ key on the marked line, then use Add To Collection or Set API Key… — the file is imported and deleted."
-msgstr ""
+msgstr "koreader/orbitshelf_api_key.txt-ஐ எழுதும் (USB வழியாக). குறித்த வரியில் உங்கள் bok_ சாவியை ஒட்டி, பின் தொகுப்பில் சேர் அல்லது API சாவியை அமை… பயன்படுத்தவும் — கோப்பு இறக்குமதியாகி நீக்கப்படும்."
 
 #: orbitshelf_menu.lua:822
 msgid "Forget Saved API Key"
-msgstr ""
+msgstr "சேமித்த API சாவியை மறந்துவிடு"
 
 #: orbitshelf_menu.lua:823
 msgid "Removes the API key from this device (encrypted). Shared with BookOrbit Tweaks. After this, Create API Key File or Set API Key… again."
-msgstr ""
+msgstr "இந்தச் சாதனத்திலிருந்து API சாவியை நீக்கும் (மறையாக்கப்பட்டது). BookOrbit Tweaks-உடன் பகிரப்பட்டது. இதன் பின், மீண்டும் API சாவிக் கோப்பை உருவாக்கு அல்லது API சாவியை அமை…."
 
 #: orbitshelf_menu.lua:829
 msgid "API Key Active"
@@ -4599,19 +4752,19 @@ msgstr "API சாவியை அமை…"
 
 #: orbitshelf_menu.lua:832
 msgid "When a key is saved: shows active. To change it, Forget first. When none: paste or type, or use Create API Key File over USB."
-msgstr ""
+msgstr "சாவி சேமிக்கப்பட்டிருந்தால்: இயக்கத்தில் என்று காட்டும். மாற்ற, முதலில் மறந்துவிடு. இல்லையென்றால்: ஒட்டவும் அல்லது தட்டச்சு செய்யவும், அல்லது USB வழியாக API சாவிக் கோப்பை உருவாக்கு பயன்படுத்தவும்."
 
 #: orbitshelf_menu.lua:845
 msgid "Book Page: Reading Stats"
-msgstr ""
+msgstr "புத்தகப் பக்கம்: வாசிப்புப் புள்ளிவிவரம்"
 
 #: orbitshelf_menu.lua:846
 msgid "The Book Page's Book | Stats switch: one screen of tiles (the book and where you are, time, days, pace, time left, Day by Day, this week, your reads, moments, chapters, pages you came back to, X-Ray, habits); tap a tile for its own page, and Your Year. From KOReader's statistics on this device, saved when a book closes; a book not read here shows BookOrbit's (saved per book). Off by default."
-msgstr ""
+msgstr "புத்தகப் பக்கத்தின் புத்தகம் | புள்ளிவிவரம் சுவிட்சு: ஓடுகளின் ஒரு திரை (புத்தகமும் நீங்கள் உள்ள இடமும், நேரம், நாட்கள், வேகம், மீத நேரம், நாள் வாரியாக, இந்த வாரம், உங்கள் வாசிப்புகள், தருணங்கள், அத்தியாயங்கள், நீங்கள் திரும்பிய பக்கங்கள், X-Ray, பழக்கங்கள்); அதன் சொந்தப் பக்கத்துக்கு ஒரு ஓட்டைத் தட்டவும், உங்கள் ஆண்டு. இந்தச் சாதனத்திலுள்ள KOReader-இன் புள்ளிவிவரத்திலிருந்து, புத்தகம் மூடும்போது சேமிக்கப்படும்; இங்கே வாசிக்காத புத்தகம் BookOrbit-இன்தைக் காட்டும் (ஒவ்வொரு புத்தகத்துக்கும் சேமிக்கப்படும்). இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:854
 msgid "Hold A Book Opens: %1"
-msgstr ""
+msgstr "புத்தகத்தைப் பிடித்தால் திறப்பது: %1"
 
 #: orbitshelf_menu.lua:854 orbitshelf_menu.lua:860 orbitshelf_menu.lua:1233 orbitshelf_setup.lua:145
 msgid "Quick Menu"
@@ -4619,7 +4772,7 @@ msgstr "விரைவு மெனு"
 
 #: orbitshelf_menu.lua:856
 msgid "Holding a BookOrbit book that isn't on the device. Quick Menu (the default): the small popup with Download, Open In BookOrbit, Book Page and More. Book Page: the full page with the cover, details, buttons, files, the description and the series / more by the author; it works offline from what's saved."
-msgstr ""
+msgstr "சாதனத்தில் இல்லாத BookOrbit புத்தகத்தைப் பிடித்தல். விரைவுப் பட்டியல் (இயல்புநிலை): பதிவிறக்கு, BookOrbit-இல் திற, புத்தகப் பக்கம், மேலும் உள்ள சிறிய பாப்அப். புத்தகப் பக்கம்: அட்டை, விவரங்கள், பொத்தான்கள், கோப்புகள், விவரம், தொடர் / ஆசிரியரின் மேலும் சிலவுடன் முழுப் பக்கம்; சேமித்தவற்றிலிருந்து இணையமில்லாமல் இயங்கும்."
 
 #: orbitshelf_menu.lua:869
 msgid "All Time Cards"
@@ -4627,7 +4780,7 @@ msgstr "எல்லாக் கால அட்டைகள்"
 
 #: orbitshelf_menu.lua:870
 msgid "Edit Cards: pick a preset (Classic, Quick Look, Habits, Books, Everything), or tap a card to pick it up and move it up or down, to another page, hide it, or make it half or full width. A card with nothing to show (BookOrbit's cards without BookOrbit, ReadMastery without it) stays hidden."
-msgstr ""
+msgstr "அட்டைகளைத் திருத்து: ஒரு முன்னமைவைத் தேர்ந்தெடுக்கவும் (Classic, Quick Look, Habits, Books, Everything), அல்லது ஒரு அட்டையைத் தட்டி எடுத்து மேலே அல்லது கீழே, வேறு பக்கத்துக்கு நகர்த்தவும், மறைக்கவும், அல்லது பாதி அல்லது முழு அகலமாக்கவும். காட்ட எதுவுமில்லாத அட்டை (BookOrbit இல்லாமல் BookOrbit-இன் அட்டைகள், ReadMastery இல்லாமல் அதன் அட்டை) மறைந்திருக்கும்."
 
 #: orbitshelf_menu.lua:879
 msgid "Book Stats Cards"
@@ -4635,7 +4788,7 @@ msgstr "புத்தகப் புள்ளிவிவர அட்டை�
 
 #: orbitshelf_menu.lua:880
 msgid "Edit Cards for a book's Stats page: the page as it was stays first; the newer cards (Vs Your Usual, Pace Through the Book, When You Read This One, Breaks, Highlight Map, Who Shows Up Where, Finish Forecast, This vs Last Read, Words, Pictures, Where You Read It) go on the pages after it. Pick a preset or move them yourself. A card with nothing for the book stays hidden; X-Ray and Glimpse only up to your page."
-msgstr ""
+msgstr "ஒரு புத்தகத்தின் புள்ளிவிவரப் பக்கத்துக்கு அட்டைகளைத் திருத்து: முன்பு இருந்த பக்கம் முதலில் இருக்கும்; புதிய அட்டைகள் (உங்கள் வழக்கத்துடன், புத்தகம் முழுதும் வேகம், இதை நீங்கள் வாசிக்கும் நேரம், இடைவெளிகள், சிறப்புக்குறிப்பு வரைபடம், யார் எங்கே வருகிறார்கள், முடிவுக் கணிப்பு, இது எதிர் கடந்த வாசிப்பு, சொற்கள், படங்கள், நீங்கள் இதை வாசித்த இடம்) அதற்குப் பின் உள்ள பக்கங்களில். ஒரு முன்னமைவைத் தேர்ந்தெடுக்கவும் அல்லது நீங்களே நகர்த்தவும். புத்தகத்துக்கு எதுவுமில்லாத அட்டை மறைந்திருக்கும்; X-Ray, Glimpse உங்கள் பக்கம் வரை மட்டும்."
 
 #: orbitshelf_menu.lua:897
 msgid ""
@@ -4646,26 +4799,32 @@ msgid ""
 "Both: the text-only copy, plus one with narration beside it. Removing the book removes both.\n"
 "Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB delivery."
 msgstr ""
+"ஒலியுடன் வாசிக்கும் புத்தகம் (புத்தகத்தின் ஒலிவாசிப்பு உள்ள EPUB) எந்த வகைக் கோப்பாகப் பதிவிறங்கும், ஒவ்வொரு புத்தகத்துக்கும். புத்தகப் பக்கத்தில் ஒரு புத்தகத்தின் சொந்தக் கோப்புகள் வரி அந்தப் புத்தகத்துக்கு மட்டும் மாற்றலாம்.\n"
+"\n"
+"உரை மட்டும்: ஒலிவாசிப்பு இல்லாத புத்தகம், சிறியது.\n"
+"ஒலிவாசிப்புடன்: ஒலியுடன் புத்தகம். மிகப் பெரியது; KOReader தானே அதை இயக்காது.\n"
+"இரண்டும்: உரை மட்டும் நகல், அருகில் ஒலிவாசிப்புடன் ஒன்று. புத்தகத்தை நீக்கினால் இரண்டும் நீங்கும்.\n"
+"BookOrbit போலவே: BookOrbit-இன் சொந்த EPUB விநியோகத்தில் இந்தச் சாதனம் எப்படி அமைக்கப்பட்டுள்ளதோ அது."
 
 #: orbitshelf_menu.lua:919
 msgid "Remove Finished Books"
-msgstr ""
+msgstr "முடிந்த புத்தகங்களை நீக்கு"
 
 #: orbitshelf_menu.lua:920
 msgid "Removes the BookOrbit books on this device that are finished (KOReader's own status, or Read / Skimmed in BookOrbit) and that you haven't opened here for a while. It lists them and asks first. They stay in BookOrbit."
-msgstr ""
+msgstr "இந்தச் சாதனத்திலுள்ள முடிந்த (KOReader-இன் சொந்த நிலை, அல்லது BookOrbit-இல் வாசித்தது / மேலோட்டமாக வாசித்தது) மற்றும் நீங்கள் இங்கே சில காலமாகத் திறக்காத BookOrbit புத்தகங்களை நீக்கும். அவற்றைப் பட்டியலிட்டு முதலில் கேட்கும். BookOrbit-இல் அப்படியே இருக்கும்."
 
 #: orbitshelf_menu.lua:926
 msgid "Not Opened For: %1 Days"
-msgstr ""
+msgstr "திறக்காத காலம்: %1 நாட்கள்"
 
 #: orbitshelf_menu.lua:926
 msgid "Not Opened For: Any Time"
-msgstr ""
+msgstr "திறக்காத காலம்: எப்போதும்"
 
 #: orbitshelf_menu.lua:928
 msgid "Remove Now… only offers books you haven't opened on this device for this long. Any Time offers every finished book."
-msgstr ""
+msgstr "இப்போது நீக்கு… இவ்வளவு காலம் இந்தச் சாதனத்தில் நீங்கள் திறக்காத புத்தகங்களை மட்டும் காட்டும். எப்போதும் எல்லா முடிந்த புத்தகங்களையும் காட்டும்."
 
 #: orbitshelf_menu.lua:932
 msgid "%1 Days"
@@ -4709,7 +4868,7 @@ msgstr "அடிக்குறிப்புச் செல்லம்"
 
 #: orbitshelf_menu.lua:956
 msgid "Your SimpleUI critter in place of the page numbers at the bottom. Tap it for another line; the left and right edges still turn the page. Its settings: what it says."
-msgstr ""
+msgstr "கீழே பக்க எண்களுக்குப் பதிலாக உங்கள் SimpleUI செல்லப்பிராணி. இன்னொரு வரிக்கு அதைத் தட்டவும்; இடது, வலது ஓரங்கள் இன்னும் பக்கத்தைத் திருப்பும். அதன் அமைப்புகள்: அது என்ன சொல்கிறது."
 
 #: orbitshelf_menu.lua:969 orbitshelf_menu.lua:972
 msgid "Large"
@@ -4729,11 +4888,11 @@ msgstr "புத்தகக் குறி திறப்பது: %1"
 
 #: orbitshelf_menu.lua:982
 msgid "The middle icon on the hero of a book on this device: BookOrbit (as before) or its Book Page."
-msgstr ""
+msgstr "இந்தச் சாதனத்திலுள்ள புத்தகத்தின் ஹீரோவில் நடுச் சின்னம்: BookOrbit (முன்பு போல) அல்லது அதன் புத்தகப் பக்கம்."
 
 #: orbitshelf_menu.lua:991
 msgid "Auto Black / White"
-msgstr ""
+msgstr "தானியங்கு கருப்பு / வெள்ளை"
 
 #: orbitshelf_menu.lua:991
 msgid "Badge"
@@ -4745,7 +4904,7 @@ msgstr "அட்டைக் குறிகள்"
 
 #: orbitshelf_menu.lua:997
 msgid "A small mark on the bottom-left of a BookOrbit cover whose book isn't on the device, and a clock on a queued one. Covers view only. Its settings: Mark Style (Auto Black / White, or Badge). Off by default."
-msgstr ""
+msgstr "சாதனத்தில் இல்லாத BookOrbit அட்டையின் கீழ்-இடதில் ஒரு சிறிய குறி, வரிசையிலுள்ளதில் கடிகாரம். அட்டைகள் பார்வை மட்டும். அதன் அமைப்புகள்: குறிப் பாணி (தானியங்கு கருப்பு / வெள்ளை, அல்லது வில்லை). இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1006 orbitshelf_menu.lua:1245 orbitshelf_setup.lua:161
 msgid "Hero Buttons"
@@ -4753,7 +4912,7 @@ msgstr "முதன்மைப் பொத்தான்கள்"
 
 #: orbitshelf_menu.lua:1007
 msgid "On the hero of a BookOrbit book: Download (Queue with Wi-Fi off), Status and Manage Downloads for one not on the device; small Remove, Open In BookOrbit (or its Book Page) and Sync icons for one that is. Its settings: Button Size, Book Icon Opens."
-msgstr ""
+msgstr "BookOrbit புத்தகத்தின் ஹீரோவில்: சாதனத்தில் இல்லாததற்கு பதிவிறக்கு (Wi-Fi அணைப்பில் வரிசை), நிலை, பதிவிறக்கங்களை நிர்வகி; உள்ளதற்குச் சிறிய நீக்கு, BookOrbit-இல் திற (அல்லது அதன் புத்தகப் பக்கம்), ஒத்திசை சின்னங்கள். அதன் அமைப்புகள்: பொத்தான் அளவு, புத்தகச் சின்னம் திறப்பது."
 
 #: orbitshelf_menu.lua:1016 orbitshelf_menu.lua:1236 orbitshelf_setup.lua:222 orbitshelf_setup.lua:225
 msgid "Colour"
@@ -4761,7 +4920,7 @@ msgstr "நிறம்"
 
 #: orbitshelf_menu.lua:1017
 msgid "Colour on a colour screen: the pill buttons (Sync, Show, Book | Stats | All Time, Your Year, …), the popups' sections, the Book Page's boxes and this window, each in its own colour (or Solid's with Popup Style Solid), whatever the edge. Off: everything standard, no colours: plain pills (black with white words, white with black at night), sections outlined. The edge is still Popup Style's, and charts and rings keep their colours. Off by default."
-msgstr ""
+msgstr "நிறத் திரையில் நிறம்: மாத்திரைப் பொத்தான்கள் (ஒத்திசை, காட்டு, புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும், உங்கள் ஆண்டு, …), பாப்அப்களின் பிரிவுகள், புத்தகப் பக்கத்தின் பெட்டிகள், இந்தச் சாளரம், ஒவ்வொன்றும் அதன் சொந்த நிறத்தில் (அல்லது பாப்அப் பாணி ஒற்றை நிறத்தில் அதன் நிறம்), விளிம்பு எதுவானாலும். அணைப்பு: எல்லாம் நிலையானது, நிறம் இல்லை: எளிய மாத்திரைகள் (வெள்ளைச் சொற்களுடன் கருப்பு, இரவில் கருப்புச் சொற்களுடன் வெள்ளை), பிரிவுகள் கோட்டுடன். விளிம்பு இன்னும் பாப்அப் பாணியுடையது, வரைபடங்களும் வளையங்களும் தங்கள் நிறங்களை வைத்திருக்கும். இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1018 orbitshelf_setup.lua:280 orbitshelf_setup.lua:311
 msgid "Look"
@@ -4777,11 +4936,11 @@ msgstr "துடிப்பான"
 
 #: orbitshelf_menu.lua:1021
 msgid "The colours of OrbitShelf's popups, the stats page and its rings, and the Book Page on a colour screen: Vibrant (as before), Pastel, Ocean, Sunset, Forest, Kobo Mono, or Custom (tap any colour to change it). Grey screens stay grey."
-msgstr ""
+msgstr "நிறத் திரையில் OrbitShelf-இன் பாப்அப்கள், புள்ளிவிவரப் பக்கம் மற்றும் அதன் வளையங்கள், புத்தகப் பக்கம் ஆகியவற்றின் நிறங்கள்: Vibrant (முன்பு போல), Pastel, Ocean, Sunset, Forest, Kobo Mono, அல்லது தனிப்பயன் (மாற்ற எந்த நிறத்தையும் தட்டவும்). சாம்பல் திரைகள் சாம்பலாகவே இருக்கும்."
 
 #: orbitshelf_menu.lua:1029
 msgid "Popup Style: Solid · %1"
-msgstr ""
+msgstr "பாப்அப் பாணி: ஒற்றை நிறம் · %1"
 
 #: orbitshelf_menu.lua:1030
 msgid "Popup Style: %1"
@@ -4797,7 +4956,7 @@ msgstr "வழக்கமான"
 
 #: orbitshelf_menu.lua:1032
 msgid "How OrbitShelf's popups (More, Manage Downloads, X-Ray, a book's popup, the stats page's popups, Settings, …) look on a colour screen. Rainbow: an edge in the 8 colours, a rainbow grab bar and the colour line under the title. Solid: the edge, the grab bar, the colour line and every pill button in one colour you pick (Solid Colour). Standard: a plain edge, no colour line. Grey screens stay plain."
-msgstr ""
+msgstr "நிறத் திரையில் OrbitShelf-இன் பாப்அப்கள் (மேலும், பதிவிறக்கங்களை நிர்வகி, X-Ray, ஒரு புத்தகத்தின் பாப்அப், புள்ளிவிவரப் பக்கத்தின் பாப்அப்கள், அமைப்புகள், …) எப்படித் தெரியும். வானவில்: 8 நிறங்களில் விளிம்பு, வானவில் இழுப்புப் பட்டை, தலைப்பின் கீழ் நிறக் கோடு. ஒற்றை நிறம்: விளிம்பு, இழுப்புப் பட்டை, நிறக் கோடு, ஒவ்வொரு மாத்திரைப் பொத்தானும் நீங்கள் தேர்ந்தெடுக்கும் ஒரு நிறத்தில் (ஒற்றை நிறம்). நிலையானது: எளிய விளிம்பு, நிறக் கோடு இல்லை. சாம்பல் திரைகள் எளிமையாகவே இருக்கும்."
 
 #: orbitshelf_menu.lua:1034 orbitshelf_menu.lua:1240 orbitshelf_setup.lua:194 orbitshelf_setup.lua:280
 msgid "Solid"
@@ -4809,15 +4968,15 @@ msgstr "ஒற்றை நிறம்: %1"
 
 #: orbitshelf_menu.lua:1039
 msgid "Solid's colour, from the Colour Theme's 8."
-msgstr ""
+msgstr "ஒற்றை நிறத்தின் நிறம், நிறக் கருப்பொருளின் 8-இலிருந்து."
 
 #: orbitshelf_menu.lua:1066
 msgid "Genres: coming with Offline Library"
-msgstr ""
+msgstr "வகைகள்: இணையமில்லா நூலகத்துடன் வருகிறது"
 
 #: orbitshelf_menu.lua:1068
 msgid "Genres: building, %1 of %2"
-msgstr ""
+msgstr "வகைகள்: உருவாகிறது, %2-இல் %1"
 
 #: orbitshelf_menu.lua:1070
 msgid "Genres: ready"
@@ -4825,11 +4984,11 @@ msgstr "வகைகள்: தயார்"
 
 #: orbitshelf_menu.lua:1072
 msgid "Build Genres (%1 books)"
-msgstr ""
+msgstr "வகைகளை உருவாக்கு (%1 புத்தகங்கள்)"
 
 #: orbitshelf_menu.lua:1074
 msgid "BookOrbit doesn't send genres with its book lists, so each book's genres and tags are looked up once from its BookOrbit page, in the background (about 2 minutes for 130 books, Wi-Fi on). Books on the device use the genres in their own file. Wi-Fi off pauses it; it carries on when Wi-Fi is back. Afterwards only new or changed books are looked up. Offline Library does this too."
-msgstr ""
+msgstr "BookOrbit தன் புத்தகப் பட்டியல்களுடன் வகைகளை அனுப்புவதில்லை, அதனால் ஒவ்வொரு புத்தகத்தின் வகைகளும் குறிச்சொற்களும் அதன் BookOrbit பக்கத்திலிருந்து ஒருமுறை, பின்னணியில் தேடப்படும் (130 புத்தகங்களுக்குச் சுமார் 2 நிமிடம், Wi-Fi இயக்கத்தில்). சாதனத்திலுள்ள புத்தகங்கள் தங்கள் சொந்தக் கோப்பிலுள்ள வகைகளைப் பயன்படுத்தும். Wi-Fi அணைத்தால் இடைநிற்கும்; Wi-Fi திரும்பியதும் தொடரும். பின்னர் புதிய அல்லது மாறிய புத்தகங்கள் மட்டுமே தேடப்படும். இணையமில்லா நூலகமும் இதைச் செய்யும்."
 
 #: orbitshelf_menu.lua:1080
 msgid "Rebuild Genres"
@@ -4837,7 +4996,7 @@ msgstr "வகைகளை மீண்டும் உருவாக்கு"
 
 #: orbitshelf_menu.lua:1081
 msgid "Forgets the saved genres and looks every book up again. Use it after changing genres or tags in BookOrbit for many books at once."
-msgstr ""
+msgstr "சேமித்த வகைகளை மறந்து ஒவ்வொரு புத்தகத்தையும் மீண்டும் தேடும். BookOrbit-இல் பல புத்தகங்களுக்கு ஒரே நேரத்தில் வகைகளையோ குறிச்சொற்களையோ மாற்றிய பின் பயன்படுத்தவும்."
 
 #: orbitshelf_menu.lua:1086
 msgid ""
@@ -4845,6 +5004,9 @@ msgid ""
 "\n"
 "Every book's genres are looked up again, in the background."
 msgstr ""
+"வகைகளை மீண்டும் உருவாக்கவா?\n"
+"\n"
+"ஒவ்வொரு புத்தகத்தின் வகைகளும் பின்னணியில் மீண்டும் தேடப்படும்."
 
 #: orbitshelf_menu.lua:1087
 msgid "Rebuild"
@@ -4856,7 +5018,7 @@ msgstr "இணையமில்லா"
 
 #: orbitshelf_menu.lua:1108
 msgid "Return To: Bookshelf's Choice"
-msgstr ""
+msgstr "திரும்பு: Bookshelf-இன் தேர்வு"
 
 #: orbitshelf_menu.lua:1109
 msgid "Return To: %1"
@@ -4864,19 +5026,19 @@ msgstr "திரும்பும் இடம்: %1"
 
 #: orbitshelf_menu.lua:1111
 msgid "Which shelf Bookshelf shows when it opens or when you close a book. Bookshelf's Choice keeps whatever shelf you were on (Bookshelf's own behaviour); pick a shelf to always come back to it."
-msgstr ""
+msgstr "Bookshelf திறக்கும்போது அல்லது நீங்கள் புத்தகத்தை மூடும்போது எந்த அலமாரியைக் காட்டும். Bookshelf-இன் தேர்வு நீங்கள் இருந்த அலமாரியை வைத்திருக்கும் (Bookshelf-இன் சொந்த நடத்தை); எப்போதும் ஒரு அலமாரிக்குத் திரும்ப அதைத் தேர்ந்தெடுக்கவும்."
 
 #: orbitshelf_menu.lua:1115
 msgid "Bookshelf's Choice (last shelf)"
-msgstr ""
+msgstr "Bookshelf-இன் தேர்வு (கடைசி அலமாரி)"
 
 #: orbitshelf_menu.lua:1140
 msgid "Rewrite Stock Series / Authors / Genres"
-msgstr ""
+msgstr "இயல்புத் தொடர்கள் / ஆசிரியர்கள் / வகைகளை மாற்றியெழுது"
 
 #: orbitshelf_menu.lua:1141
 msgid "Points Bookshelf's own Series, Authors, Genres, Recent and Latest chips at BookOrbit. Off puts the stock chips back."
-msgstr ""
+msgstr "Bookshelf-இன் சொந்தத் தொடர்கள், ஆசிரியர்கள், வகைகள், சமீபத்தியவை, புதியவை சில்லுகளை BookOrbit-க்குத் திருப்பும். அணைத்தால் இயல்புச் சில்லுகள் திரும்பும்."
 
 #: orbitshelf_menu.lua:1147
 msgid "Search BookOrbit"
@@ -4884,15 +5046,15 @@ msgstr "BookOrbit-இல் தேடு"
 
 #: orbitshelf_menu.lua:1148
 msgid "Bookshelf's search looks in your BookOrbit library instead of the books on the device. Results open like a folder; back returns to where you were. With Wi-Fi off it searches the saved library list (title, author, series, genres). Off by default."
-msgstr ""
+msgstr "Bookshelf-இன் தேடல் சாதனத்திலுள்ள புத்தகங்களுக்குப் பதிலாக உங்கள் BookOrbit நூலகத்தில் தேடும். முடிவுகள் ஒரு கோப்புறை போலத் திறக்கும்; பின் நீங்கள் இருந்த இடத்துக்குத் திரும்பும். Wi-Fi அணைப்பில் சேமித்த நூலகப் பட்டியலில் தேடும் (தலைப்பு, ஆசிரியர், தொடர், வகைகள்). இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1150
 msgid "Use BookOrbit In Bookshelf"
-msgstr ""
+msgstr "Bookshelf-இல் BookOrbit-ஐப் பயன்படுத்து"
 
 #: orbitshelf_menu.lua:1151
 msgid "Adds a BookOrbit shelf source to Bookshelf: Library, Recently added, Recently read, Series, Authors, Genres, Queue and Collections, books not on the device included."
-msgstr ""
+msgstr "Bookshelf-க்கு ஒரு BookOrbit அலமாரி மூலத்தைச் சேர்க்கும்: நூலகம், சமீபத்தில் சேர்த்தவை, சமீபத்தில் வாசித்தவை, தொடர்கள், ஆசிரியர்கள், வகைகள், வரிசை, தொகுப்புகள், சாதனத்தில் இல்லாத புத்தகங்கள் உட்பட."
 
 #: orbitshelf_menu.lua:1163 orbitshelf_setup.lua:81
 msgid "Use BookOrbit"
@@ -4904,14 +5066,17 @@ msgid ""
 "\n"
 "Off: nothing from BookOrbit shows (its shelves, Sync / Link / Download, the BookOrbit side of Stats / All Time / Your Year, BookOrbit's own cards, these settings) and nothing waits on Wi-Fi for it. What it saved stays on the device; on again, everything is back as you had it."
 msgstr ""
+"BookOrbit இல்லாமலும் எல்லாம் அப்படியே இயங்கும். புள்ளிவிவரமும் எல்லாக் காலமும் இணையமில்லாதது போல இந்த Kobo-இல் உள்ளதைப் பயன்படுத்தும். புத்தகப் பக்கம், X-Ray, Glimpse, ShelfSync, Bookshelf மாறாது.\n"
+"\n"
+"அணைப்பு: BookOrbit-இலிருந்து எதுவும் தெரியாது (அதன் அலமாரிகள், ஒத்திசை / இணை / பதிவிறக்கு, புள்ளிவிவரம் / எல்லாக் காலமும் / உங்கள் ஆண்டு-இன் BookOrbit பக்கம், BookOrbit-இன் சொந்த அட்டைகள், இந்த அமைப்புகள்), அதற்காக எதுவும் Wi-Fi-க்குக் காத்திருக்காது. அது சேமித்தவை சாதனத்தில் இருக்கும்; மீண்டும் இயக்கினால், எல்லாம் நீங்கள் வைத்திருந்தபடியே திரும்பும்."
 
 #: orbitshelf_menu.lua:1176
 msgid "Translation Diagnostics"
-msgstr ""
+msgstr "மொழிபெயர்ப்புக் கண்டறிதல்"
 
 #: orbitshelf_menu.lua:1177
-msgid "For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
-msgstr ""
+msgid "For translators: writes koreader/settings/orbitshelf/logs/translations.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
+msgstr "மொழிபெயர்ப்பாளர்களுக்கு: koreader/settings/orbitshelf/logs/translations.log-ஐ எழுதும், ஒவ்வொரு வரியும் முதல் முறை தெரியும்போது: OK (மொழிபெயர்க்கப்பட்டது), MISSING (மொழிபெயர்ப்பு இல்லை, ஆங்கிலத்தில் தெரியும்), SAME (ஆங்கிலம் போலவே), BROKEN (ஒரு %1 விடுபட்டது அல்லது கூடுதல்) அல்லது CUT (அதன் இடத்துக்கு மிக நீளம்), அது தெரிந்த இடத்துடன். OrbitShelf-இன் ஆங்கில வரிகள் மட்டுமே அதில் செல்லும், புத்தகத் தலைப்புகளோ பெயர்களோ ஒருபோதும் இல்லை. மொழிபெயர்ப்பைச் சரிசெய்ய அதை அனுப்பவும். 3 நாட்களுக்குப் பின் தானாக அணையும். இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1183
 msgid "Diagnostics"
@@ -4919,7 +5084,7 @@ msgstr "கண்டறிதல்"
 
 #: orbitshelf_menu.lua:1184
 msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
-msgstr ""
+msgstr "சிக்கல் தீர்க்க: OrbitShelf செய்வதை (அலமாரி ஏற்றங்கள், அட்டைகள், பதிவிறக்கங்கள், ஹீரோ, நேரங்கள், ஒவ்வொரு பக்கமும் எடுக்கும் நேரம்) crash.log-இல் \"orbitshelf diag\" என்ற குறியுடன் எழுதும், ஒவ்வொரு தொடக்கத்துக்கும் அல்லது இயக்கியதற்கும் பின் 30 நிமிடங்கள். 3 நாட்களுக்குப் பின் தானாக அணையும். பிழைகள் எப்படியும் crash.log-க்குச் செல்லும். வாசிப்புப் புள்ளிவிவரத்துக்கான ஒவ்வொரு BookOrbit தேடலையும் (என்ன கேட்கப்பட்டது, எவ்வளவு வந்தது) மற்றும் உங்கள் ஆண்டு அலமாரித் தட்டல்களையும் பதிவு செய்யும். இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1190
 msgid "Get Setup"
@@ -4927,7 +5092,7 @@ msgstr "அமைவு"
 
 #: orbitshelf_menu.lua:1191
 msgid "The setup walk-through again: each page shows what a part of OrbitShelf does, with its switches. Nothing changes unless you pick it."
-msgstr ""
+msgstr "மீண்டும் அமைவு வழிகாட்டி: ஒவ்வொரு பக்கமும் OrbitShelf-இன் ஒரு பகுதி என்ன செய்கிறது என்பதை அதன் சுவிட்சுகளுடன் காட்டும். நீங்கள் தேர்ந்தெடுக்காதவரை எதுவும் மாறாது."
 
 #: orbitshelf_menu.lua:1196
 msgid "Advanced"
@@ -4939,19 +5104,19 @@ msgstr "இயக்கு"
 
 #: orbitshelf_menu.lua:1232
 msgid "Hold A Book Opens"
-msgstr ""
+msgstr "புத்தகத்தைப் பிடித்தால் திறப்பது"
 
 #: orbitshelf_menu.lua:1232
 msgid "What holding a book that isn't on this device opens"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத புத்தகத்தைப் பிடித்தால் திறப்பது"
 
 #: orbitshelf_menu.lua:1235
 msgid "Book | Stats | All Time on the Book Page"
-msgstr ""
+msgstr "புத்தகப் பக்கத்தில் புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும்"
 
 #: orbitshelf_menu.lua:1236
 msgid "Buttons, popup sections, the Book Page's boxes and Settings in colour"
-msgstr ""
+msgstr "பொத்தான்கள், பாப்அப் பிரிவுகள், புத்தகப் பக்கத்தின் பெட்டிகள், அமைப்புகள் நிறத்தில்"
 
 #: orbitshelf_menu.lua:1237 orbitshelf_setup.lua:193
 msgid "Popup Style"
@@ -4963,15 +5128,15 @@ msgstr "பாப்அப்களின் விளிம்பு"
 
 #: orbitshelf_menu.lua:1241
 msgid "A small mark on covers of books not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத புத்தகங்களின் அட்டைகளில் ஒரு சிறிய குறி"
 
 #: orbitshelf_menu.lua:1245
 msgid "Download / Open In BookOrbit on the hero, small icons for books on the device"
-msgstr ""
+msgstr "ஹீரோவில் பதிவிறக்கு / BookOrbit-இல் திற, சாதனத்திலுள்ள புத்தகங்களுக்குச் சிறிய சின்னங்கள்"
 
 #: orbitshelf_menu.lua:1249
 msgid "Your SimpleUI critter at the bottom of the shelf"
-msgstr ""
+msgstr "அலமாரியின் கீழே உங்கள் SimpleUI செல்லப்பிராணி"
 
 #: orbitshelf_menu.lua:1274
 msgid "Done"
@@ -4983,11 +5148,11 @@ msgstr "OrbitShelf %1"
 
 #: orbitshelf_menu.lua:1277
 msgid "Nothing changes unless you pick it. All in Settings too."
-msgstr ""
+msgstr "நீங்கள் தேர்ந்தெடுக்காதவரை எதுவும் மாறாது. எல்லாம் அமைப்புகளிலும் உள்ளன."
 
 #: orbitshelf_menu.lua:1311
 msgid "New in 2.2: Reading Stats (Book | Stats | All Time at the top of the Book Page: turn it on in Settings › Books › Book Page: Reading Stats if it's off), Your Year, a Settings window, and Look › Colour, Colour Theme, Popup Style and Screen Flashes. Help › What's New has the rest."
-msgstr ""
+msgstr "2.2-இல் புதியவை: வாசிப்புப் புள்ளிவிவரம் (புத்தகப் பக்கத்தின் மேலே புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும்: அணைப்பில் இருந்தால் அமைப்புகள் › புத்தகங்கள் › புத்தகப் பக்கம்: வாசிப்புப் புள்ளிவிவரம் என்பதில் இயக்கவும்), உங்கள் ஆண்டு, ஒரு அமைப்புகள் சாளரம், மற்றும் தோற்றம் › நிறம், நிறக் கருப்பொருள், பாப்அப் பாணி, திரை மினுக்கல். உதவி › புதியவை-இல் மீதமுள்ளவை."
 
 #: orbitshelf_menu.lua:1329
 msgid "OrbitShelf 2.2"
@@ -5007,19 +5172,19 @@ msgstr "OrbitShelf 2.0"
 
 #: orbitshelf_menu.lua:1338
 msgid "New: the Book Page (hold a book), the Queue (downloads and statuses wait for Wi-Fi), the Up Next shelf, status on covers, Remove Finished Books, and Help at the bottom of Tools › OrbitShelf."
-msgstr ""
+msgstr "புதியவை: புத்தகப் பக்கம் (ஒரு புத்தகத்தைப் பிடிக்கவும்), வரிசை (பதிவிறக்கங்களும் நிலைகளும் Wi-Fi-க்காகக் காத்திருக்கும்), அடுத்து வருவது அலமாரி, அட்டைகளில் நிலை, முடிந்த புத்தகங்களை நீக்கு, கருவிகள் › OrbitShelf-இன் கீழே உதவி."
 
 #: orbitshelf_menu.lua:1339
 msgid "Tools › OrbitShelf now has Shelves, Books, Downloads, Look, Offline, Footer, Advanced and Help."
-msgstr ""
+msgstr "கருவிகள் › OrbitShelf-இல் இப்போது அலமாரிகள், புத்தகங்கள், பதிவிறக்கங்கள், தோற்றம், இணையமில்லா, அடிக்குறிப்பு, மேம்பட்டவை, உதவி உள்ளன."
 
 #: orbitshelf_menu.lua:1340
 msgid "Always there now: Add To Collection, Reading Status and Bulk Download / Remove (under More… in a book's menu, and on the Book Page)."
-msgstr ""
+msgstr "இப்போது எப்போதும் இருப்பவை: தொகுப்பில் சேர், வாசிப்பு நிலை, மொத்தப் பதிவிறக்கம் / நீக்கம் (ஒரு புத்தகத்தின் பட்டியலில் மேலும்… கீழ், மற்றும் புத்தகப் பக்கத்தில்)."
 
 #: orbitshelf_menu.lua:1341
 msgid "Single choices now, set from what you had:"
-msgstr ""
+msgstr "இப்போது ஒற்றைத் தேர்வுகள், நீங்கள் வைத்திருந்ததிலிருந்து அமைக்கப்பட்டவை:"
 
 #: orbitshelf_menu.lua:1342
 msgid "• Flash: %1"
@@ -5027,7 +5192,7 @@ msgstr "• ஒளிர்வு: %1"
 
 #: orbitshelf_menu.lua:1343
 msgid "• Hero Buttons: %1"
-msgstr ""
+msgstr "• ஹீரோ பொத்தான்கள்: %1"
 
 #: orbitshelf_menu.lua:1344
 msgid "• Close X: %1"
@@ -5035,15 +5200,15 @@ msgstr "• மூடு X: %1"
 
 #: orbitshelf_menu.lua:1345
 msgid "• Home Button: %1"
-msgstr ""
+msgstr "• முகப்புப் பொத்தான்: %1"
 
 #: orbitshelf_menu.lua:1346
 msgid "• Next Book In Series: %1"
-msgstr ""
+msgstr "• தொடரின் அடுத்த புத்தகம்: %1"
 
 #: orbitshelf_menu.lua:1348
 msgid "Nothing you set was changed."
-msgstr ""
+msgstr "நீங்கள் அமைத்த எதுவும் மாற்றப்படவில்லை."
 
 #: orbitshelf_queue.lua:150
 msgid "1 waiting"
@@ -5055,39 +5220,39 @@ msgstr "%1 காத்திருக்கின்றன"
 
 #: orbitshelf_queue.lua:159
 msgid "Already queued: %1"
-msgstr ""
+msgstr "ஏற்கெனவே வரிசையில்: %1"
 
 #: orbitshelf_queue.lua:163
 msgid "Already on the device"
-msgstr ""
+msgstr "ஏற்கெனவே சாதனத்தில் உள்ளது"
 
 #: orbitshelf_queue.lua:172
 msgid "Queued %1 · downloads on Wi-Fi · %2"
-msgstr ""
+msgstr "%1 வரிசையில் · Wi-Fi-இல் பதிவிறங்கும் · %2"
 
 #: orbitshelf_queue.lua:200
 msgid "%1 · sent on Wi-Fi"
-msgstr ""
+msgstr "%1 · Wi-Fi-இல் அனுப்பப்படும்"
 
 #: orbitshelf_queue.lua:214
 msgid "Removed from the queue: %1"
-msgstr ""
+msgstr "வரிசையிலிருந்து நீக்கப்பட்டது: %1"
 
 #: orbitshelf_queue.lua:236
 msgid "Not sending %1: %2"
-msgstr ""
+msgstr "%1 அனுப்பப்படவில்லை: %2"
 
 #: orbitshelf_queue.lua:259
 msgid "Next in the queue: %1"
-msgstr ""
+msgstr "வரிசையில் அடுத்தது: %1"
 
 #: orbitshelf_queue.lua:328
 msgid "1 book downloaded"
-msgstr ""
+msgstr "1 புத்தகம் பதிவிறக்கப்பட்டது"
 
 #: orbitshelf_queue.lua:328
 msgid "%1 books downloaded"
-msgstr ""
+msgstr "%1 புத்தகங்கள் பதிவிறக்கப்பட்டன"
 
 #: orbitshelf_queue.lua:329
 msgid "1 status sent"
@@ -5111,23 +5276,23 @@ msgstr "வரிசை: "
 
 #: orbitshelf_queue.lua:357
 msgid "Queue: downloading %1 (%2 more)"
-msgstr ""
+msgstr "வரிசை: %1 பதிவிறங்குகிறது (இன்னும் %2)"
 
 #: orbitshelf_queue.lua:433
 msgid "The queue is already running"
-msgstr ""
+msgstr "வரிசை ஏற்கெனவே இயங்குகிறது"
 
 #: orbitshelf_queue.lua:438
 msgid "The queue is empty"
-msgstr ""
+msgstr "வரிசை காலியாக உள்ளது"
 
 #: orbitshelf_queue.lua:442
 msgid "Turn on Wi-Fi to run the queue"
-msgstr ""
+msgstr "வரிசையை இயக்க Wi-Fi-ஐ இயக்கவும்"
 
 #: orbitshelf_queue.lua:446
 msgid "Bulk Download is running; the queue runs after it"
-msgstr ""
+msgstr "மொத்தப் பதிவிறக்கம் இயங்குகிறது; அதன் பின் வரிசை இயங்கும்"
 
 #: orbitshelf_queue.lua:484
 msgid "Queue: Empty"
@@ -5139,11 +5304,11 @@ msgstr "வரிசை: %1"
 
 #: orbitshelf_queue.lua:489
 msgid "Download Queue Now"
-msgstr ""
+msgstr "வரிசையை இப்போது பதிவிறக்கு"
 
 #: orbitshelf_queue.lua:490
 msgid "Runs the queue now (Wi-Fi on): saved reading statuses first, then the books one at a time. It also runs by itself a little after Wi-Fi connects."
-msgstr ""
+msgstr "வரிசையை இப்போது இயக்கும் (Wi-Fi இயக்கத்தில்): முதலில் சேமித்த வாசிப்பு நிலைகள், பின் புத்தகங்கள் ஒவ்வொன்றாக. Wi-Fi இணைந்து சற்று நேரத்தில் அதுவாகவும் இயங்கும்."
 
 #: orbitshelf_queue.lua:525
 msgid "Status: %1 · %2"
@@ -5151,7 +5316,7 @@ msgstr "நிலை: %1 · %2"
 
 #: orbitshelf_queue.lua:529
 msgid "Don't send \"%1\" for %2?"
-msgstr ""
+msgstr "%2-க்கு \"%1\"-ஐ அனுப்ப வேண்டாமா?"
 
 #: orbitshelf_queue.lua:541
 msgid "Clear Queue…"
@@ -5159,7 +5324,7 @@ msgstr "வரிசையை அழி…"
 
 #: orbitshelf_queue.lua:545
 msgid "Remove everything from the queue? Nothing is downloaded or sent."
-msgstr ""
+msgstr "வரிசையிலிருந்து அனைத்தையும் நீக்கவா? எதுவும் பதிவிறக்கப்படாது, அனுப்பப்படாது."
 
 #: orbitshelf_queue.lua:546
 msgid "Clear"
@@ -5167,7 +5332,7 @@ msgstr "அழி"
 
 #: orbitshelf_queue.lua:556
 msgid "With Wi-Fi off, Download and Reading Status… go into this queue instead of asking to turn Wi-Fi on. It runs by itself a little after Wi-Fi connects: statuses first, then the books one at a time, each checked for space. Sleep or Wi-Fi off stops it; the next connect carries on. A queued book shows a clock on its cover. Add a BookOrbit · Queue shelf in Bookshelf to see the books waiting to download. A waiting status can be dropped here, or with Don't Send in the book's Reading Status."
-msgstr ""
+msgstr "Wi-Fi அணைப்பில், பதிவிறக்கு மற்றும் வாசிப்பு நிலை… Wi-Fi-ஐ இயக்கக் கேட்பதற்குப் பதிலாக இந்த வரிசைக்குச் செல்லும். Wi-Fi இணைந்து சற்று நேரத்தில் அதுவாகவே இயங்கும்: முதலில் நிலைகள், பின் புத்தகங்கள் ஒவ்வொன்றாக, ஒவ்வொன்றுக்கும் இடம் சரிபார்க்கப்படும். உறக்கம் அல்லது Wi-Fi அணைப்பு அதை நிறுத்தும்; அடுத்த இணைப்பில் தொடரும். வரிசையிலுள்ள புத்தகத்தின் அட்டையில் கடிகாரம் தெரியும். பதிவிறக்கக் காத்திருக்கும் புத்தகங்களைக் காண Bookshelf-இல் BookOrbit · வரிசை அலமாரியைச் சேர்க்கவும். காத்திருக்கும் நிலையை இங்கே கைவிடலாம், அல்லது புத்தகத்தின் வாசிப்பு நிலையில் அனுப்ப வேண்டாம் மூலம்."
 
 #: orbitshelf_rings.lua:424 orbitshelf_rings.lua:719
 msgid "done"
@@ -5183,7 +5348,7 @@ msgstr "%1 கேட்டது"
 
 #: orbitshelf_rings.lua:591
 msgid "%1p"
-msgstr ""
+msgstr "%1ப"
 
 #: orbitshelf_rings.lua:593
 msgid "you're here"
@@ -5235,7 +5400,7 @@ msgstr "இந்த மாதம் %1"
 
 #: orbitshelf_rings.lua:725
 msgid "%1 read · %2 listened"
-msgstr ""
+msgstr "%1 வாசித்தது · %2 கேட்டது"
 
 #: orbitshelf_rings.lua:727
 msgid "done ~ %1"
@@ -5243,11 +5408,11 @@ msgstr "முடிவு ~ %1"
 
 #: orbitshelf_rings.lua:755
 msgid "bar: time that week"
-msgstr ""
+msgstr "பட்டை: அந்த வாரத்தின் நேரம்"
 
 #: orbitshelf_rings.lua:755
 msgid "bar: time that day"
-msgstr ""
+msgstr "பட்டை: அந்த நாளின் நேரம்"
 
 #: orbitshelf_rings.lua:755
 msgid "cuts: sittings"
@@ -5259,7 +5424,7 @@ msgstr "○ தவறியது"
 
 #: orbitshelf_rings.lua:756
 msgid "striped: listened"
-msgstr ""
+msgstr "கோடிட்டது: கேட்டது"
 
 #: orbitshelf_rings.lua:757
 msgid "★ best day"
@@ -5267,7 +5432,7 @@ msgstr "★ சிறந்த நாள்"
 
 #: orbitshelf_rings.lua:758 orbitshelf_stats.lua:2026 orbitshelf_stats.lua:2210
 msgid "flag: likely finish"
-msgstr ""
+msgstr "கொடி: முடியக்கூடிய நாள்"
 
 #: orbitshelf_rings.lua:776
 msgid "This Read"
@@ -5291,7 +5456,7 @@ msgstr "கடந்ததை விட"
 
 #: orbitshelf_rings.lua:800 orbitshelf_stats.lua:2218
 msgid "nothing last week"
-msgstr ""
+msgstr "கடந்த வாரம் எதுவுமில்லை"
 
 #: orbitshelf_rings.lua:802 orbitshelf_rings.lua:1727
 msgid "STREAK"
@@ -5319,15 +5484,15 @@ msgstr "%1 கேட்டது"
 
 #: orbitshelf_rings.lua:812
 msgid "Chapters this read"
-msgstr ""
+msgstr "இந்த வாசிப்பின் அத்தியாயங்கள்"
 
 #: orbitshelf_rings.lua:812
 msgid "Chapters this month"
-msgstr ""
+msgstr "இந்த மாதத்தின் அத்தியாயங்கள்"
 
 #: orbitshelf_rings.lua:1159
 msgid "Loading your year from BookOrbit…"
-msgstr ""
+msgstr "BookOrbit-இலிருந்து உங்கள் ஆண்டு ஏற்றப்படுகிறது…"
 
 #: orbitshelf_rings.lua:1463
 msgid "mornings"
@@ -5371,11 +5536,11 @@ msgstr "சிறந்த நாள்: %1"
 
 #: orbitshelf_rings.lua:1548
 msgid "Longest sitting: %1"
-msgstr ""
+msgstr "நீண்ட அமர்வு: %1"
 
 #: orbitshelf_rings.lua:1555
 msgid "When you read it · on this device"
-msgstr ""
+msgstr "நீங்கள் இதை வாசிக்கும் நேரம் · இந்தச் சாதனத்தில்"
 
 #: orbitshelf_rings.lua:1555
 msgid "When you read it"
@@ -5395,19 +5560,19 @@ msgstr "உங்கள் %1 புத்தகங்கள்"
 
 #: orbitshelf_rings.lua:1609
 msgid "%1 books · %2 finished · %3"
-msgstr ""
+msgstr "%1 புத்தகங்கள் · %2 முடிந்தன · %3"
 
 #: orbitshelf_rings.lua:1694
 msgid "bar: your time that day, in the book's colour"
-msgstr ""
+msgstr "பட்டை: அந்த நாள் உங்கள் நேரம், புத்தகத்தின் நிறத்தில்"
 
 #: orbitshelf_rings.lua:1694
 msgid "dot: a book finished"
-msgstr ""
+msgstr "புள்ளி: முடிந்த ஒரு புத்தகம்"
 
 #: orbitshelf_rings.lua:1695
 msgid "grey: books not finished yet"
-msgstr ""
+msgstr "சாம்பல்: இன்னும் முடியாத புத்தகங்கள்"
 
 #: orbitshelf_rings.lua:1731
 msgid "in a row"
@@ -5427,19 +5592,19 @@ msgstr "உங்கள் %1 அலமாரி"
 
 #: orbitshelf_rings.lua:1820
 msgid "1 more not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத இன்னும் 1"
 
 #: orbitshelf_rings.lua:1820
 msgid "%1 more not on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் இல்லாத இன்னும் %1"
 
 #: orbitshelf_rings.lua:1825
 msgid "Every book this year · %1  ›"
-msgstr ""
+msgstr "இந்த ஆண்டின் ஒவ்வொரு புத்தகமும் · %1  ›"
 
 #: orbitshelf_rings.lua:1835 orbitshelf_stats.lua:3247
 msgid "from BookOrbit · as of %1"
-msgstr ""
+msgstr "BookOrbit-இலிருந்து · %1 நிலவரப்படி"
 
 #: orbitshelf_rings.lua:1854
 msgid "%1 · DAY %2"
@@ -5467,15 +5632,15 @@ msgstr "அமைப்புகள் · %1"
 
 #: orbitshelf_setup.lua:16
 msgid "Everything works the same without BookOrbit. Stats and All Time use what's on this Kobo, like offline. Book Page, X-Ray, Glimpse, ShelfSync and Bookshelf don't change."
-msgstr ""
+msgstr "BookOrbit இல்லாமலும் எல்லாம் அப்படியே இயங்கும். புள்ளிவிவரமும் எல்லாக் காலமும் இணையமில்லாதது போல இந்த Kobo-இல் உள்ளதைப் பயன்படுத்தும். புத்தகப் பக்கம், X-Ray, Glimpse, ShelfSync, Bookshelf மாறாது."
 
 #: orbitshelf_setup.lua:76
 msgid "BookOrbit isn't installed"
-msgstr ""
+msgstr "BookOrbit நிறுவப்படவில்லை"
 
 #: orbitshelf_setup.lua:77
 msgid "OrbitShelf runs on this Kobo only. Install BookOrbit later and turn it on in Settings › Advanced."
-msgstr ""
+msgstr "OrbitShelf இந்த Kobo-இல் மட்டும் இயங்குகிறது. பின்னர் BookOrbit-ஐ நிறுவி அமைப்புகள் › மேம்பட்டவை-இல் இயக்கவும்."
 
 #: orbitshelf_setup.lua:78 orbitshelf_setup.lua:119
 msgid "All good"
@@ -5483,11 +5648,11 @@ msgstr "எல்லாம் சரி"
 
 #: orbitshelf_setup.lua:81
 msgid "Off: this Kobo only. Nothing from BookOrbit shows, and nothing waits on Wi-Fi for it."
-msgstr ""
+msgstr "அணைப்பு: இந்த Kobo மட்டும். BookOrbit-இலிருந்து எதுவும் தெரியாது, அதற்காக எதுவும் Wi-Fi-க்குக் காத்திருக்காது."
 
 #: orbitshelf_setup.lua:89
 msgid "Not signed in yet. Sign in to see your library."
-msgstr ""
+msgstr "இன்னும் உள்நுழையவில்லை. உங்கள் நூலகத்தைக் காண உள்நுழையவும்."
 
 #: orbitshelf_setup.lua:90
 msgid "Sign in…"
@@ -5499,23 +5664,23 @@ msgstr "உள்நுழைந்தீர்கள்."
 
 #: orbitshelf_setup.lua:99
 msgid "API key active ✓  Your stats from BookOrbit, Your Year and Add To Collection are ready."
-msgstr ""
+msgstr "API சாவி இயக்கத்தில் ✓  BookOrbit-இலிருந்து உங்கள் புள்ளிவிவரம், உங்கள் ஆண்டு, தொகுப்பில் சேர் தயார்."
 
 #: orbitshelf_setup.lua:101
 msgid "API key: not set yet. It's for BookOrbit's stats, Your Year and Add To Collection:"
-msgstr ""
+msgstr "API சாவி: இன்னும் அமைக்கப்படவில்லை. இது BookOrbit-இன் புள்ளிவிவரம், உங்கள் ஆண்டு, தொகுப்பில் சேர் ஆகியவற்றுக்கு:"
 
 #: orbitshelf_setup.lua:102
 msgid "1. BookOrbit's website: Settings › You › API keys › New key (Read and write)."
-msgstr ""
+msgstr "1. BookOrbit-இன் இணையதளம்: Settings › You › API keys › New key (Read and write)."
 
 #: orbitshelf_setup.lua:103
 msgid "2. Create Key File, plug in the Kobo, paste the key into koreader/orbitshelf_api_key.txt."
-msgstr ""
+msgstr "2. சாவிக் கோப்பை உருவாக்கு, Kobo-ஐ இணைத்து, சாவியை koreader/orbitshelf_api_key.txt-இல் ஒட்டவும்."
 
 #: orbitshelf_setup.lua:104
 msgid "3. Unplug, then Set API Key (the file is read and deleted)."
-msgstr ""
+msgstr "3. இணைப்பைத் துண்டித்து, பின் API சாவியை அமை (கோப்பு படிக்கப்பட்டு நீக்கப்படும்)."
 
 #: orbitshelf_setup.lua:106
 msgid "Create Key File"
@@ -5527,15 +5692,15 @@ msgstr "API சாவியை அமை"
 
 #: orbitshelf_setup.lua:114
 msgid "Account and API key"
-msgstr ""
+msgstr "கணக்கும் API சாவியும்"
 
 #: orbitshelf_setup.lua:116
 msgid "BookOrbit shelves in Bookshelf"
-msgstr ""
+msgstr "Bookshelf-இல் BookOrbit அலமாரிகள்"
 
 #: orbitshelf_setup.lua:116
 msgid "Recent, Authors, Series, Genres and your saved lists, books not on this Kobo too."
-msgstr ""
+msgstr "சமீபத்தியவை, ஆசிரியர்கள், தொடர்கள், வகைகள், உங்கள் சேமித்த பட்டியல்கள், இந்த Kobo-இல் இல்லாத புத்தகங்களும்."
 
 #: orbitshelf_setup.lua:126 orbitshelf_setup.lua:159 orbitshelf_setup.lua:177
 msgid "What it does"
@@ -5543,27 +5708,27 @@ msgstr "இது என்ன செய்யும்"
 
 #: orbitshelf_setup.lua:127
 msgid "Hold a book: its own page with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author."
-msgstr ""
+msgstr "ஒரு புத்தகத்தைப் பிடிக்கவும்: அட்டை, நீங்கள் உள்ள இடம், வாசிப்புப் புள்ளிவிவரம், X-Ray, Glimpse, தொடர், ஆசிரியரின் மேலும் சிலவுடன் அதன் சொந்தப் பக்கம்."
 
 #: orbitshelf_setup.lua:128
 msgid "The heart of OrbitShelf: hold a book for its own page, with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author."
-msgstr ""
+msgstr "OrbitShelf-இன் இதயம்: அட்டை, நீங்கள் உள்ள இடம், வாசிப்புப் புள்ளிவிவரம், X-Ray, Glimpse, தொடர், ஆசிரியரின் மேலும் சிலவுடன் அதன் சொந்தப் பக்கத்துக்கு ஒரு புத்தகத்தைப் பிடிக்கவும்."
 
 #: orbitshelf_setup.lua:129
 msgid "Reading Stats on the Book Page"
-msgstr ""
+msgstr "புத்தகப் பக்கத்தில் வாசிப்புப் புள்ளிவிவரம்"
 
 #: orbitshelf_setup.lua:129
 msgid "Book | Stats | All Time at the top of the Book Page."
-msgstr ""
+msgstr "புத்தகப் பக்கத்தின் மேலே புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும்."
 
 #: orbitshelf_setup.lua:132
 msgid "Book Page in the book menu"
-msgstr ""
+msgstr "புத்தகப் பட்டியலில் புத்தகப் பக்கம்"
 
 #: orbitshelf_setup.lua:132
 msgid "Bottom: under KOReader's buttons (as now). Top: the first row. Hold: holding a book opens the Book Page (KOReader's menu is a button on it)."
-msgstr ""
+msgstr "கீழே: KOReader-இன் பொத்தான்களுக்குக் கீழ் (இப்போது போல). மேலே: முதல் வரிசை. பிடி: புத்தகத்தைப் பிடித்தால் புத்தகப் பக்கம் திறக்கும் (KOReader-இன் பட்டியல் அதில் ஒரு பொத்தான்)."
 
 #: orbitshelf_setup.lua:133
 msgid "Bottom"
@@ -5579,11 +5744,11 @@ msgstr "அழுத்திப் பிடி"
 
 #: orbitshelf_setup.lua:136
 msgid "CyberUI"
-msgstr ""
+msgstr "CyberUI"
 
 #: orbitshelf_setup.lua:136
 msgid "A Book Page button in CyberUI's hold sheet, or holding a book opens the Book Page."
-msgstr ""
+msgstr "CyberUI-இன் பிடிப்புத் தாளில் ஒரு புத்தகப் பக்கப் பொத்தான், அல்லது புத்தகத்தைப் பிடித்தால் புத்தகப் பக்கம் திறக்கும்."
 
 #: orbitshelf_setup.lua:137
 msgid "Button"
@@ -5591,11 +5756,11 @@ msgstr "பொத்தான்"
 
 #: orbitshelf_setup.lua:140
 msgid "Aleph"
-msgstr ""
+msgstr "Aleph"
 
 #: orbitshelf_setup.lua:140
 msgid "Keep Aleph's book page with a Book Page ⇄ switch at its top, or holding a book opens the Book Page."
-msgstr ""
+msgstr "மேலே புத்தகப் பக்கம் ⇄ சுவிட்சுடன் Aleph-இன் புத்தகப் பக்கத்தை வை, அல்லது புத்தகத்தைப் பிடித்தால் புத்தகப் பக்கம் திறக்கும்."
 
 #: orbitshelf_setup.lua:141
 msgid "Aleph's + Switch"
@@ -5603,39 +5768,39 @@ msgstr "Aleph-இன் + மாற்றி"
 
 #: orbitshelf_setup.lua:144
 msgid "Hold a BookOrbit book"
-msgstr ""
+msgstr "BookOrbit புத்தகத்தைப் பிடி"
 
 #: orbitshelf_setup.lua:144
 msgid "A BookOrbit book that isn't on this Kobo: the quick menu or its Book Page."
-msgstr ""
+msgstr "இந்த Kobo-இல் இல்லாத BookOrbit புத்தகம்: விரைவுப் பட்டியல் அல்லது அதன் புத்தகப் பக்கம்."
 
 #: orbitshelf_setup.lua:148
 msgid "Bookshelf: hold a book, then Book Page in its menu"
-msgstr ""
+msgstr "Bookshelf: புத்தகத்தைப் பிடித்து, பின் அதன் பட்டியலில் புத்தகப் பக்கம்"
 
 #: orbitshelf_setup.lua:149
 msgid "SimpleUI: on its book menu's first page already"
-msgstr ""
+msgstr "SimpleUI: ஏற்கெனவே அதன் புத்தகப் பட்டியலின் முதல் பக்கத்தில்"
 
 #: orbitshelf_setup.lua:150
 msgid "ZenOS: turn on Library › Context Menu › Plugin actions"
-msgstr ""
+msgstr "ZenOS: Library › Context Menu › Plugin actions-ஐ இயக்கவும்"
 
 #: orbitshelf_setup.lua:152
 msgid "Found on this Kobo"
-msgstr ""
+msgstr "இந்த Kobo-இல் கண்டறியப்பட்டவை"
 
 #: orbitshelf_setup.lua:160
 msgid "Small extras on Bookshelf's home screen."
-msgstr ""
+msgstr "Bookshelf-இன் முகப்புத் திரையில் சிறிய கூடுதல்கள்."
 
 #: orbitshelf_setup.lua:161
 msgid "Download / Open In BookOrbit on the hero, small icons for books on this Kobo."
-msgstr ""
+msgstr "ஹீரோவில் பதிவிறக்கு / BookOrbit-இல் திற, இந்த Kobo-இலுள்ள புத்தகங்களுக்குச் சிறிய சின்னங்கள்."
 
 #: orbitshelf_setup.lua:162
 msgid "Small Remove and Book Page icons on the hero."
-msgstr ""
+msgstr "ஹீரோவில் சிறிய நீக்கு, புத்தகப் பக்கச் சின்னங்கள்."
 
 #: orbitshelf_setup.lua:165
 msgid "Book Icon Opens"
@@ -5643,19 +5808,19 @@ msgstr "புத்தகக் குறி திறப்பது"
 
 #: orbitshelf_setup.lua:165
 msgid "The middle icon on the hero of a book on this device."
-msgstr ""
+msgstr "இந்தச் சாதனத்திலுள்ள புத்தகத்தின் ஹீரோவில் நடுச் சின்னம்."
 
 #: orbitshelf_setup.lua:168
 msgid "Your SimpleUI critter in place of the page numbers at the bottom."
-msgstr ""
+msgstr "கீழே பக்க எண்களுக்குப் பதிலாக உங்கள் SimpleUI செல்லப்பிராணி."
 
 #: orbitshelf_setup.lua:170
 msgid "A small mark on covers of BookOrbit books not on this Kobo."
-msgstr ""
+msgstr "இந்த Kobo-இல் இல்லாத BookOrbit புத்தகங்களின் அட்டைகளில் ஒரு சிறிய குறி."
 
 #: orbitshelf_setup.lua:178
 msgid "Book | Stats | All Time: your time, days, pace and moments for a book, all your reading, and Your Year."
-msgstr ""
+msgstr "புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும்: ஒரு புத்தகத்துக்கு உங்கள் நேரம், நாட்கள், வேகம், தருணங்கள், உங்கள் முழு வாசிப்பு, உங்கள் ஆண்டு."
 
 #: orbitshelf_setup.lua:181 orbitshelf_setup.lua:184
 msgid "Stats from"
@@ -5663,15 +5828,15 @@ msgstr "புள்ளிவிவர மூலம்"
 
 #: orbitshelf_setup.lua:181
 msgid "This device's own KOReader statistics, BookOrbit's (every device), or both with a switch."
-msgstr ""
+msgstr "இந்தச் சாதனத்தின் சொந்த KOReader புள்ளிவிவரம், BookOrbit-இன்து (ஒவ்வொரு சாதனமும்), அல்லது ஒரு சுவிட்சுடன் இரண்டும்."
 
 #: orbitshelf_setup.lua:185
 msgid "KOReader's statistics on %1."
-msgstr ""
+msgstr "%1-இல் KOReader-இன் புள்ளிவிவரம்."
 
 #: orbitshelf_setup.lua:193
 msgid "The popups' edge: plain, the 8 colours, or one colour."
-msgstr ""
+msgstr "பாப்அப்களின் விளிம்பு: எளிமை, 8 நிறங்கள், அல்லது ஒரு நிறம்."
 
 #: orbitshelf_setup.lua:212
 msgid "Colours"
@@ -5679,7 +5844,7 @@ msgstr "நிறங்கள்"
 
 #: orbitshelf_setup.lua:225
 msgid "Pills, sections and the Book Page's boxes in colour. Off: black and white (charts keep theirs)."
-msgstr ""
+msgstr "மாத்திரைகள், பிரிவுகள், புத்தகப் பக்கத்தின் பெட்டிகள் நிறத்தில். அணைப்பு: கருப்பு வெள்ளை (வரைபடங்கள் தங்களுடையதை வைத்திருக்கும்)."
 
 #: orbitshelf_setup.lua:245
 msgid "Keep mine"
@@ -5699,15 +5864,15 @@ msgstr "இது எப்படித் தோன்றும்"
 
 #: orbitshelf_setup.lua:275
 msgid "off · this Kobo only"
-msgstr ""
+msgstr "அணைப்பு · இந்த Kobo மட்டும்"
 
 #: orbitshelf_setup.lua:276
 msgid "at the bottom of the book menu"
-msgstr ""
+msgstr "புத்தகப் பட்டியலின் கீழே"
 
 #: orbitshelf_setup.lua:276
 msgid "at the top of the book menu"
-msgstr ""
+msgstr "புத்தகப் பட்டியலின் மேலே"
 
 #: orbitshelf_setup.lua:276
 msgid "hold a book"
@@ -5735,43 +5900,43 @@ msgstr "மொழி"
 
 #: orbitshelf_setup.lua:290
 msgid "OrbitShelf's words. Automatic is KOReader's. Changes after a restart."
-msgstr ""
+msgstr "OrbitShelf-இன் சொற்கள். தானியங்கு என்பது KOReader-இன் மொழி. மறுதொடக்கத்துக்குப் பின் மாறும்."
 
 #: orbitshelf_setup.lua:293
 msgid "Change any of it in Settings, or run this again: Settings › Advanced › Get Setup."
-msgstr ""
+msgstr "எதையும் அமைப்புகளில் மாற்றலாம், அல்லது இதை மீண்டும் இயக்கலாம்: அமைப்புகள் › மேம்பட்டவை › அமைவு."
 
 #: orbitshelf_setup.lua:303
 msgid "Every BookOrbit book on your shelves (on this Kobo or not), Sync, Download and its stats"
-msgstr ""
+msgstr "உங்கள் அலமாரிகளில் ஒவ்வொரு BookOrbit புத்தகமும் (இந்த Kobo-இல் இருந்தாலும் இல்லாவிட்டாலும்), ஒத்திசை, பதிவிறக்கு, அதன் புள்ளிவிவரம்"
 
 #: orbitshelf_setup.lua:304 orbitshelf_setup.lua:307
 msgid "Hold a book: its own page"
-msgstr ""
+msgstr "ஒரு புத்தகத்தைப் பிடிக்கவும்: அதன் சொந்தப் பக்கம்"
 
 #: orbitshelf_setup.lua:305
 msgid "Bookshelf"
-msgstr ""
+msgstr "Bookshelf"
 
 #: orbitshelf_setup.lua:305
 msgid "Extras on the home screen"
-msgstr ""
+msgstr "முகப்புத் திரையில் கூடுதல்கள்"
 
 #: orbitshelf_setup.lua:308
 msgid "Your BookOrbit library"
-msgstr ""
+msgstr "உங்கள் BookOrbit நூலகம்"
 
 #: orbitshelf_setup.lua:310
 msgid "Book | Stats | All Time"
-msgstr ""
+msgstr "புத்தகம் | புள்ளிவிவரம் | எல்லாக் காலமும்"
 
 #: orbitshelf_setup.lua:311
 msgid "Popups and pills · this page changes as you tap"
-msgstr ""
+msgstr "பாப்அப்களும் மாத்திரைகளும் · நீங்கள் தட்டும்போது இந்தப் பக்கம் மாறும்"
 
 #: orbitshelf_setup.lua:312
 msgid "Which cards show on All Time and after a book's stats (change them any time in Settings › Books)"
-msgstr ""
+msgstr "எல்லாக் காலமும்-இலும் ஒரு புத்தகத்தின் புள்ளிவிவரத்துக்குப் பின்னும் எந்த அட்டைகள் தெரியும் (அமைப்புகள் › புத்தகங்கள்-இல் எப்போது வேண்டுமானாலும் மாற்றலாம்)"
 
 #: orbitshelf_setup.lua:313
 msgid "All set"
@@ -5779,7 +5944,7 @@ msgstr "எல்லாம் தயார்"
 
 #: orbitshelf_setup.lua:313
 msgid "Nothing changed yet: Done keeps it"
-msgstr ""
+msgstr "இன்னும் எதுவும் மாறவில்லை: முடிந்தது அதை வைத்திருக்கும்"
 
 #: orbitshelf_setup.lua:366
 msgid "Skip setup"
@@ -5819,7 +5984,7 @@ msgstr "தொகுப்பு"
 
 #: orbitshelf_source.lua:361
 msgid "Smart Scope"
-msgstr ""
+msgstr "ஸ்மார்ட் வரம்பு"
 
 #: orbitshelf_source.lua:364
 msgid "Up Next"
@@ -5827,35 +5992,35 @@ msgstr "அடுத்து வருபவை"
 
 #: orbitshelf_source.lua:613
 msgid "BookOrbit · Library"
-msgstr ""
+msgstr "BookOrbit · நூலகம்"
 
 #: orbitshelf_source.lua:614
 msgid "BookOrbit · Recently added"
-msgstr ""
+msgstr "BookOrbit · சமீபத்தில் சேர்த்தவை"
 
 #: orbitshelf_source.lua:615
 msgid "BookOrbit · Recently read"
-msgstr ""
+msgstr "BookOrbit · சமீபத்தில் வாசித்தவை"
 
 #: orbitshelf_source.lua:616
 msgid "BookOrbit · Series"
-msgstr ""
+msgstr "BookOrbit · தொடர்கள்"
 
 #: orbitshelf_source.lua:617
 msgid "BookOrbit · Authors"
-msgstr ""
+msgstr "BookOrbit · ஆசிரியர்கள்"
 
 #: orbitshelf_source.lua:618
 msgid "BookOrbit · Genres"
-msgstr ""
+msgstr "BookOrbit · வகைகள்"
 
 #: orbitshelf_source.lua:619
 msgid "BookOrbit · Queue"
-msgstr ""
+msgstr "BookOrbit · வரிசை"
 
 #: orbitshelf_source.lua:620
 msgid "BookOrbit · Up Next"
-msgstr ""
+msgstr "BookOrbit · அடுத்து வருவது"
 
 #: orbitshelf_source.lua:632 orbitshelf_source.lua:822
 msgid "Collection: %1"
@@ -5863,7 +6028,7 @@ msgstr "தொகுப்பு: %1"
 
 #: orbitshelf_source.lua:643 orbitshelf_source.lua:833
 msgid "Smart Scope: %1"
-msgstr "Smart Scope: %1"
+msgstr "ஸ்மார்ட் வரம்பு: %1"
 
 #: orbitshelf_source.lua:654 orbitshelf_source.lua:844
 msgid "Library: %1"
@@ -5875,15 +6040,15 @@ msgstr "BookOrbit அலமாரி"
 
 #: orbitshelf_source.lua:782
 msgid "List: Collection · %1"
-msgstr ""
+msgstr "பட்டியல்: தொகுப்பு · %1"
 
 #: orbitshelf_source.lua:785
 msgid "List: Smart Scope · %1"
-msgstr ""
+msgstr "பட்டியல்: ஸ்மார்ட் வரம்பு · %1"
 
 #: orbitshelf_source.lua:788
 msgid "List: Library · %1"
-msgstr ""
+msgstr "பட்டியல்: நூலகம் · %1"
 
 #: orbitshelf_source.lua:790
 msgid "List: %1"
@@ -5895,7 +6060,7 @@ msgstr "BookOrbit பட்டியல்"
 
 #: orbitshelf_source.lua:864
 msgid "Group By: for Library / Collection lists"
-msgstr ""
+msgstr "குழுவாக்கு: நூலகம் / தொகுப்புப் பட்டியல்களுக்கு"
 
 #: orbitshelf_source.lua:866
 msgid "Group By: %1"
@@ -5903,15 +6068,15 @@ msgstr "குழுவாக்கு: %1"
 
 #: orbitshelf_source.lua:871
 msgid "Pick a Library or Collection under List"
-msgstr ""
+msgstr "பட்டியல் கீழ் ஒரு நூலகம் அல்லது தொகுப்பைத் தேர்ந்தெடுக்கவும்"
 
 #: orbitshelf_source.lua:886
 msgid "Group this list's books by"
-msgstr ""
+msgstr "இந்தப் பட்டியலின் புத்தகங்களைக் குழுவாக்கு"
 
 #: orbitshelf_source.lua:888
 msgid "None (one list, A to Z)"
-msgstr ""
+msgstr "எதுவுமில்லை (ஒரே பட்டியல், அ முதல் ஃ வரை)"
 
 #: orbitshelf_source.lua:902 orbitshelf_source.lua:922
 msgid "On Device"
@@ -5927,7 +6092,7 @@ msgstr "அனைத்துப் புத்தகங்கள்"
 
 #: orbitshelf_source.lua:919
 msgid "Show on this shelf"
-msgstr ""
+msgstr "இந்த அலமாரியில் காட்டு"
 
 #: orbitshelf_source.lua:1096
 msgid "BookOrbit: %1"
@@ -5935,7 +6100,7 @@ msgstr "BookOrbit: %1"
 
 #: orbitshelf_stats.lua:41
 msgid "Still loading BookOrbit's stats…"
-msgstr ""
+msgstr "BookOrbit-இன் புள்ளிவிவரம் இன்னும் ஏற்றப்படுகிறது…"
 
 #: orbitshelf_stats.lua:49
 msgid "under 1 m"
@@ -5943,27 +6108,27 @@ msgstr "1 நிமிடத்துக்குள்"
 
 #: orbitshelf_stats.lua:51
 msgid "%1 m"
-msgstr ""
+msgstr "%1 நி"
 
 #: orbitshelf_stats.lua:53
 msgid "%1 h"
-msgstr ""
+msgstr "%1 ம"
 
 #: orbitshelf_stats.lua:54
 msgid "%1 h %2 m"
-msgstr ""
+msgstr "%1 ம %2 நி"
 
 #: orbitshelf_stats.lua:60
 msgid "%1m"
-msgstr ""
+msgstr "%1நி"
 
 #: orbitshelf_stats.lua:62 orbitshelf_stats.lua:74
 msgid "%1h"
-msgstr ""
+msgstr "%1ம"
 
 #: orbitshelf_stats.lua:63 orbitshelf_stats.lua:1497
 msgid "%1h %2m"
-msgstr ""
+msgstr "%1ம %2நி"
 
 #: orbitshelf_stats.lua:75 orbitshelf_stats.lua:3708
 msgid "12 AM"
@@ -5991,11 +6156,11 @@ msgstr "மணிக்கு %1%"
 
 #: orbitshelf_stats.lua:385
 msgid "iPhone"
-msgstr ""
+msgstr "iPhone"
 
 #: orbitshelf_stats.lua:385
 msgid "Android"
-msgstr ""
+msgstr "Android"
 
 #: orbitshelf_stats.lua:385
 msgid "web reader"
@@ -6003,15 +6168,15 @@ msgstr "இணைய வாசிப்பான்"
 
 #: orbitshelf_stats.lua:385
 msgid "Apple Watch"
-msgstr ""
+msgstr "Apple Watch"
 
 #: orbitshelf_stats.lua:386
 msgid "KOReader"
-msgstr ""
+msgstr "KOReader"
 
 #: orbitshelf_stats.lua:386
 msgid "Kobo"
-msgstr ""
+msgstr "Kobo"
 
 #: orbitshelf_stats.lua:386
 msgid "added by hand"
@@ -6019,19 +6184,19 @@ msgstr "கையால் சேர்த்தது"
 
 #: orbitshelf_stats.lua:580
 msgid "Read every day this week."
-msgstr ""
+msgstr "இந்த வாரம் ஒவ்வொரு நாளும் வாசித்தீர்கள்."
 
 #: orbitshelf_stats.lua:580
 msgid "Read every day so far."
-msgstr ""
+msgstr "இதுவரை ஒவ்வொரு நாளும் வாசித்தீர்கள்."
 
 #: orbitshelf_stats.lua:581
 msgid "Read %1 of the last %2 days."
-msgstr ""
+msgstr "கடந்த %2 நாட்களில் %1 வாசித்தீர்கள்."
 
 #: orbitshelf_stats.lua:582
 msgid "%1 did the most (%2)."
-msgstr ""
+msgstr "%1 அதிகம் செய்தது (%2)."
 
 #: orbitshelf_stats.lua:584
 msgid "Last read %1."
@@ -6039,11 +6204,11 @@ msgstr "கடைசியாக வாசித்தது %1."
 
 #: orbitshelf_stats.lua:823
 msgid "X-Ray · KOAssistant"
-msgstr ""
+msgstr "X-Ray · KOAssistant"
 
 #: orbitshelf_stats.lua:1022
 msgid "filled: a day you read"
-msgstr ""
+msgstr "நிரப்பியது: நீங்கள் வாசித்த நாள்"
 
 #: orbitshelf_stats.lua:1044 orbitshelf_stats.lua:1703
 msgid "finished"
@@ -6051,7 +6216,7 @@ msgstr "முடிந்தது"
 
 #: orbitshelf_stats.lua:1066
 msgid "every day since %1"
-msgstr ""
+msgstr "%1 முதல் ஒவ்வொரு நாளும்"
 
 #: orbitshelf_stats.lua:1069 orbitshelf_stats.lua:1778
 msgid "DONE"
@@ -6075,23 +6240,23 @@ msgstr "இன்று %1, %2"
 
 #: orbitshelf_stats.lua:1098
 msgid "Last read yesterday (%1)"
-msgstr ""
+msgstr "கடைசியாக நேற்று வாசித்தது (%1)"
 
 #: orbitshelf_stats.lua:1099
 msgid "Last read %1 days ago (%2)"
-msgstr ""
+msgstr "கடைசியாக %1 நாட்களுக்கு முன் வாசித்தது (%2)"
 
 #: orbitshelf_stats.lua:1103 orbitshelf_stats.lua:2259
 msgid "faster than %1 of your last %2"
-msgstr ""
+msgstr "உங்கள் கடைசி %2-இல் %1-ஐ விட வேகம்"
 
 #: orbitshelf_stats.lua:1104 orbitshelf_stats.lua:2260
 msgid "slower than %1 of your last %2"
-msgstr ""
+msgstr "உங்கள் கடைசி %2-இல் %1-ஐ விட மெதுவு"
 
 #: orbitshelf_stats.lua:1109
 msgid "about %1 each, longest %2"
-msgstr ""
+msgstr "ஒவ்வொன்றும் சுமார் %1, நீண்டது %2"
 
 #: orbitshelf_stats.lua:1114
 msgid "%1 last time"
@@ -6107,7 +6272,7 @@ msgstr "காலை 5 முதல் நண்பகல் வரை %1%"
 
 #: orbitshelf_stats.lua:1122
 msgid "An afternoon book"
-msgstr ""
+msgstr "மதியப் புத்தகம்"
 
 #: orbitshelf_stats.lua:1122
 msgid "%1% noon to 5 PM"
@@ -6131,11 +6296,11 @@ msgstr "இரவு 9-க்குப் பின் %1%"
 
 #: orbitshelf_stats.lua:1138
 msgid "Tap for all your stats ›"
-msgstr ""
+msgstr "உங்கள் எல்லாப் புள்ளிவிவரத்துக்கும் தட்டவும் ›"
 
 #: orbitshelf_stats.lua:1168
 msgid "%1 read  ·  %2 of %3 days  ·  %4 left"
-msgstr ""
+msgstr "%1 வாசித்தது  ·  %3 நாட்களில் %2  ·  %4 மீதம்"
 
 #: orbitshelf_stats.lua:1169
 msgid "none"
@@ -6147,11 +6312,11 @@ msgstr "விறுவிறுப்பு"
 
 #: orbitshelf_stats.lua:1333
 msgid "Pages %1–%2 flew by in %3"
-msgstr ""
+msgstr "பக்கங்கள் %1–%2 %3-இல் பறந்தன"
 
 #: orbitshelf_stats.lua:1336
 msgid "Couldn't put it down"
-msgstr ""
+msgstr "கீழே வைக்க முடியவில்லை"
 
 #: orbitshelf_stats.lua:1336
 msgid "%1 in one go, %2"
@@ -6171,7 +6336,7 @@ msgstr "பிடித்துப்போன நேரம்"
 
 #: orbitshelf_stats.lua:1346
 msgid "%1: your first half hour with it"
-msgstr ""
+msgstr "%1: அதனுடன் உங்கள் முதல் அரை மணி நேரம்"
 
 #: orbitshelf_stats.lua:1349
 msgid "The comeback"
@@ -6179,7 +6344,7 @@ msgstr "மீண்டும் வருகை"
 
 #: orbitshelf_stats.lua:1349
 msgid "Back after %1 away, at %2"
-msgstr ""
+msgstr "%1 விலகியிருந்து திரும்பல், %2-இல்"
 
 #: orbitshelf_stats.lua:1354
 msgid "The slog"
@@ -6187,67 +6352,67 @@ msgstr "கடினமான பகுதி"
 
 #: orbitshelf_stats.lua:1354
 msgid "Around %1: %2 min per 1%, your slowest"
-msgstr ""
+msgstr "%1 அளவில்: 1%-க்கு %2 நிமி, உங்கள் மெதுவானது"
 
 #: orbitshelf_stats.lua:1354
 msgid "Around %1: %2 min a page, your slowest"
-msgstr ""
+msgstr "%1 அளவில்: ஒரு பக்கத்துக்கு %2 நிமி, உங்கள் மெதுவானது"
 
 #: orbitshelf_stats.lua:1358
 msgid "Words you looked up"
-msgstr ""
+msgstr "நீங்கள் தேடிய சொற்கள்"
 
 #: orbitshelf_stats.lua:1358
 msgid "%1 in this book, latest: %2"
-msgstr ""
+msgstr "இந்தப் புத்தகத்தில் %1, சமீபத்தியது: %2"
 
 #: orbitshelf_stats.lua:1369
 msgid "Highlight hotspot"
-msgstr ""
+msgstr "சிறப்புக்குறிப்பு மையம்"
 
 #: orbitshelf_stats.lua:1369
 msgid "%1: %2 of your %3 highlights"
-msgstr ""
+msgstr "%1: உங்கள் %3 சிறப்புக்குறிப்புகளில் %2"
 
 #: orbitshelf_stats.lua:1555
 msgid "The book and where you are"
-msgstr ""
+msgstr "புத்தகமும் நீங்கள் உள்ள இடமும்"
 
 #: orbitshelf_stats.lua:1555
 msgid "title, progress line, finish date"
-msgstr ""
+msgstr "தலைப்பு, முன்னேற்றக் கோடு, முடிவுத் தேதி"
 
 #: orbitshelf_stats.lua:1556
 msgid "Time · Days · Pace · Left"
-msgstr ""
+msgstr "நேரம் · நாட்கள் · வேகம் · மீதம்"
 
 #: orbitshelf_stats.lua:1557
 msgid "Day by Day · This Week"
-msgstr ""
+msgstr "நாள் வாரியாக · இந்த வாரம்"
 
 #: orbitshelf_stats.lua:1557
 msgid "the month ring and this week's bars"
-msgstr ""
+msgstr "மாத வளையமும் இந்த வாரத்தின் பட்டைகளும்"
 
 #: orbitshelf_stats.lua:1558
 msgid "Moments · Chapters"
-msgstr ""
+msgstr "தருணங்கள் · அத்தியாயங்கள்"
 
 #: orbitshelf_stats.lua:1558
 msgid "what stood out, chapter by chapter"
-msgstr ""
+msgstr "தனித்துத் தெரிந்தவை, அத்தியாயம் வாரியாக"
 
 #: orbitshelf_stats.lua:1559
 msgid "Came Back To · X-Ray · Habits"
-msgstr ""
+msgstr "திரும்பியவை · X-Ray · பழக்கங்கள்"
 
 #: orbitshelf_stats.lua:1696
 msgid "finished %1, %2 days"
-msgstr ""
+msgstr "முடிந்தது %1, %2 நாட்கள்"
 
 #: orbitshelf_stats.lua:1697
 msgid "started %1, day %2"
-msgstr ""
+msgstr "தொடங்கியது %1, நாள் %2"
 
 #: orbitshelf_stats.lua:1698 orbitshelf_stats.lua:2095
 msgid "read #%1"
@@ -6263,7 +6428,7 @@ msgstr "நாளுக்கு %1"
 
 #: orbitshelf_stats.lua:1775
 msgid "%1/%2"
-msgstr ""
+msgstr "%1/%2"
 
 #: orbitshelf_stats.lua:1776 orbitshelf_stats.lua:2144
 msgid "PACE"
@@ -6295,7 +6460,7 @@ msgstr "%1 அத்தியாயங்கள்"
 
 #: orbitshelf_stats.lua:1882
 msgid "In %1 of %2 · %3 left"
-msgstr ""
+msgstr "%2-இல் %1-இல் · %3 மீதம்"
 
 #: orbitshelf_stats.lua:1884
 msgid "CHAPTERS"
@@ -6307,7 +6472,7 @@ msgstr "மீண்டும் வந்தவை"
 
 #: orbitshelf_stats.lua:1922
 msgid "X-RAY"
-msgstr ""
+msgstr "X-RAY"
 
 #: orbitshelf_stats.lua:1924
 msgid "Most with %1"
@@ -6319,7 +6484,7 @@ msgstr "%1 பேரைச் சந்தித்தீர்கள்"
 
 #: orbitshelf_stats.lua:1938
 msgid "%1 places · tap for X-Ray"
-msgstr ""
+msgstr "%1 இடங்கள் · X-Ray-க்குத் தட்டவும்"
 
 #: orbitshelf_stats.lua:1938
 msgid "tap for X-Ray"
@@ -6335,7 +6500,7 @@ msgstr "%1 வாசகர்"
 
 #: orbitshelf_stats.lua:1947
 msgid "%1 quick dips · %2 longer"
-msgstr ""
+msgstr "%1 சிறு வாசிப்புகள் · %2 நீண்டவை"
 
 #: orbitshelf_stats.lua:1948
 msgid "mostly weekends"
@@ -6371,7 +6536,7 @@ msgstr "அத்தியாயங்கள்"
 
 #: orbitshelf_stats.lua:1973
 msgid "Pages you came back to"
-msgstr ""
+msgstr "நீங்கள் திரும்பிய பக்கங்கள்"
 
 #: orbitshelf_stats.lua:1974
 msgid "Your Year"
@@ -6383,11 +6548,11 @@ msgstr "நீங்கள் வாசித்த நாட்கள்"
 
 #: orbitshelf_stats.lua:2000
 msgid "%1 days read  ·  %2"
-msgstr ""
+msgstr "%1 நாட்கள் வாசித்தது  ·  %2"
 
 #: orbitshelf_stats.lua:2001
 msgid "%1 of %2 days since you started"
-msgstr ""
+msgstr "நீங்கள் தொடங்கியதிலிருந்து %2 நாட்களில் %1"
 
 #: orbitshelf_stats.lua:2022 orbitshelf_stats.lua:2209
 msgid "% read each day"
@@ -6395,11 +6560,11 @@ msgstr "ஒவ்வொரு நாளும் வாசித்த %"
 
 #: orbitshelf_stats.lua:2023
 msgid "minutes read each day"
-msgstr ""
+msgstr "ஒவ்வொரு நாளும் வாசித்த நிமிடங்கள்"
 
 #: orbitshelf_stats.lua:2023 orbitshelf_stats.lua:2209
 msgid "pages read each day"
-msgstr ""
+msgstr "ஒவ்வொரு நாளும் வாசித்த பக்கங்கள்"
 
 #: orbitshelf_stats.lua:2024 orbitshelf_stats.lua:2209
 msgid "greener: more"
@@ -6411,15 +6576,15 @@ msgstr "கோடிட்டது: இன்று"
 
 #: orbitshelf_stats.lua:2028
 msgid "★ best day %1 (%2)"
-msgstr ""
+msgstr "★ சிறந்த நாள் %1 (%2)"
 
 #: orbitshelf_stats.lua:2093
 msgid "Started %1  ·  Finished %2 (%3 days)"
-msgstr ""
+msgstr "தொடங்கியது %1  ·  முடிந்தது %2 (%3 நாட்கள்)"
 
 #: orbitshelf_stats.lua:2094
 msgid "Started %1  ·  reading now, day %2"
-msgstr ""
+msgstr "தொடங்கியது %1  ·  இப்போது வாசிப்பில், நாள் %2"
 
 #: orbitshelf_stats.lua:2110 orbitshelf_stats.lua:3254
 msgid "From %1"
@@ -6431,11 +6596,11 @@ msgstr "%1 நிலவரப்படி"
 
 #: orbitshelf_stats.lua:2113
 msgid "%1 pages on this device"
-msgstr ""
+msgstr "இந்தச் சாதனத்தில் %1 பக்கங்கள்"
 
 #: orbitshelf_stats.lua:2136
 msgid "%1%/h"
-msgstr ""
+msgstr "%1%/ம"
 
 #: orbitshelf_stats.lua:2137
 msgid "%1 pages/h"
@@ -6459,7 +6624,7 @@ msgstr "%2 நாட்களில் %1"
 
 #: orbitshelf_stats.lua:2205
 msgid "%1 of %2 days read since you started"
-msgstr ""
+msgstr "நீங்கள் தொடங்கியதிலிருந்து %2 நாட்களில் %1 வாசித்தது"
 
 #: orbitshelf_stats.lua:2211
 msgid "best day %1 (%2)"
@@ -6471,27 +6636,27 @@ msgstr "இந்த வாரம் %1"
 
 #: orbitshelf_stats.lua:2217
 msgid "up %1% on last week (%2)"
-msgstr ""
+msgstr "கடந்த வாரத்தை விட %1% அதிகம் (%2)"
 
 #: orbitshelf_stats.lua:2217
 msgid "down %1% on last week (%2)"
-msgstr ""
+msgstr "கடந்த வாரத்தை விட %1% குறைவு (%2)"
 
 #: orbitshelf_stats.lua:2222
 msgid "Bars: this week (green: beat the same day last week) · red tick: last week"
-msgstr ""
+msgstr "பட்டைகள்: இந்த வாரம் (பச்சை: கடந்த வாரத்தின் அதே நாளை மிஞ்சியது) · சிவப்புக் குறி: கடந்த வாரம்"
 
 #: orbitshelf_stats.lua:2224
 msgid "The last five weeks"
-msgstr ""
+msgstr "கடந்த ஐந்து வாரங்கள்"
 
 #: orbitshelf_stats.lua:2255
 msgid "faster than your usual"
-msgstr ""
+msgstr "உங்கள் வழக்கத்தை விட வேகம்"
 
 #: orbitshelf_stats.lua:2256
 msgid "slower than your usual"
-msgstr ""
+msgstr "உங்கள் வழக்கத்தை விட மெதுவு"
 
 #: orbitshelf_stats.lua:2256
 msgid "about your usual"
@@ -6511,7 +6676,7 @@ msgstr "உங்கள் வழக்கம் %1"
 
 #: orbitshelf_stats.lua:2301
 msgid "1%"
-msgstr ""
+msgstr "1%"
 
 #: orbitshelf_stats.lua:2301
 msgid "A PAGE"
@@ -6535,11 +6700,11 @@ msgstr "நீளமானது %1"
 
 #: orbitshelf_stats.lua:2313
 msgid "Slowest going %1 of the book (%2 min per 1%), quickest %3 (%4)."
-msgstr ""
+msgstr "புத்தகத்தின் %1-இல் மிக மெதுவு (1%-க்கு %2 நிமி), மிக வேகம் %3 (%4)."
 
 #: orbitshelf_stats.lua:2314
 msgid "Slowest going %1 of the book (%2 min a page), quickest %3 (%4)."
-msgstr ""
+msgstr "புத்தகத்தின் %1-இல் மிக மெதுவு (ஒரு பக்கத்துக்கு %2 நிமி), மிக வேகம் %3 (%4)."
 
 #: orbitshelf_stats.lua:2319
 msgid "Your first read"
@@ -6547,7 +6712,7 @@ msgstr "உங்கள் முதல் வாசிப்பு"
 
 #: orbitshelf_stats.lua:2322
 msgid "First started %1 · %2 days between the last two"
-msgstr ""
+msgstr "முதலில் தொடங்கியது %1 · கடைசி இரண்டுக்கு இடையே %2 நாட்கள்"
 
 #: orbitshelf_stats.lua:2326
 msgid "1st read"
@@ -6567,11 +6732,11 @@ msgstr "வாசிப்பு %1"
 
 #: orbitshelf_stats.lua:2332
 msgid "%1 – now · day %2 · %3 so far"
-msgstr ""
+msgstr "%1 – இப்போது · நாள் %2 · இதுவரை %3"
 
 #: orbitshelf_stats.lua:2333
 msgid "%1 – %2 · %3 days · %4"
-msgstr ""
+msgstr "%1 – %2 · %3 நாட்கள் · %4"
 
 #: orbitshelf_stats.lua:2334
 msgid "stopped at %1"
@@ -6579,7 +6744,7 @@ msgstr "%1-இல் நின்றது"
 
 #: orbitshelf_stats.lua:2342
 msgid "Green: finished · gold: this read · red: stopped. The other tiles are about this read."
-msgstr ""
+msgstr "பச்சை: முடிந்தது · தங்கம்: இந்த வாசிப்பு · சிவப்பு: நின்றது. மற்ற ஓடுகள் இந்த வாசிப்பைப் பற்றியவை."
 
 #: orbitshelf_stats.lua:2355
 msgid "YOUR READING"
@@ -6587,15 +6752,15 @@ msgstr "உங்கள் வாசிப்பு"
 
 #: orbitshelf_stats.lua:2356
 msgid "IN THE STORY · X-RAY"
-msgstr ""
+msgstr "கதையில் · X-RAY"
 
 #: orbitshelf_stats.lua:2357
 msgid "REWARDS · READMASTERY"
-msgstr ""
+msgstr "வெகுமதிகள் · READMASTERY"
 
 #: orbitshelf_stats.lua:2383
 msgid "All %1 rewards  ›"
-msgstr ""
+msgstr "எல்லா %1 வெகுமதிகளும்  ›"
 
 #: orbitshelf_stats.lua:2400
 msgid "Longest: %1"
@@ -6603,11 +6768,11 @@ msgstr "மிக நீளமானது: %1"
 
 #: orbitshelf_stats.lua:2401
 msgid "%1 over %2 pages · %3 min a page"
-msgstr ""
+msgstr "%2 பக்கங்களில் %1 · ஒரு பக்கத்துக்கு %3 நிமி"
 
 #: orbitshelf_stats.lua:2407
 msgid "Now in %1 (%2 of %3) · %4 pages, about %5 left"
-msgstr ""
+msgstr "இப்போது %1-இல் (%3-இல் %2) · %4 பக்கங்கள், சுமார் %5 மீதம்"
 
 #: orbitshelf_stats.lua:2432
 msgid "not read here"
@@ -6615,19 +6780,19 @@ msgstr "இங்கே வாசிக்கவில்லை"
 
 #: orbitshelf_stats.lua:2438
 msgid "Your time in each chapter, and who comes up most in it (X-Ray) · gold dot: where you are."
-msgstr ""
+msgstr "ஒவ்வொரு அத்தியாயத்திலும் உங்கள் நேரம், அதில் அதிகம் வருபவர் (X-Ray) · தங்கப் புள்ளி: நீங்கள் உள்ள இடம்."
 
 #: orbitshelf_stats.lua:2439
 msgid "Your time in each chapter · gold dot: where you are. Chapters are saved when you close the book."
-msgstr ""
+msgstr "ஒவ்வொரு அத்தியாயத்திலும் உங்கள் நேரம் · தங்கப் புள்ளி: நீங்கள் உள்ள இடம். புத்தகத்தை மூடும்போது அத்தியாயங்கள் சேமிக்கப்படும்."
 
 #: orbitshelf_stats.lua:2447
 msgid "Page %1, %2 times"
-msgstr ""
+msgstr "பக்கம் %1, %2 முறை"
 
 #: orbitshelf_stats.lua:2448
 msgid "%1 there in all · %2 of the book"
-msgstr ""
+msgstr "மொத்தம் அங்கே %1 · புத்தகத்தின் %2"
 
 #: orbitshelf_stats.lua:2460
 msgid "%1 times · %2"
@@ -6635,7 +6800,7 @@ msgstr "%1 முறை · %2"
 
 #: orbitshelf_stats.lua:2469
 msgid "A dot for each sitting that came back to the page · right: where it is in the book"
-msgstr ""
+msgstr "பக்கத்துக்குத் திரும்பிய ஒவ்வொரு அமர்வுக்கும் ஒரு புள்ளி · வலது: புத்தகத்தில் அது உள்ள இடம்"
 
 #: orbitshelf_stats.lua:2473
 msgid "Most with %1: %2"
@@ -6643,27 +6808,27 @@ msgstr "%1 உடன் அதிகம்: %2"
 
 #: orbitshelf_stats.lua:2473
 msgid "Who you spent time with"
-msgstr ""
+msgstr "நீங்கள் யாருடன் நேரம் செலவிட்டீர்கள்"
 
 #: orbitshelf_stats.lua:2474
 msgid "You've met %1 people and %2 places so far (up to your page)"
-msgstr ""
+msgstr "இதுவரை %1 நபர்களையும் %2 இடங்களையும் சந்தித்தீர்கள் (உங்கள் பக்கம் வரை)"
 
 #: orbitshelf_stats.lua:2493
 msgid "Where the book took you: %1"
-msgstr ""
+msgstr "புத்தகம் உங்களை அழைத்துச் சென்ற இடங்கள்: %1"
 
 #: orbitshelf_stats.lua:2496
 msgid "Your reading time on the pages each one is mentioned on, from X-Ray's lists, up to your page."
-msgstr ""
+msgstr "X-Ray-இன் பட்டியல்களிலிருந்து, ஒவ்வொருவரும் குறிப்பிடப்படும் பக்கங்களில் உங்கள் வாசிப்பு நேரம், உங்கள் பக்கம் வரை."
 
 #: orbitshelf_stats.lua:2497
 msgid "X-Ray hasn't found mentions yet: open a character's mentions in X-Ray and they show up here."
-msgstr ""
+msgstr "X-Ray இன்னும் குறிப்புகளைக் கண்டுபிடிக்கவில்லை: X-Ray-இல் ஒரு பாத்திரத்தின் குறிப்புகளைத் திறந்தால் இங்கே தெரியும்."
 
 #: orbitshelf_stats.lua:2501
 msgid "Quick dips or deep dives"
-msgstr ""
+msgstr "சிறு வாசிப்புகளா ஆழ்ந்த வாசிப்புகளா"
 
 #: orbitshelf_stats.lua:2504
 msgid "under 10m"
@@ -6671,19 +6836,19 @@ msgstr "10நி-க்குள்"
 
 #: orbitshelf_stats.lua:2504
 msgid "10–30m"
-msgstr ""
+msgstr "10–30நி"
 
 #: orbitshelf_stats.lua:2504
 msgid "30m+"
-msgstr ""
+msgstr "30நி+"
 
 #: orbitshelf_stats.lua:2527
 msgid "Quickest in the %1: %2 pages an hour (%3 in the %4)"
-msgstr ""
+msgstr "%1-இல் மிக வேகம்: மணிக்கு %2 பக்கங்கள் (%4-இல் %3)"
 
 #: orbitshelf_stats.lua:2531
 msgid "Weekdays %1 · weekends %2"
-msgstr ""
+msgstr "வார நாட்கள் %1 · வார இறுதிகள் %2"
 
 #: orbitshelf_stats.lua:2532
 msgid "a weekend book"
@@ -6699,77 +6864,83 @@ msgstr "இரவு 11-க்குப் பின் இல்லை"
 
 #: orbitshelf_stats.lua:2534
 msgid "Read past 11 PM once"
-msgstr ""
+msgstr "ஒருமுறை இரவு 11 மணிக்குப் பின் வாசித்தீர்கள்"
 
 #: orbitshelf_stats.lua:2534
 msgid "Read past 11 PM %1 times"
-msgstr ""
+msgstr "%1 முறை இரவு 11 மணிக்குப் பின் வாசித்தீர்கள்"
 
 #: orbitshelf_stats.lua:2537
 msgid "Mostly in the %1, around %2"
-msgstr ""
+msgstr "பெரும்பாலும் %1-இல், சுமார் %2"
 
 #: orbitshelf_stats.lua:2541
 msgid "Longer than %1 of your last %2 books"
-msgstr ""
+msgstr "உங்கள் கடைசி %2 புத்தகங்களில் %1-ஐ விட நீளம்"
 
 #: orbitshelf_stats.lua:2638
 msgid "Loading BookOrbit's sessions…"
-msgstr ""
+msgstr "BookOrbit-இன் அமர்வுகள் ஏற்றப்படுகின்றன…"
 
 #: orbitshelf_stats.lua:2653
 msgid "no reading sessions for this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு வாசிப்பு அமர்வுகள் இல்லை"
 
 #: orbitshelf_stats.lua:2722
 msgid "Turn Wi-Fi on first."
-msgstr ""
+msgstr "முதலில் Wi-Fi-ஐ இயக்கவும்."
 
 #: orbitshelf_stats.lua:2723
 msgid "BookOrbit isn't signed in."
-msgstr ""
+msgstr "BookOrbit-இல் உள்நுழையவில்லை."
 
 #: orbitshelf_stats.lua:2744
 msgid "Saving your years for offline… %1"
-msgstr ""
+msgstr "உங்கள் ஆண்டுகள் இணையமில்லாமல் பயன்படுத்தச் சேமிக்கப்படுகின்றன… %1"
 
 #: orbitshelf_stats.lua:2754 orbitshelf_stats.lua:2775
 msgid "Saving stats for offline… %1 of %2"
-msgstr ""
+msgstr "புள்ளிவிவரம் இணையமில்லாமல் பயன்படுத்தச் சேமிக்கப்படுகிறது… %2-இல் %1"
 
 #: orbitshelf_stats.lua:2787
 msgid "No reading on %1 for this book yet: only BookOrbit's."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு %1-இல் இன்னும் வாசிப்பு இல்லை: BookOrbit-இன்து மட்டும்."
 
 #: orbitshelf_stats.lua:2808 orbitshelf_stats.lua:2978
 msgid ""
 "Couldn't load BookOrbit's reading sessions for this book:\n"
 "%1"
 msgstr ""
+"இந்தப் புத்தகத்தின் BookOrbit வாசிப்பு அமர்வுகளை ஏற்ற முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_stats.lua:2833
 msgid ""
 "Couldn't load your year from BookOrbit:\n"
 "%1"
 msgstr ""
+"BookOrbit-இலிருந்து உங்கள் ஆண்டை ஏற்ற முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_stats.lua:2834
 msgid "No reading in %1 on %2."
-msgstr ""
+msgstr "%2-இல் %1-இல் வாசிப்பு இல்லை."
 
 #: orbitshelf_stats.lua:2873
 msgid ""
 "Couldn't load your reading from BookOrbit:\n"
 "%1"
 msgstr ""
+"BookOrbit-இலிருந்து உங்கள் வாசிப்பை ஏற்ற முடியவில்லை:\n"
+"%1"
 
 #: orbitshelf_stats.lua:2874
 msgid "No reading on %1 yet."
-msgstr ""
+msgstr "%1-இல் இன்னும் வாசிப்பு இல்லை."
 
 #: orbitshelf_stats.lua:2926 orbitshelf_stats.lua:2951
 msgid "No reading on %1 for this book yet."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு %1-இல் இன்னும் வாசிப்பு இல்லை."
 
 #: orbitshelf_stats.lua:2933
 msgid "BookOrbit has no stats for this book."
@@ -6777,7 +6948,7 @@ msgstr "இந்தப் புத்தகத்துக்கு BookOrbit-
 
 #: orbitshelf_stats.lua:2970
 msgid "No stats saved for this book yet. Turn Wi-Fi on to get BookOrbit's."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு இன்னும் புள்ளிவிவரம் சேமிக்கப்படவில்லை. BookOrbit-இன்தைப் பெற Wi-Fi-ஐ இயக்கவும்."
 
 #: orbitshelf_stats.lua:3060
 msgid "Books finished"
@@ -6793,7 +6964,7 @@ msgstr "உங்கள் அனைத்துப் புத்தகங்�
 
 #: orbitshelf_stats.lua:3092
 msgid "tap an author for their books"
-msgstr ""
+msgstr "அவர்களின் புத்தகங்களுக்கு ஒரு ஆசிரியரைத் தட்டவும்"
 
 #: orbitshelf_stats.lua:3098
 msgid "%1 · %2 finished"
@@ -6801,7 +6972,7 @@ msgstr "%1 · %2 முடிந்தவை"
 
 #: orbitshelf_stats.lua:3101
 msgid "from BookOrbit · tap a genre for its books"
-msgstr ""
+msgstr "BookOrbit-இலிருந்து · அதன் புத்தகங்களுக்கு ஒரு வகையைத் தட்டவும்"
 
 #: orbitshelf_stats.lua:3250
 msgid "Tap a card for more"
@@ -6809,15 +6980,15 @@ msgstr "மேலும் அறிய ஒரு அட்டையைத் �
 
 #: orbitshelf_stats.lua:3256
 msgid "tap a tile for more"
-msgstr ""
+msgstr "மேலும் அறிய ஒரு ஓட்டைத் தட்டவும்"
 
 #: orbitshelf_stats.lua:3260
 msgid "Tap a tile for more"
-msgstr ""
+msgstr "மேலும் அறிய ஒரு ஓட்டைத் தட்டவும்"
 
 #: orbitshelf_stats.lua:3270 orbitshelf_stats.lua:3290
 msgid "%1 / %2 · swipe for more"
-msgstr ""
+msgstr "%1 / %2 · மேலும் காண இழுக்கவும்"
 
 #: orbitshelf_stats.lua:3450
 msgid "‹ Month"
@@ -6825,11 +6996,11 @@ msgstr "‹ மாதம்"
 
 #: orbitshelf_stats.lua:3506 orbitshelf_stats.lua:3519
 msgid "Nothing to show here yet."
-msgstr ""
+msgstr "இங்கே இன்னும் காட்ட எதுவுமில்லை."
 
 #: orbitshelf_stats.lua:3647
 msgid "KOReader's day view isn't available here."
-msgstr ""
+msgstr "KOReader-இன் நாள் பார்வை இங்கே கிடைக்காது."
 
 #: orbitshelf_stats.lua:3691
 msgid "Day in a row"
@@ -6857,7 +7028,7 @@ msgstr "மாலை 6"
 
 #: orbitshelf_stats.lua:3737
 msgid "p. %1–%2"
-msgstr ""
+msgstr "ப. %1–%2"
 
 #: orbitshelf_stats.lua:3739
 msgid "to %1%"
@@ -6877,7 +7048,7 @@ msgstr "அன்று மேலும்"
 
 #: orbitshelf_stats.lua:3776
 msgid "No reading that day."
-msgstr ""
+msgstr "அந்த நாள் வாசிப்பு இல்லை."
 
 #: orbitshelf_stats.lua:3786
 msgid "Day View"
@@ -6885,7 +7056,7 @@ msgstr "நாள் பார்வை"
 
 #: orbitshelf_stats.lua:3789
 msgid "from KOReader's statistics"
-msgstr ""
+msgstr "KOReader-இன் புள்ளிவிவரத்திலிருந்து"
 
 #: orbitshelf_theme.lua:24
 msgid "Pastel"
@@ -6905,7 +7076,7 @@ msgstr "காடு"
 
 #: orbitshelf_theme.lua:32
 msgid "Kobo Mono"
-msgstr ""
+msgstr "Kobo Mono"
 
 #: orbitshelf_theme.lua:120
 msgid "Colour Theme"
@@ -6913,7 +7084,7 @@ msgstr "நிறக் கருப்பொருள்"
 
 #: orbitshelf_theme.lua:121
 msgid "The popups, the stats page and its rings, and the Book Page. Grey screens stay grey."
-msgstr ""
+msgstr "பாப்அப்கள், புள்ளிவிவரப் பக்கம் மற்றும் அதன் வளையங்கள், புத்தகப் பக்கம். சாம்பல் திரைகள் சாம்பலாகவே இருக்கும்."
 
 #: orbitshelf_theme.lua:124
 msgid "Custom (on)"
@@ -6921,7 +7092,7 @@ msgstr "தனிப்பயன் (இயக்கம்)"
 
 #: orbitshelf_theme.lua:126
 msgid "Tap a colour to change it: the theme becomes Custom, starting from the one above."
-msgstr ""
+msgstr "மாற்ற ஒரு நிறத்தைத் தட்டவும்: கருப்பொருள் தனிப்பயன் ஆகும், மேலே உள்ளதிலிருந்து தொடங்கி."
 
 #: orbitshelf_theme.lua:128
 msgid "Reset To Vibrant"
@@ -6929,7 +7100,7 @@ msgstr "துடிப்பானதுக்கு மீட்டமை"
 
 #: orbitshelf_theme.lua:161
 msgid "Pick its new colour."
-msgstr ""
+msgstr "அதன் புதிய நிறத்தைத் தேர்ந்தெடுக்கவும்."
 
 #: orbitshelf_xray.lua:141 orbitshelf_xray.lua:789 orbitshelf_xray.lua:789 orbitshelf_xray.lua:826
 msgid "Characters"
@@ -6961,23 +7132,23 @@ msgstr "பிளாட்டினம்"
 
 #: orbitshelf_xray.lua:415 orbitshelf_xray.lua:425
 msgid "while reading this"
-msgstr ""
+msgstr "இதை வாசிக்கும்போது"
 
 #: orbitshelf_xray.lua:423
 msgid "reached reading this"
-msgstr ""
+msgstr "இதை வாசித்து அடைந்தது"
 
 #: orbitshelf_xray.lua:427
 msgid "tier up while reading this"
-msgstr ""
+msgstr "இதை வாசிக்கும்போது நிலை உயர்ந்தது"
 
 #: orbitshelf_xray.lua:429
 msgid "%1 ×%2"
-msgstr ""
+msgstr "%1 ×%2"
 
 #: orbitshelf_xray.lua:429
 msgid "earned again reading this"
-msgstr ""
+msgstr "இதை வாசித்து மீண்டும் பெற்றது"
 
 #: orbitshelf_xray.lua:489
 msgid "%1 and %2"
@@ -6997,19 +7168,19 @@ msgstr "அதிகம் தேடியது"
 
 #: orbitshelf_xray.lua:495
 msgid "%1, looked up once"
-msgstr ""
+msgstr "%1, ஒருமுறை தேடப்பட்டது"
 
 #: orbitshelf_xray.lua:496
 msgid "%1, looked up %2 times"
-msgstr ""
+msgstr "%1, %2 முறை தேடப்பட்டது"
 
 #: orbitshelf_xray.lua:500
 msgid "%1, %2 on their pages"
-msgstr ""
+msgstr "%1, அவர்களின் பக்கங்களில் %2"
 
 #: orbitshelf_xray.lua:505
 msgid "Where it took you"
-msgstr ""
+msgstr "அது உங்களை அழைத்துச் சென்ற இடம்"
 
 #: orbitshelf_xray.lua:525
 msgid "1 map"
@@ -7037,15 +7208,15 @@ msgstr "%1 படங்கள்"
 
 #: orbitshelf_xray.lua:530
 msgid "Pictures so far · Glimpse"
-msgstr ""
+msgstr "இதுவரை படங்கள் · Glimpse"
 
 #: orbitshelf_xray.lua:533
 msgid "The latest picture · Glimpse"
-msgstr ""
+msgstr "சமீபத்திய படம் · Glimpse"
 
 #: orbitshelf_xray.lua:547
 msgid "XP from this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்திலிருந்து XP"
 
 #: orbitshelf_xray.lua:547
 msgid "%1 XP so far"
@@ -7053,7 +7224,7 @@ msgstr "இதுவரை %1 XP"
 
 #: orbitshelf_xray.lua:618
 msgid "Nothing unlocked in ReadMastery yet."
-msgstr ""
+msgstr "ReadMastery-இல் இன்னும் எதுவும் திறக்கப்படவில்லை."
 
 #: orbitshelf_xray.lua:627
 msgid "%1 unlocked"
@@ -7061,7 +7232,7 @@ msgstr "%1 திறக்கப்பட்டன"
 
 #: orbitshelf_xray.lua:628
 msgid "%1 from this book"
-msgstr ""
+msgstr "இந்தப் புத்தகத்திலிருந்து %1"
 
 #: orbitshelf_xray.lua:630
 msgid "Rewards"
@@ -7073,7 +7244,7 @@ msgstr "கதாபாத்திரம்"
 
 #: orbitshelf_xray.lua:656
 msgid "Historical figure"
-msgstr ""
+msgstr "வரலாற்று நபர்"
 
 #: orbitshelf_xray.lua:656
 msgid "Place"
@@ -7109,7 +7280,7 @@ msgstr "சந்தித்தது"
 
 #: orbitshelf_xray.lua:691
 msgid "You're in chapter %1; the rest isn't shown yet."
-msgstr ""
+msgstr "நீங்கள் அத்தியாயம் %1-இல் இருக்கிறீர்கள்; மீதம் இன்னும் காட்டப்படவில்லை."
 
 #: orbitshelf_xray.lua:694
 msgid "First seen"
@@ -7121,7 +7292,7 @@ msgstr "அதிகக் குறிப்புகள்"
 
 #: orbitshelf_xray.lua:695
 msgid "%1 (%2)"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: orbitshelf_xray.lua:696
 msgid "Latest"
@@ -7129,11 +7300,11 @@ msgstr "சமீபத்தியது"
 
 #: orbitshelf_xray.lua:698
 msgid "Where it comes up"
-msgstr ""
+msgstr "அது வரும் இடங்கள்"
 
 #: orbitshelf_xray.lua:698
 msgid "Where they come up"
-msgstr ""
+msgstr "அவர்கள் வரும் இடங்கள்"
 
 #: orbitshelf_xray.lua:716
 msgid "Often with"
@@ -7141,11 +7312,11 @@ msgstr "அடிக்கடி உடன்"
 
 #: orbitshelf_xray.lua:735
 msgid "Mentions · %1 so far"
-msgstr ""
+msgstr "குறிப்புகள் · இதுவரை %1"
 
 #: orbitshelf_xray.lua:739
 msgid "%1 mentions so far"
-msgstr ""
+msgstr "இதுவரை %1 குறிப்புகள்"
 
 #: orbitshelf_xray.lua:763
 msgid "Timeline so far"
@@ -7153,7 +7324,7 @@ msgstr "இதுவரை காலவரிசை"
 
 #: orbitshelf_xray.lua:772
 msgid "X-Ray hasn't been fetched for this book yet. Opens the book, then X-Ray's menu."
-msgstr ""
+msgstr "இந்தப் புத்தகத்துக்கு X-Ray இன்னும் பெறப்படவில்லை. புத்தகத்தைத் திறக்கும், பின் X-Ray-இன் பட்டியல்."
 
 #: orbitshelf_xray.lua:775
 msgid "X-Ray plugin"
@@ -7161,7 +7332,7 @@ msgstr "X-Ray செருகுநிரல்"
 
 #: orbitshelf_xray.lua:776
 msgid "xray.koplugin: the book's characters, places, historical figures, terms and timeline, up to your page. Once fetched, OrbitShelf shows it here with your time with each one, offline."
-msgstr ""
+msgstr "xray.koplugin: புத்தகத்தின் பாத்திரங்கள், இடங்கள், வரலாற்று நபர்கள், சொற்கள், காலவரிசை, உங்கள் பக்கம் வரை. பெற்றதும், ஒவ்வொருவருடனும் உங்கள் நேரத்துடன் OrbitShelf இங்கே இணையமில்லாமல் காட்டும்."
 
 #: orbitshelf_xray.lua:777
 msgid "Or KOAssistant"
@@ -7169,15 +7340,15 @@ msgstr "அல்லது KOAssistant"
 
 #: orbitshelf_xray.lua:778
 msgid "KOAssistant is installed: its X-Ray (Quick Actions › X-Ray, with the book open) shows here too once it's made."
-msgstr ""
+msgstr "KOAssistant நிறுவப்பட்டுள்ளது: அதன் X-Ray (Quick Actions › X-Ray, புத்தகம் திறந்த நிலையில்) உருவானதும் இங்கேயும் தெரியும்."
 
 #: orbitshelf_xray.lua:779
 msgid "koassistant.koplugin: an AI assistant with its own X-Ray of the book up to where you are. OrbitShelf reads it when X-Ray isn't installed."
-msgstr ""
+msgstr "koassistant.koplugin: நீங்கள் உள்ள இடம் வரை புத்தகத்தின் சொந்த X-Ray உள்ள ஒரு AI உதவியாளர். X-Ray நிறுவப்படாதபோது OrbitShelf அதைப் படிக்கும்."
 
 #: orbitshelf_xray.lua:791
 msgid "Historical figures"
-msgstr ""
+msgstr "வரலாற்று நபர்கள்"
 
 #: orbitshelf_xray.lua:793
 msgid "Timeline"
@@ -7193,7 +7364,7 @@ msgstr "அதிகம் குறிப்பிடப்பட்டவை"
 
 #: orbitshelf_xray.lua:809
 msgid "Most looked up counts the X-Ray cards you open while reading, from now on."
-msgstr ""
+msgstr "அதிகம் தேடியவை என்பது, இனிமேல் வாசிக்கும்போது நீங்கள் திறக்கும் X-Ray அட்டைகளை எண்ணும்."
 
 #: orbitshelf_xray.lua:811
 msgid "You and the cast"
@@ -7205,15 +7376,15 @@ msgstr "ப. %1-இல் சந்தித்தது"
 
 #: orbitshelf_xray.lua:825
 msgid "+ %1 more · Show all ›"
-msgstr ""
+msgstr "+ இன்னும் %1 · எல்லாவற்றையும் காட்டு ›"
 
 #: orbitshelf_xray.lua:828
 msgid "People you've met · tap for more"
-msgstr ""
+msgstr "நீங்கள் சந்தித்தவர்கள் · மேலும் அறியத் தட்டவும்"
 
 #: orbitshelf_xray.lua:837
 msgid "Where the book took you"
-msgstr ""
+msgstr "புத்தகம் உங்களை அழைத்துச் சென்ற இடங்கள்"
 
 #: orbitshelf_xray.lua:841
 msgid "Open In X-Ray"
@@ -7221,15 +7392,15 @@ msgstr "X-Ray-இல் திற"
 
 #: orbitshelf_xray.lua:846
 msgid "Terms & Historical ›"
-msgstr ""
+msgstr "சொற்களும் வரலாறும் ›"
 
 #: orbitshelf_xray.lua:846
 msgid "Terms & Historical"
-msgstr ""
+msgstr "சொற்களும் வரலாறும்"
 
 #: orbitshelf_xray.lua:849
 msgid "%1 · up to p. %2 · from %3"
-msgstr ""
+msgstr "%1 · ப. %2 வரை · %3-இலிருந்து"
 
 #: orbitshelf_i18n.lua (month names for dates)
 msgid "January"
@@ -7295,8 +7466,8 @@ msgstr "மார்"
 msgid "Apr"
 msgstr "ஏப்"
 
-#: orbitshelf_i18n.lua (month names for dates)
 #. short month name (has a space so it differs from the full "May"); no space needed in the translation
+#: orbitshelf_i18n.lua (month names for dates)
 msgid "May "
 msgstr "மே"
 
@@ -7327,3 +7498,43 @@ msgstr "நவ"
 #: orbitshelf_i18n.lua (month names for dates)
 msgid "Dec"
 msgstr "டிச"
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Offline Library ready.\n"
+"\n"
+"%1 books saved."
+msgstr ""
+"இணையமில்லா நூலகம் தயார்.\n"
+"\n"
+"%1 புத்தகங்கள் சேமிக்கப்பட்டன."
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Genres ready.\n"
+"\n"
+"%1 books looked up."
+msgstr ""
+"வகைகள் தயார்.\n"
+"\n"
+"%1 புத்தகங்கள் தேடப்பட்டன."
+
+#: orbitshelf_extras.lua
+msgid "Continue Reading"
+msgstr "வாசிப்பைத் தொடர்"
+
+#: orbitshelf_bookpage.lua
+msgid "Tap one for its Genres shelf · tap outside to close"
+msgstr "அதன் வகைகள் அலமாரிக்கு ஒன்றைத் தட்டவும் · மூட வெளியே தட்டவும்"
+
+#: orbitshelf_menu.lua
+msgid "Book Sheet Cover: %1"
+msgstr "புத்தகத் தாள் அட்டை: %1"
+
+#: orbitshelf_menu.lua
+msgid "Across The Top"
+msgstr "மேலே முழு அகலத்தில்"
+
+#: orbitshelf_menu.lua
+msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
+msgstr "ஒரு புத்தகத்தின் பாப்அப்பில் உள்ள அட்டை (ஒரு அலமாரியிலிருந்து, பக்கப் பலகையிலிருந்து, தொடரில் அடுத்தது). சிறியது: தலைப்புக்கு அருகில், முன்பு போல. மேலே முழு அகலத்தில்: பாப்அப்பின் மேற்பகுதி முழுவதும் அட்டை, கீழ்நோக்கி மங்கியபடி, அதன் மேல் தலைப்பு (சாம்பல் திரைகள்: மங்கலுக்குப் பதிலாக சொற்களின் கீழ் ஒரு வெற்றுப் பட்டை). இயல்பாக சிறியது."

@@ -367,15 +367,16 @@ local function coverPathFor(book_id, cv)
 end
 
 -- ---- Offline Library: saved details for every BookOrbit book ----------------------
--- One line per book in <datadir>/orbitshelf-library.txt (book id, cover version, page
--- count, published, language, publisher, genres, description). New lines are added at
--- the end (cheap: nothing is rewritten while it builds); the last line for a book wins,
--- and the file is tidied at the end of a build. Covers go in the shared BookOrbit
--- cover folder. Book files are never downloaded by this.
-local Offline = { store = nil, lines = 0 }
-
-local function offlineFile()
-    return require("datastorage"):getDataDir() .. "/orbitshelf-library.txt"
+-- One line per book in its library's folder, settings/orbitshelf/libraries/<library>/
+-- offline.txt (book id, cover version, page count, published, language, publisher, genres,
+-- description). New lines are added at the end (cheap: nothing is rewritten while it
+-- builds); the last line for a book wins, and the files are tidied at the end of a build.
+-- Covers go in the shared BookOrbit cover folder. Book files are never downloaded by this.
+local Offline = { store = nil }
+local offline_files = O.libLines("offline.txt")
+-- before 2.2.17: one file in the KOReader folder (2.2.17's first test: settings/orbitshelf)
+local function oldOfflineFiles()
+    return { require("datastorage"):getDataDir() .. "/orbitshelf-library.txt", O.dataDir() .. "/library.txt" }
 end
 
 local function esc(v)
@@ -405,62 +406,73 @@ function Offline.parse(line)
         publisher = opt(f[6]), g = g, d = opt(f[8]), nc = f[9] == "1" or nil }
 end
 
+local function parseOffline(line)
+    local e = Offline.parse(line)
+    if e then return e.id, e end
+    return nil
+end
+
+local function lineOf(_id, e) return Offline.line(e) end
+
 function Offline.load()
     if Offline.store then return Offline.store end
-    local store, n = {}, 0
-    local f = io.open(offlineFile(), "r")
-    if f then
-        for line in f:lines() do
-            local e = Offline.parse(line)
-            if e then store[e.id] = e; n = n + 1 end
+    local store = offline_files:load(parseOffline)
+    -- once: the single file of before, into the library folders
+    local olds, moved = oldOfflineFiles(), false
+    for i = 1, #olds do
+        local f = io.open(olds[i], "r")
+        if f then
+            for line in f:lines() do
+                local e = Offline.parse(line)
+                if e then store[e.id] = e end -- the last line for a book wins
+            end
+            f:close()
+            moved = true
         end
-        f:close()
     end
-    Offline.store, Offline.lines = store, n
+    if moved and offline_files:rewrite(store, lineOf) then
+        for i = 1, #olds do os.remove(olds[i]) end
+    end
+    Offline.store = store
     return store
 end
 
--- save a batch: add its lines at the end of the file
+-- save a batch: add its lines at the end of each book's library file
 function Offline.put(list)
     local store = Offline.load()
     local out = {}
     for _i, e in ipairs(list or {}) do
         e.id = tostring(e.id)
         store[e.id] = e
-        out[#out + 1] = Offline.line(e)
+        out[#out + 1] = { e.id, Offline.line(e) }
     end
     if #out == 0 then return end
-    local f = io.open(offlineFile(), "a")
-    if f then
-        f:write(table.concat(out, "\n"), "\n")
-        f:close()
-        Offline.lines = Offline.lines + #out
-    end
-end
-
--- rewrite the file with one line per book once old lines pile up
-function Offline.tidy()
-    local store = Offline.load()
-    local count = 0
-    for _k in pairs(store) do count = count + 1 end
-    if Offline.lines <= count + 50 then return end
-    local tmp = offlineFile() .. ".tmp"
-    local f = io.open(tmp, "w")
-    if not f then return end
-    for _k, e in pairs(store) do f:write(Offline.line(e), "\n") end
-    f:close()
-    if os.rename(tmp, offlineFile()) then Offline.lines = count else os.remove(tmp) end
+    local t0 = O.perfNow and O.perfNow()
+    offline_files:append(out)
+    if O.perf then O.perf("save: offline details", t0) end
 end
 
 function Offline.count()
-    local n = 0
-    for _k in pairs(Offline.load()) do n = n + 1 end
+    local n, k = 0, next(Offline.load())
+    while k ~= nil do n, k = n + 1, next(Offline.store, k) end
     return n
 end
 
+-- write the files again once old lines pile up, or books changed library
+function Offline.tidy()
+    local store = Offline.load()
+    if offline_files:stale(Offline.count(), 50) then
+        local t0 = O.perfNow and O.perfNow()
+        offline_files:rewrite(store, lineOf)
+        if O.perf then O.perf("save: offline details (tidy)", t0) end
+    end
+end
+
 function Offline.delete()
-    os.remove(offlineFile())
-    Offline.store, Offline.lines = {}, 0
+    offline_files:remove()
+    local olds = oldOfflineFiles()
+    for i = 1, #olds do os.remove(olds[i]) end
+    Offline.store = {}
 end
 
 function Offline.entry(id)
@@ -519,7 +531,9 @@ end
 local offline_size, offline_size_at
 function Offline.size()
     if offline_size and os.time() - (offline_size_at or 0) < 60 then return offline_size end
-    local bytes = lfs.attributes(offlineFile(), "size") or 0
+    local bytes = 0
+    local folders = O.Libs.folders()
+    for i = 1, #folders do bytes = bytes + (lfs.attributes(folders[i].path .. "/offline.txt", "size") or 0) end
     local d = require("datastorage"):getDataDir() .. "/cache/bookorbit"
     if lfs.attributes(d, "mode") == "directory" then
         for name in lfs.dir(d) do
@@ -541,17 +555,70 @@ local CACHE_KEY = "orbitshelf_tweaks_pages_2" -- 1.5.2 - 1.2.16: in KOReader's s
 local OLD_CACHE_KEY = "orbitshelf_tweaks_pages" -- 1.5.1 and older: authors saved as one string
 local lists_store, lists_dirty
 
+-- 2.2.17 (TK, Reddit): one file per list in settings/orbitshelf/lists/, and only the lists
+-- that changed are written (a library of thousands of books made the single file several MB,
+-- written whole on every KOReader settings save). The old orbitshelf-lists.lua is split once.
+local written = {} -- list key -> what was last written (when fetched, size, edits)
+local function sig(v)
+    return type(v) == "table" and (tostring(v.t) .. ":" .. tostring(type(v.items) == "table" and #v.items or 0) .. ":" .. tostring(v.rev or 0)) or nil
+end
+
 local function listsStore()
     if lists_store == nil then
         lists_store = false
         local ok, LuaSettings = pcall(require, "luasettings")
-        if ok and type(LuaSettings) == "table" then
-            local okO, st = pcall(LuaSettings.open, LuaSettings,
-                require("datastorage"):getDataDir() .. "/orbitshelf-lists.lua")
-            if okO and st then lists_store = st end
+        local okD, dir = pcall(O.dataSubDir, "lists")
+        if ok and type(LuaSettings) == "table" and okD and dir then
+            lists_store = { dir = dir, LS = LuaSettings }
         end
     end
     return lists_store or nil
+end
+
+-- A library's lists go in its folder (libraries/<library>/lists/), named after what they
+-- show (sort-title.lua …); lists of several libraries (smart scopes, collections, search,
+-- the whole catalog) in lists/.
+local at = {} -- list key -> the file it was read from or written to
+local function listLib(key) return tonumber(tostring(key):match("libraryId=(%d+)")) end
+
+-- 2.2.17: a library's list says which books are in it (BookOrbit's records don't)
+local function noteLibrary(key, items, total)
+    local lib = listLib(key)
+    if not lib or type(items) ~= "table" then return end
+    local ids = {}
+    for i = 1, #items do
+        local id = type(items[i]) == "table" and items[i].bookorbit_id
+        if id then ids[#ids + 1] = id end
+    end
+    -- the whole library (no filter, every page): books not in it any more come off
+    local rest = tostring(key):gsub("libraryId=%d+", ""):gsub("sort=[^&]*", ""):gsub("order=[^&]*", ""):gsub("&", "")
+    local whole = rest == "" and tonumber(total) ~= nil and #ids >= tonumber(total)
+    O.Libs.note(lib, ids, whole)
+end
+
+local function listFile(st, key)
+    local k = tostring(key)
+    local lib = listLib(k)
+    local dir = st.dir
+    if lib then
+        dir = O.Libs.dir(lib) .. "/lists"
+        if O.lfs.attributes(dir, "mode") ~= "directory" then O.lfs.mkdir(dir) end
+        k = k:gsub("&?libraryId=%d+", ""):gsub("^&", "")
+    end
+    k = k:gsub("=", "-"):gsub("[^%w%-_]", "_")
+    if k == "" then k = "all" end
+    return dir .. "/" .. k .. ".lua"
+end
+
+-- every folder lists are kept in
+local function listDirs(st)
+    local out = { st.dir }
+    local folders = O.Libs.folders()
+    for i = 1, #folders do
+        local d = folders[i].path .. "/lists"
+        if O.lfs.attributes(d, "mode") == "directory" then out[#out + 1] = d end
+    end
+    return out
 end
 
 local function loadPageCache()
@@ -559,10 +626,37 @@ local function loadPageCache()
         G_reader_settings:delSetting(OLD_CACHE_KEY)
     end
     local st = listsStore()
-    local saved = st and st:readSetting("pages")
+    local saved
+    if st then
+        -- the lists' files (each holds its key, so odd characters in a key don't matter)
+        local dirs = listDirs(st)
+        for i = 1, #dirs do
+            local dir = dirs[i]
+            pcall(function()
+                for name in O.lfs.dir(dir) do
+                    if name:match("%.lua$") then
+                        local okO, f = pcall(st.LS.open, st.LS, dir .. "/" .. name)
+                        local k, v = okO and f and f:readSetting("key"), okO and f and f:readSetting("data")
+                        if type(k) == "string" and type(v) == "table" then
+                            saved = saved or {}
+                            saved[k] = v
+                            written[k], at[k] = sig(v), dir .. "/" .. name
+                        end
+                    end
+                end
+            end)
+        end
+        -- once: the old single file (2.2.16 and before)
+        local old = require("datastorage"):getDataDir() .. "/orbitshelf-lists.lua"
+        if not saved and O.lfs.attributes(old, "mode") == "file" then
+            local okO, f = pcall(st.LS.open, st.LS, old)
+            saved = okO and f and f:readSetting("pages") or nil
+            if saved ~= nil then lists_dirty = true end
+        end
+    end
     if saved == nil and G_reader_settings then
         saved = G_reader_settings:readSetting(CACHE_KEY)
-        if saved ~= nil then lists_dirty = true end -- moves to the file at the next save
+        if saved ~= nil then lists_dirty = true end -- moves to the files at the next save
     end
     if type(saved) == "table" then
         for k, v in pairs(saved) do page_cache[k] = v end
@@ -572,6 +666,8 @@ local function loadPageCache()
                 page_cache[k] = nil
             end
         end
+        -- which books are in which library (moving up from 2.2.16: before any build runs)
+        for k, v in pairs(page_cache) do noteLibrary(k, v.items, v.total) end
     end
 end
 loadPageCache()
@@ -590,19 +686,51 @@ local function savePageCache()
     end
     for k in pairs(page_cache) do if slim[k] == nil then page_cache[k] = nil end end
     lists_dirty = true
-    if not listsStore() then G_reader_settings:saveSetting(CACHE_KEY, page_cache) end
 end
 
--- KOReader is saving its settings: write the lists too, if they changed
+-- KOReader is saving its settings: write the lists that changed (each its own file)
 local function flushPageCache()
     if not lists_dirty then return end
     local st = listsStore()
     if not st then return end
-    st:saveSetting("pages", page_cache)
-    st:flush()
+    local t0 = os.clock()
+    local p0 = O.perfNow and O.perfNow()
+    local n = 0
+    for k, v in pairs(page_cache) do
+        local s = sig(v)
+        local path = listFile(st, k)
+        if s and (written[k] ~= s or at[k] ~= path) then
+            local okO, f = pcall(st.LS.open, st.LS, path)
+            if okO and f then
+                f:saveSetting("key", k)
+                f:saveSetting("data", v)
+                if pcall(f.flush, f) then
+                    -- kept somewhere else before (2.2.17's first test, a renamed library): moved
+                    if at[k] and at[k] ~= path then os.remove(at[k]) os.remove(at[k] .. ".old") end
+                    written[k], at[k], n = s, path, n + 1
+                end
+            end
+        end
+    end
+    -- lists that are gone
+    for k in pairs(written) do
+        if page_cache[k] == nil then
+            local path = at[k] or listFile(st, k)
+            os.remove(path)
+            os.remove(path .. ".old")
+            written[k], at[k] = nil, nil
+        end
+    end
+    O.Libs.save()
     lists_dirty = false
+    local old = require("datastorage"):getDataDir() .. "/orbitshelf-lists.lua"
+    if O.lfs.attributes(old, "mode") == "file" then os.remove(old) os.remove(old .. ".old") end
     if G_reader_settings and G_reader_settings:readSetting(CACHE_KEY) ~= nil then
         G_reader_settings:delSetting(CACHE_KEY)
+    end
+    if n > 0 and O.perf then O.perf("save: lists", p0) end
+    if cfg.diagnostics and n > 0 then
+        O.logger.info(O.TAG, string.format("diag: saved %d list%s in %d ms", n, n == 1 and "" or "s", math.floor((os.clock() - t0) * 1000)))
     end
 end
 
@@ -797,6 +925,7 @@ local function refreshInBackground(key, api_params, client)
             return
         end
         page_cache[key] = { t = os.time(), items = res.items, total = res.total }
+        noteLibrary(key, res.items, res.total)
         savePageCache()
         local bs = getBookshelf()
         if bs and bs.sourceChanged then pcall(bs.sourceChanged, bs, SOURCE_ID) end
@@ -919,6 +1048,7 @@ local function fetchBoPage(api_params, force)
         logger.info(TAG, "catalog returned no books for", key ~= "" and key or "(all)")
     end
     page_cache[key] = { t = now, items = books, total = total or #books }
+    noteLibrary(key, books, total or #books)
     savePageCache()
     -- pull missing covers into the shared cache (Side Panel / BookOrbit folder)
     BoCovers.fetch()
@@ -993,19 +1123,19 @@ end
 -- per book, so Remove From Device / Bulk Remove take it too
 local function rememberNarratedCopy(book_id, path)
     if not G_reader_settings or not book_id or not path then return end
-    local m = G_reader_settings:readSetting("orbitshelf_narrated_copies")
+    local m = O.kept:readSetting("orbitshelf_narrated_copies")
     if type(m) ~= "table" then m = {} end
     m[tostring(book_id)] = path
-    G_reader_settings:saveSetting("orbitshelf_narrated_copies", m)
+    O.kept:saveSetting("orbitshelf_narrated_copies", m)
 end
 
 local function takeNarratedCopy(book_id)
     if not G_reader_settings or not book_id then return nil end
-    local m = G_reader_settings:readSetting("orbitshelf_narrated_copies")
+    local m = O.kept:readSetting("orbitshelf_narrated_copies")
     if type(m) ~= "table" or not m[tostring(book_id)] then return nil end
     local path = m[tostring(book_id)]
     m[tostring(book_id)] = nil
-    G_reader_settings:saveSetting("orbitshelf_narrated_copies", m)
+    O.kept:saveSetting("orbitshelf_narrated_copies", m)
     return path
 end
 
@@ -1015,15 +1145,15 @@ local downloading = {}
 -- 2.1.15 (TK): a book's own pick on the Book Page's Files line, over Downloads › Book
 -- Type for this book only: { mode = "text" | "narration" | "both", file = file id }
 function O.bookPick(id)
-    local m = G_reader_settings:readSetting("orbitshelf_book_files")
+    local m = O.kept:readSetting("orbitshelf_book_files")
     local p = type(m) == "table" and m[tostring(id)]
     return type(p) == "table" and p or nil
 end
 function O.setBookPick(id, pick)
-    local m = G_reader_settings:readSetting("orbitshelf_book_files")
+    local m = O.kept:readSetting("orbitshelf_book_files")
     m = type(m) == "table" and m or {}
     m[tostring(id)] = (type(pick) == "table" and next(pick)) and pick or nil
-    G_reader_settings:saveSetting("orbitshelf_book_files", m)
+    O.kept:saveSetting("orbitshelf_book_files", m)
 end
 
 -- opts (Bulk Download): quiet = no corner note and no "Open it now?"; no_redraw = the
@@ -1247,6 +1377,7 @@ local function downloadBookOrbitBook(book, on_done, opts)
             downloading[id] = nil
             pcall(os.remove, size_file)
             if type(res) ~= "table" then
+                logger.warn(TAG, "download failed: no answer from the download (network?)", tostring(id))
                 return fail(_("Couldn't download it. Check Wi-Fi and try again."))
             end
             if res.err then
@@ -1355,12 +1486,9 @@ local function downloadBookOrbitBook(book, on_done, opts)
         end, mode == "text" and 600 or 1800, progress) -- narration copies are big: 30 minutes
     end
 
-    local okN, NetworkMgr = pcall(require, "ui/network/manager")
-    if okN and NetworkMgr.runWhenConnected then
-        NetworkMgr:runWhenConnected(run)
-    else
-        run()
-    end
+    -- 2.2.17: waits for the network to answer when Wi-Fi had to come on (TK: a download
+    -- started offline woke Wi-Fi, then failed)
+    O.runWhenOnline(run)
 end
 
 -- Bulk Download, after sleep cut a download off: its worker was stopped without
@@ -2044,16 +2172,21 @@ function O.noteReadStatus(id, status)
     if not id or (type(status) ~= "string" and status ~= false) then return end
     status = status or nil
     local changed = false
+    local title
     for _k, entry in pairs(page_cache) do
         for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
             if type(r) == "table" and tonumber(r.bookorbit_id) == id and r.bookorbit_status ~= status then
                 r.bookorbit_status = status
+                title = title or r.title
                 applyReadState(r)
                 changed = true
+                entry.rev = (entry.rev or 0) + 1 -- 2.2.17: this list is written again
             end
         end
     end
     if O.BookPage then pcall(O.BookPage.changed, id) end
+    -- 2.2.17: noted in the book's history (by title, like the rest)
+    if title and O.History then pcall(O.History.bookOrbitStatus, title, status) end
     if not changed then return end
     savePageCache()
     local bs = getBookshelf()

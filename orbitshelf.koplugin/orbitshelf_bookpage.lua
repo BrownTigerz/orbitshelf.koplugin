@@ -251,7 +251,7 @@ local similar_busy = {}
 local function similarFile()
     local ok, DataStorage = pcall(require, "datastorage")
     local dir = ok and DataStorage:getDataDir() or "."
-    return dir .. "/cache/bookorbit/orbitshelf_similar.lua"
+    return O.dataFile("similar.lua", dir .. "/cache/bookorbit/orbitshelf_similar.lua")
 end
 
 local function similarStore()
@@ -597,6 +597,15 @@ render = function(rec, ctx, replace)
     local PILLS = Sheet.pillsColoured and Sheet.pillsColoured(P) or false
     local function pillFill(hue) return PILLS and (SOLID or P.hue(hue)) or { v = INK } end
     local PILL_ON = PILLS and ON_COLOUR or PAPER
+    -- 2.2.17 (TK): chips (genres, +N, rating, language, the genres window, files) follow
+    -- Popup Style like the menus (Sheet.menuColoured): Standard plain (black edge, no fill)
+    -- even with Look › Colour on; Rainbow each its own colour, Solid Solid's one colour,
+    -- both only with Colour on
+    local CHIPS = Sheet.menuColoured and Sheet.menuColoured(P) or false
+    local SOLID_NAME = SOLID and (O.cfg.popup_colour or "blue") or nil
+    local function chipFill(name) return CHIPS and P.tint(SOLID_NAME or name, 0.3) or nil end
+    local function chipEdge(name) return CHIPS and (SOLID or P.hue(name)).v or INK end
+    local function chipOn(name) return CHIPS and (SOLID or P.hue(name)) or { v = INK } end
     -- 2.1.20 (TK: grey text is hard to read): small text near black
     local SUB = Blitbuffer.Color8(0x33)
     local function tw(s, size, bold, color, maxw)
@@ -664,7 +673,8 @@ render = function(rec, ctx, replace)
 
     -- top bar: ‹ · Book | Stats · More ▾ · ✕
     -- 2.1.17 (TK): "‹ OrbitShelf", a bigger target than the bare arrow
-    local back_t = tw("‹ " .. _("OrbitShelf"), 15, true)
+    -- 2.2.17 (TK): opened from inside a book, it says the book (‹ Verity)
+    local back_t = tw(O.backLabel(), 15, true)
     local back_b = tapBox(canvas(back_t:getSize().w + px(12), px(40), function(bb, x, y)
         back_t:paintTo(bb, x + px(2), y + math.floor((px(40) - back_t:getSize().h) / 2))
     end), function() close() end)
@@ -799,27 +809,140 @@ render = function(rec, ctx, replace)
         space(4)
         add(tw(table.concat(meta, "  ·  "), 13, false, SUB, info_w))
     end
-    -- chips: rating, two genres, the language
+    -- chips: rating, two genres (2.2.17 (TK, m46): then +N when there are more), the language
     do
+        local genres = {}
+        if type(rec.genres) == "table" then
+            for i = 1, #rec.genres do
+                local g = rec.genres[i]
+                if g ~= nil and tostring(g) ~= "" then genres[#genres + 1] = tostring(g) end
+            end
+        end
+        -- 2.2.17 (TK, m46): tapping a genre chip or +N: every genre in a small window under
+        -- the chips; one tapped opens its Genres shelf in Bookshelf
+        local function showGenres(anchor)
+            if #genres == 0 or not anchor then return end
+            -- the shelf screen itself (Bookshelf's plugin object has no _drillInto): its
+            -- own pointer, else the window stack; none in a book (the shelf isn't up)
+            local bs
+            if not (O.inBook and O.inBook()) then
+                local plug = O.getBookshelf and O.getBookshelf()
+                local w = type(plug) == "table" and plug._widget or nil
+                if type(w) == "table" and type(w._drillInto) == "function" then bs = w end
+                if not bs then
+                    local st = UIManager._window_stack
+                    if type(st) == "table" then
+                        for i = #st, 1, -1 do
+                            local sw2 = type(st[i]) == "table" and st[i].widget
+                            if type(sw2) == "table" and type(sw2._drillInto) == "function" then bs = sw2 break end
+                        end
+                    end
+                end
+            end
+            local can_open = bs ~= nil and boOn() and not dev
+            local hues = { "purple", "pink", "green", "gold", "teal", "blue", "red", "orange" }
+            local bpad = px(14)
+            local box_w = math.min(sw - px(20), math.max(px(300), info_w + px(40)))
+            local in_w = box_w - 2 * bpad
+            local taps = {}
+            local vg = VerticalGroup:new{ align = "left" }
+            vg[#vg + 1] = tw(T(_("%1 · %2"), O.i18n.upper(_("Genres")), #genres), 11, true, SUB, in_w)
+            vg[#vg + 1] = VerticalSpan:new{ width = px(10) }
+            local row, used = HorizontalGroup:new{ align = "center" }, 0
+            local function flush()
+                if #row > 0 then
+                    vg[#vg + 1] = row
+                    vg[#vg + 1] = VerticalSpan:new{ width = px(8) }
+                end
+                row, used = HorizontalGroup:new{ align = "center" }, 0
+            end
+            for i = 1, #genres do
+                local name = hues[(i - 1) % #hues + 1]
+                local t = tw(genres[i], 13, true, INK, in_w - px(24))
+                local gw, gh = t:getSize().w + px(24), t:getSize().h + px(12)
+                if used > 0 and used + px(8) + gw > in_w then flush() end
+                if used > 0 then row[#row + 1] = HorizontalSpan:new{ width = px(8) } used = used + px(8) end
+                local pill = canvas(gw, gh, function(bb, x, y)
+                    local f = chipFill(name)
+                    if f then roundFill(bb, x, y, gw, gh, math.floor(gh / 2), f) end
+                    bb:paintBorder(x, y, gw, gh, px(2), chipEdge(name), math.floor(gh / 2))
+                    t:paintTo(bb, x + px(12), y + px(6))
+                end)
+                taps[#taps + 1] = { w = pill, g = genres[i] }
+                row[#row + 1] = pill
+                used = used + gw
+            end
+            flush()
+            if can_open then vg[#vg + 1] = tw(_("Tap one for its Genres shelf · tap outside to close"), 10, false, SUB, in_w) end
+            local box_h = vg:getSize().h + 2 * bpad
+            local gx = math.max(px(10), math.min(anchor.x - px(10), sw - box_w - px(10)))
+            local gy = anchor.y + anchor.h + px(10)
+            if gy + box_h > sh - px(10) then gy = math.max(px(10), anchor.y - box_h - px(10)) end
+            local region = Geom:new{ x = gx, y = gy, w = box_w, h = box_h }
+            local pop = W("container/inputcontainer"):new{ dimen = Geom:new{ x = 0, y = 0, w = sw, h = sh } }
+            pop.paintTo = function(_self, bb)
+                bb:paintRoundedRect(gx, gy, box_w, box_h, PAPER, px(18))
+                local okE = Sheet.edge and pcall(Sheet.edge, bb, gx, gy, box_w, box_h, px(2), px(18), P)
+                if not okE then bb:paintBorder(gx, gy, box_w, box_h, px(2), INK, px(18)) end
+                vg:paintTo(bb, gx + bpad, gy + bpad)
+            end
+            local function shut()
+                UIManager:close(pop)
+                UIManager:setDirty("all", function() return "ui", region end)
+            end
+            pop.ges_events = { Tap = { GestureRange:new{ ges = "tap", range = pop.dimen } } }
+            pop.onTap = function(_self, _arg, ges)
+                local pos = ges and ges.pos
+                if can_open and pos then
+                    for i = 1, #taps do
+                        local d = taps[i].w.dimen
+                        if d and pos:intersectWith(d) then
+                            local g = taps[i].g
+                            shut()
+                            close()
+                            UIManager:nextTick(function()
+                                pcall(bs._drillInto, bs, { kind = "source_nav", label = T(_("BookOrbit: %1"), g),
+                                    payload = { source_kind = O.SOURCE_ID, drill = { group = "genres", key = g, label = g } } })
+                            end)
+                            return true
+                        end
+                    end
+                end
+                shut()
+                return true
+            end
+            pop.onClose = function() shut() return true end
+            UIManager:show(pop)
+            UIManager:setDirty(pop, function() return "ui", region end)
+        end
+
         local list = {}
         if tonumber(rec.rating) then list[#list + 1] = { "★ " .. string.format("%.1f", tonumber(rec.rating)), "gold" } end
-        if type(rec.genres) == "table" then
-            for i = 1, math.min(2, #rec.genres) do list[#list + 1] = { tostring(rec.genres[i]), i == 1 and "purple" or "pink" } end
-        end
+        for i = 1, math.min(2, #genres) do list[#list + 1] = { genres[i], i == 1 and "purple" or "pink", genre = true } end
+        if #genres > 2 then list[#list + 1] = { T(_("+%1"), #genres - 2), "blue", genre = true, more = true } end
         if rec.lang then list[#list + 1] = { tostring(rec.lang), "teal" } end
         if #list > 0 then
             local row = HorizontalGroup:new{ align = "center" }
             local used = 0
-            for _i, c in ipairs(list) do
+            for li = 1, #list do
+                local c = list[li]
                 local t = tw(c[1], 11, true, INK)
                 local cw2, ch2 = t:getSize().w + px(16), t:getSize().h + px(6)
                 if used + cw2 > info_w then break end
                 if used > 0 then row[#row + 1] = HorizontalSpan:new{ width = px(6) } used = used + px(6) end
-                row[#row + 1] = canvas(cw2, ch2, function(bb, x, y)
-                    if P.colour then roundFill(bb, x, y, cw2, ch2, math.floor(ch2 / 2), P.tint(c[2], 0.3)) end
-                    bb:paintBorder(x, y, cw2, ch2, px(1), P.colour and P.hue(c[2]).v or INK, math.floor(ch2 / 2))
+                local chip = canvas(cw2, ch2, function(bb, x, y)
+                    local f = chipFill(c[2])
+                    if f then roundFill(bb, x, y, cw2, ch2, math.floor(ch2 / 2), f)
+                    elseif c.more then roundFill(bb, x, y, cw2, ch2, math.floor(ch2 / 2), { v = PAPER }) end
+                    bb:paintBorder(x, y, cw2, ch2, px(c.more and 2 or 1), chipEdge(c[2]), math.floor(ch2 / 2))
                     t:paintTo(bb, x + px(8), y + px(3))
                 end)
+                if c.genre then
+                    local box
+                    box = tapBox(chip, function() showGenres(box and box.dimen) end)
+                    chip = box
+                end
+                row[#row + 1] = chip
                 used = used + cw2
             end
             space(8)
@@ -889,7 +1012,7 @@ render = function(rec, ctx, replace)
     local mode = pick and pick.mode or bt_shown
     local narr_here
     do
-        local m = G_reader_settings:readSetting("orbitshelf_narrated_copies")
+        local m = O.kept:readSetting("orbitshelf_narrated_copies")
         local p2 = type(m) == "table" and m[tostring(id)]
         narr_here = type(p2) == "string" and fileExists(p2) or false
     end
@@ -1033,14 +1156,14 @@ render = function(rec, ctx, replace)
             local used = 0
             for _i, c in ipairs(file_chips) do
                 local label = ((c.here and c.on) and "✓ " or "") .. c.label
-                local t = tw(label, 12, true, (c.on and P.colour) and ON_COLOUR or ((c.on and not P.colour) and PAPER or (c.off and SOFT or INK)))
+                local t = tw(label, 12, true, c.on and (CHIPS and ON_COLOUR or PAPER) or (c.off and SOFT or INK))
                 local cw2, ch2 = t:getSize().w + px(22), t:getSize().h + px(12)
                 if used + cw2 > fw then break end
                 local chip = canvas(cw2, ch2, function(bb, x, y)
                     if c.on then
-                        roundFill(bb, x, y, cw2, ch2, math.floor(ch2 / 2), P.colour and P.hue(c.hue) or { v = INK })
+                        roundFill(bb, x, y, cw2, ch2, math.floor(ch2 / 2), chipOn(c.hue))
                     else
-                        local edge = (P.colour and RAINBOW) and P.hue(c.hue).v or INK
+                        local edge = chipEdge(c.hue)
                         bb:paintBorder(x, y, cw2, ch2, px(2), c.off and SOFT or edge, math.floor(ch2 / 2))
                     end
                     t:paintTo(bb, x + px(11), y + px(6))
@@ -1372,6 +1495,9 @@ render = function(rec, ctx, replace)
 end
 
 -- open the page for a book (a trimmed shelf record is fine: the saved one is used)
+-- 2.2.17: the book sheet's header uses the same cover
+BookPage.coverWidget = coverWidget
+
 function BookPage.show(book, ctx)
     local id = idOf(book)
     if not id then return false end

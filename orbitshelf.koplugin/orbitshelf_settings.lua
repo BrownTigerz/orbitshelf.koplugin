@@ -92,8 +92,11 @@ end
 
 -- ---- the window ------------------------------------------------------------------------
 
-function Settings.show(items_fn)
+-- 2.2.17: other patches' settings in the same window (Side Panel 1.0.43): opts.title, opts.version
+Settings.OPTS = true
+function Settings.show(items_fn, opts)
     items_fn = items_fn or O.menuItems
+    opts = type(opts) == "table" and opts or {}
     if type(items_fn) ~= "function" or not O.Sheet then return false end
     local Sheet = O.Sheet
     local widget
@@ -401,9 +404,9 @@ function Settings.show(items_fn)
         readGroups()
         local path = {}
         for i = 2, #stack do path[#path + 1] = stack[i].title end
-        local subtitle = T(_("Settings · %1"), O.VERSION or "")
+        local subtitle = T(_("Settings · %1"), opts.version or O.VERSION or "")
         if #path > 0 then subtitle = _("Settings") .. " › " .. (cards[sel] and cards[sel].title or "") .. " › " .. table.concat(path, " › ") end
-        return { title = _("OrbitShelf"), subtitle = subtitle, sections = { { plain = true, items = { body() } } } }
+        return { title = opts.title or _("OrbitShelf"), subtitle = subtitle, sections = { { plain = true, items = { body() } } } }
     end
 
     spec = function()

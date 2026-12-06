@@ -9,8 +9,9 @@ local lfs, liveBookPath, page_cache, recordFromBo, savePageCache = O.lfs, O.live
 -- genres and tags), so the Genres shelf needs them looked up once per book. It asks
 -- first, then runs in the background in a separate process (the shelf stays usable),
 -- 10 books at a time, saving after each batch. Wi-Fi off, sleep or a restart pauses
--- it; it carries on when Wi-Fi is back. A book on the device uses the genres in its
--- own file, no network. Afterwards only new or changed books are looked up.
+-- it; it carries on when Wi-Fi is back. Genres come from BookOrbit (2.2.17: also for
+-- books on the device; their own file only while BookOrbit can't be reached). Afterwards
+-- only new or changed books are looked up.
 local GENRES_KEY = "orbitshelf_genres"
 local Genres = { store = nil, running = false, paused = false, asked = false, total = 0, done = 0, jobs = {}, gen = 0 }
 
@@ -21,17 +22,103 @@ function Genres.library()
     return nil
 end
 
-function Genres.load()
-    if Genres.store then return Genres.store end
-    local saved = G_reader_settings and G_reader_settings:readSetting(GENRES_KEY)
-    Genres.store = type(saved) == "table" and saved or {}
-    return Genres.store
+-- 2.2.17 (TK, Reddit): the genres live in each library's folder, settings/orbitshelf/
+-- libraries/<library>/genres.txt, one line per book (id, version, genres), new lines added
+-- at the end after each batch. They used to sit in KOReader's settings.reader.lua: with
+-- thousands of books that made it megabytes, written whole every time KOReader saved anything
+-- (hangs of many seconds).
+local SEP, GSEP = "\t", "\31"
+local dirty = {}
+local files = O.libLines("genres.txt")
+
+local function lineFor(id, e)
+    local g = {}
+    for i = 1, #(e.g or {}) do g[i] = tostring(e.g[i]):gsub("[\t\n\r\31]", " ") end
+    return tostring(id) .. SEP .. tostring(e.cv or ""):gsub("[\t\n\r]", " ") .. SEP .. table.concat(g, GSEP)
 end
 
-function Genres.save()
-    if G_reader_settings and Genres.store then
-        G_reader_settings:saveSetting(GENRES_KEY, Genres.store)
+local function parse(line)
+    local id, cv, g = line:match("^([^\t]+)\t([^\t]*)\t?(.*)$")
+    if not id then return nil end
+    local list = {}
+    for part in (g or ""):gmatch("[^\31]+") do list[#list + 1] = part end
+    return id, { cv = cv, g = list }
+end
+
+local function count(t)
+    local n, k = 0, next(t)
+    while k ~= nil do n, k = n + 1, next(t, k) end
+    return n
+end
+
+function Genres.load()
+    if Genres.store then return Genres.store end
+    local store = files:load(parse)
+    -- once: from KOReader's settings (2.2.16 and before) or the single genres.txt (2.2.17's
+    -- first test), into the library folders
+    local moved = false
+    local single = O.dataDir() .. "/genres.txt"
+    local f = io.open(single, "r")
+    if f then
+        for line in f:lines() do
+            local id, e = parse(line)
+            if id and store[id] == nil then store[id] = e end
+        end
+        f:close()
+        moved = true
     end
+    local saved = G_reader_settings and G_reader_settings:readSetting(GENRES_KEY)
+    if type(saved) == "table" then
+        for id, e in pairs(saved) do
+            if type(e) == "table" and store[tostring(id)] == nil then
+                store[tostring(id)] = { cv = e.cv, g = type(e.g) == "table" and e.g or {} }
+            end
+        end
+        moved = true
+    end
+    if moved and files:rewrite(store, lineFor) then
+        os.remove(single)
+        if G_reader_settings and G_reader_settings:readSetting(GENRES_KEY) ~= nil then G_reader_settings:delSetting(GENRES_KEY) end
+        if O.cfg.diagnostics then O.logger.info(O.TAG, "diag: genres moved to settings/orbitshelf/libraries") end
+    end
+    Genres.store = store
+    return store
+end
+
+-- a book's genres, kept (written at the next save)
+function Genres.put(id, cv, g)
+    local store = Genres.load()
+    local key = tostring(id)
+    store[key] = { cv = cv and tostring(cv) or "", g = type(g) == "table" and g or {} }
+    dirty[key] = true
+end
+
+-- add the changed books' lines at the end of their library's file; write them all again
+-- once old lines pile up or books changed library
+function Genres.save()
+    local store = Genres.store
+    if not store then return end
+    local t0 = O.perfNow and O.perfNow()
+    if files:stale(count(store)) then
+        files:rewrite(store, lineFor)
+    elseif next(dirty) ~= nil then
+        local out = {}
+        for id in pairs(dirty) do
+            if store[id] then out[#out + 1] = { id, lineFor(id, store[id]) } end
+        end
+        files:append(out)
+    end
+    dirty = {}
+    if O.perf then O.perf("save: genres", t0) end
+end
+
+-- Rebuild: forget them all (the files are emptied too)
+function Genres.reset()
+    -- 2.2.17 (TK): Rebuild checks BookOrbit's libraries again too (names, which book is where)
+    O.kept:delSetting("orbitshelf_libraries_checked")
+    Genres.store, dirty = {}, {}
+    files:remove()
+    if G_reader_settings and G_reader_settings:readSetting(GENRES_KEY) ~= nil then G_reader_settings:delSetting(GENRES_KEY) end
 end
 
 -- genres then tags, no repeats (any case), not an author's own name
@@ -275,6 +362,66 @@ local function fetchLibraryInWorker(client, done)
     end, 300)
 end
 
+-- 2.2.17: which library each book is in (BookOrbit's records don't say), so its genres and
+-- details go in that library's folder: each library's list, ids only, in the worker. Once a
+-- day, or sooner when books turn up whose library isn't known (not more than every 10 min).
+local LIBS_CHECKED = "orbitshelf_libraries_checked"
+local function librariesStale(todo)
+    local last = tonumber(O.kept:readSetting(LIBS_CHECKED)) or 0
+    local age = os.time() - last
+    if age > 86400 then return true end
+    if age < 600 then return false end
+    for i = 1, #todo do
+        if O.Libs.of(todo[i].bookorbit_id) == nil then return true end
+    end
+    return false
+end
+
+local function fetchLibrariesInWorker(client, done)
+    runWorker(client, function()
+        local body = client:catalogSection("libraries")
+        if type(body) ~= "table" then return nil end
+        local libs, ids = {}, {}
+        local entries = body.items or body.entries or {}
+        for i = 1, #entries do
+            local e = entries[i]
+            local id = type(e) == "table" and tonumber(e.id)
+            if id then
+                libs[#libs + 1] = { id = id, title = e.title or e.name or tostring(id) }
+                local got, page = {}, 1
+                while page <= 200 do
+                    local b = client:catalogBooks({ libraryId = id, sort = "title", page = page, size = 100 })
+                    if type(b) ~= "table" then got = nil break end
+                    local list = b.items or b.books or b.entries or {}
+                    if type(list) ~= "table" or #list == 0 then break end
+                    for j = 1, #list do
+                        local x = list[j]
+                        if type(x) == "table" and x.id then got[#got + 1] = tonumber(x.id) or x.id end
+                    end
+                    local total = tonumber(b.total) or tonumber(b.totalCount)
+                    if (total and page * 100 >= total) or #list < 100 then break end
+                    page = page + 1
+                end
+                ids[id] = got
+            end
+        end
+        return { libs = libs, ids = ids }
+    end, function(res)
+        if type(res) == "table" and type(res.libs) == "table" then
+            O.Libs.setNames(res.libs)
+            for lib, list in pairs(type(res.ids) == "table" and res.ids or {}) do
+                if type(list) == "table" then O.Libs.note(lib, list, true) end
+            end
+            O.Libs.save()
+            O.kept:saveSetting(LIBS_CHECKED, os.time())
+            -- books that changed library: their lines move to its folder
+            if Genres.store then Genres.save() end
+            if O.Offline and O.Offline.store then O.Offline.tidy() end
+        end
+        done()
+    end, 300)
+end
+
 -- details for one batch (in the worker): genres always; with Offline Library also the
 -- description, page count, published, language, publisher and the cover
 function Genres.fetchBatch(client, batch, full)
@@ -312,6 +459,9 @@ end
 
 function Genres.build(silent, list_done)
     if Genres.running then return end
+    -- the done popup only for a run started from the menu that actually goes ahead
+    local from_menu = Genres.from_menu
+    Genres.from_menu = nil
     local full = cfg.offline_library and true or false
     local client = boApiClient()
     if full and not list_done and client and isWifiOn() and libraryListStale() then
@@ -319,6 +469,7 @@ function Genres.build(silent, list_done)
         Genres.running, Genres.full = true, true
         fetchLibraryInWorker(client, function()
             Genres.running = false
+            Genres.from_menu = from_menu
             Genres.build(silent, true)
         end)
         return
@@ -326,13 +477,26 @@ function Genres.build(silent, list_done)
     local books = Genres.library() or (not full and fetchBoPage({ sort = "title" }, false)) or {}
     local todo = Genres.missing(books, full)
     if #todo == 0 then Genres.paused = false return end
-    -- genres only: books on the device first, from their files
-    local store, net = Genres.load(), {}
+    if list_done ~= "libs" and client and isWifiOn() and librariesStale(todo) then
+        -- which library each book is in first, so everything lands in the right folder
+        Genres.running, Genres.full = true, full
+        fetchLibrariesInWorker(client, function()
+            Genres.running = false
+            Genres.from_menu = from_menu
+            Genres.build(silent, "libs")
+        end)
+        return
+    end
+    -- 2.2.17: BookOrbit first for every book (genres fixed there show here). A book's own
+    -- file is only used while BookOrbit can't be reached, saved without a version so the
+    -- next run with Wi-Fi asks BookOrbit again.
+    local net = {}
+    local reach = client and isWifiOn()
     for _i, rec in ipairs(todo) do
-        local path = (not full) and liveBookPath(rec.bookorbit_id)
+        local path = (not full and not reach) and liveBookPath(rec.bookorbit_id)
         local g = path and Genres.fromFile(path) or {}
         if #g > 0 then
-            store[tostring(rec.bookorbit_id)] = { cv = tostring(rec.bookorbit_cv or ""), g = g }
+            Genres.put(rec.bookorbit_id, "", g)
         else
             net[#net + 1] = rec
         end
@@ -354,6 +518,7 @@ function Genres.build(silent, list_done)
     end
     if not client then return end
     Genres.running, Genres.paused, Genres.full = true, false, full
+    Genres.from_menu = from_menu
     Genres.total, Genres.done = #net, 0
     if not silent then Genres.note(T(_("%1: 0 of %2"), what, #net)) end
     Genres.step(client, net, 1, silent)
@@ -384,6 +549,16 @@ function Genres.step(client, net, i, silent)
         Genres.stop(false, true)
         Offline.sizeChanged()
         if not silent then Genres.note(full and _("Offline Library ready") or _("Genres ready")) end
+        -- 2.2.17: started from the menu, say so where it can't be missed
+        if Genres.from_menu then
+            Genres.from_menu = nil
+            pcall(function()
+                if require("device").screen_saver_mode then return end
+                UIManager:show(require("ui/widget/infomessage"):new{
+                    text = T(full and _("Offline Library ready.\n\n%1 books saved.") or _("Genres ready.\n\n%1 books looked up."), Genres.total),
+                })
+            end)
+        end
     end
     local function landed(batch, got)
         if gen ~= (Genres.gen or 0) then return end -- stopped meanwhile
@@ -393,9 +568,14 @@ function Genres.step(client, net, i, silent)
             Genres.stop(true)
             return
         end
-        local store = Genres.load()
         for _k, e in ipairs(got) do
-            store[tostring(e.id)] = { cv = e.cv, g = type(e.g) == "table" and e.g or {} }
+            local g = type(e.g) == "table" and e.g or {}
+            -- none in BookOrbit: the book's own file, when it's on the device
+            if #g == 0 and not full then
+                local path = liveBookPath(e.id)
+                if path then g = Genres.fromFile(path) end
+            end
+            Genres.put(e.id, e.cv, g)
         end
         Genres.save()
         if full then
@@ -500,7 +680,34 @@ function Genres.updateNow(silent)
 end
 
 -- after a Sync or a swipe-down refresh (only when Check For New Books says so)
+-- 2.2.17 (TK): Sync / a shelf refresh: BookOrbit's library names (one small call), so a
+-- library renamed in BookOrbit shows (and its folder follows) without waiting a day
+function Genres.refreshNames()
+    if Genres.names_busy or not isWifiOn() then return end
+    local client = boApiClient()
+    if not client then return end
+    Genres.names_busy = true
+    runWorker(client, function()
+        local body = client:catalogSection("libraries")
+        local libs = {}
+        local entries = type(body) == "table" and (body.items or body.entries) or {}
+        for i = 1, #entries do
+            local e = entries[i]
+            local id = type(e) == "table" and tonumber(e.id)
+            if id then libs[#libs + 1] = { id = id, title = e.title or e.name or tostring(id) } end
+        end
+        return libs
+    end, function(libs)
+        Genres.names_busy = nil
+        if type(libs) == "table" and #libs > 0 then
+            O.Libs.setNames(libs)
+            if O.cfg.diagnostics then O.logger.info(O.TAG, "diag: library names refreshed: " .. #libs) end
+        end
+    end, 60)
+end
+
 function Genres.afterRefresh()
+    pcall(Genres.refreshNames)
     if not (cfg.offline_library and Genres.autoOn("refresh")) or Genres.running then return end
     UIManager:scheduleIn(1, function() Genres.updateNow(true) end)
 end

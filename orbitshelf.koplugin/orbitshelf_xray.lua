@@ -21,23 +21,109 @@
 --
 --   XRay.rewards(d)                  { { name, tier, t, note } } for this book
 local O = require("orbitshelf_core")
-local T, _ = O.T, O._
+local T, UIManager, _ = O.T, O.UIManager, O._
 
 local XRay = {}
 O.XRay = XRay
 
 local function lower(s) return type(s) == "string" and s:lower() or "" end
 
--- ---- What OrbitShelf notes itself (lookups, ReadMastery's XP): settings/orbitshelf_reading_log.lua
--- Per book, by its title (lower case), so a book downloaded again keeps them.
+-- ---- What OrbitShelf notes itself, per book by its title (lower case), so a book
+-- downloaded again keeps them:
+--   Lookups: settings/orbitshelf/lookups/<title>.lua, one file per book, a section per plugin
+--     (X-Ray for now: how often each name was looked up, and where in the book (2.2.17: % of
+--     the book, from then on)). Only for plugins that keep no record of their own.
+--   ReadMastery's XP: settings/orbitshelf/reading_log.lua
+
+-- one book's lookups file: { title, xray = { lookups = { name = count }, where = { name = { % … } } },
+--   dictionary = { word = { n, at = { % … } } }, search = { text = { n, at = { % … } } } }
+-- (KOReader's own lookup history keeps the word, book and time, not where in the book)
+local lookups_dir
+local function lookupsDir()
+    if not lookups_dir then
+        local dir = O.dataDir() .. "/lookups"
+        -- 2.2.17's first test called it xray/
+        if O.lfs.attributes(dir, "mode") ~= "directory" then
+            local old = O.dataDir() .. "/xray"
+            if not (O.lfs.attributes(old, "mode") == "directory" and os.rename(old, dir)) then O.lfs.mkdir(dir) end
+        end
+        lookups_dir = dir
+    end
+    return lookups_dir
+end
+local xray_cache = {}
+-- 2.2.17: Test Mode put the files back: read them again
+function XRay.forget() xray_cache = {} end
+local function xrayLog(title)
+    local key = lower(title)
+    if key == "" then return nil, nil end
+    local x = xray_cache[key]
+    if not x then
+        local ok, made = pcall(function()
+            local dir = lookupsDir()
+            local slug = O.Libs.slug(key)
+            if slug == "" then slug = "book" end
+            local LS = require("luasettings")
+            local path = dir .. "/" .. slug .. ".lua"
+            local f = LS:open(path)
+            local t = f:readSetting("title")
+            if t ~= nil and t ~= key then
+                -- another book with a name that looks the same here: its own file
+                local okM, md5 = pcall(function() return require("ffi/sha2").md5(key) end)
+                path = dir .. "/" .. slug .. "-" .. (okM and md5:sub(1, 6) or tostring(#key)) .. ".lua"
+                f = LS:open(path)
+            end
+            local sec = f:readSetting("xray")
+            if type(sec) ~= "table" then
+                -- (2.2.17's first test kept them at the top of the file)
+                sec = { lookups = f:readSetting("lookups"), where = f:readSetting("where") }
+            end
+            local dict, search = f:readSetting("dictionary"), f:readSetting("search")
+            return { file = f, lookups = type(sec.lookups) == "table" and sec.lookups or {}, where = type(sec.where) == "table" and sec.where or {},
+                dictionary = type(dict) == "table" and dict or {}, search = type(search) == "table" and search or {} }
+        end)
+        if not ok or type(made) ~= "table" then return nil, nil end
+        x = made
+        xray_cache[key] = x
+    end
+    return x, function()
+        x.file:saveSetting("title", key)
+        x.file:saveSetting("xray", { lookups = x.lookups, where = x.where })
+        x.file:delSetting("lookups")
+        x.file:delSetting("where")
+        if next(x.dictionary) ~= nil then x.file:saveSetting("dictionary", x.dictionary) end
+        if next(x.search) ~= nil then x.file:saveSetting("search", x.search) end
+        local t0 = O.perfNow and O.perfNow()
+        pcall(x.file.flush, x.file)
+        if O.perf then O.perf("save: lookups", t0) end
+    end
+end
 
 local log_store
 local function logStore()
     if log_store == nil then
         local ok, st = pcall(function()
-            return require("luasettings"):open(require("datastorage"):getSettingsDir() .. "/orbitshelf_reading_log.lua")
+            return require("luasettings"):open(O.dataFile("reading_log.lua", require("datastorage"):getSettingsDir() .. "/orbitshelf_reading_log.lua"))
         end)
         log_store = ok and st or false
+        -- 2.2.17: the lookups move to their own files (once)
+        if log_store then
+            pcall(function()
+                local all = log_store:readSetting("books") or {}
+                local moved = false
+                for title, b in pairs(all) do
+                    if type(b) == "table" and type(b.lookups) == "table" and next(b.lookups) ~= nil then
+                        local x, save = xrayLog(title)
+                        if x then
+                            for name, n in pairs(b.lookups) do x.lookups[name] = (tonumber(x.lookups[name]) or 0) + (tonumber(n) or 0) end
+                            save()
+                        end
+                    end
+                    if type(b) == "table" and b.lookups ~= nil then b.lookups, moved = nil, true end
+                end
+                if moved then log_store:saveSetting("books", all) log_store:flush() end
+            end)
+        end
     end
     return log_store or nil
 end
@@ -47,13 +133,18 @@ local function bookLog(title)
     if not st or lower(title) == "" then return nil, nil end
     local all = st:readSetting("books") or {}
     local b = all[lower(title)]
-    if type(b) ~= "table" then b = { lookups = {}, rm = {} } end
-    b.lookups = type(b.lookups) == "table" and b.lookups or {}
+    if type(b) ~= "table" then b = { rm = {} } end
     b.rm = type(b.rm) == "table" and b.rm or {}
+    -- the lookups, from the book's X-Ray file (not written back with the reading log)
+    local x = xrayLog(title)
+    b.lookups = x and x.lookups or {}
     return b, function()
+        local keep = b.lookups
+        b.lookups = nil
         all[lower(title)] = b
         st:saveSetting("books", all)
         st:flush()
+        b.lookups = keep
     end
 end
 
@@ -262,6 +353,48 @@ end
 
 -- ---- Counting lookups (while a book is open) ----------------------------------------------
 
+-- 2.2.17 (TK): a look-up counts once its popup has stayed open 3 seconds (or you highlighted
+-- from it): a wrong word grabbed by a hold and closed straight away doesn't
+local LOOKUP_WAIT = 3
+local function windows()
+    local st = UIManager._window_stack
+    return type(st) == "table" and st or {}
+end
+local function topWidget()
+    local st = windows()
+    return st[#st] and st[#st].widget or nil
+end
+local function onStack(w)
+    local st = windows()
+    for i = 1, #st do if st[i].widget == w then return true end end
+    return false
+end
+local function dictOpen()
+    local DQL = package.loaded["ui/widget/dictquicklookup"]
+    if type(DQL) ~= "table" then return false end
+    local st = windows()
+    for i = 1, #st do
+        local mt = getmetatable(st[i].widget)
+        if mt and mt.__index == DQL then return true end
+    end
+    return false
+end
+local function marksOf(ui)
+    local a = ui and ui.annotation and ui.annotation.annotations
+    return type(a) == "table" and #a or 0
+end
+local function afterWait(ui, kind, still_open, record)
+    local before = marksOf(ui)
+    UIManager:scheduleIn(LOOKUP_WAIT, function()
+        local okS, open = pcall(still_open)
+        local keep = (okS and open) or marksOf(ui) > before
+        if O.cfg.diagnostics then
+            O.logger.info(O.TAG, "diag: " .. kind .. " look-up " .. (keep and "kept" or "dropped (closed within 3 s)"))
+        end
+        if keep then pcall(record) end
+    end)
+end
+
 -- main.lua's onReaderReady: each X-Ray card opened from the text counts for that name
 function XRay.hookLookups(ui)
     local xp = ui and ui.xray
@@ -270,22 +403,121 @@ function XRay.hookLookups(ui)
     lm._orbitshelf_counted = true
     local orig = lm.showResult
     lm.showResult = function(self, item, ...)
+        local title, name, at_pct
         pcall(function()
-            local title = ui.document and ui.doc_props and ui.doc_props.display_title
+            title = ui.document and ui.doc_props and ui.doc_props.display_title
             if not title then
                 local props = ui.doc_settings and ui.doc_settings:readSetting("doc_props")
                 title = props and props.title
             end
-            local name = type(item) == "table" and item.name
-            if type(name) == "string" and title then
-                local b, save = bookLog(title)
-                if b then
-                    b.lookups[lower(name)] = (tonumber(b.lookups[lower(name)]) or 0) + 1
-                    save()
-                end
+            name = type(item) == "table" and item.name
+            -- where in the book (% of it), as it was when you looked
+            local doc = ui.document
+            local okP, page, total = pcall(function() return doc:getCurrentPage(), doc:getPageCount() end)
+            if okP and tonumber(page) and tonumber(total) and total > 0 then
+                at_pct = math.floor(page / total * 1000 + 0.5) / 10
             end
         end)
-        return orig(self, item, ...)
+        local before = topWidget()
+        local r = { orig(self, item, ...) }
+        if type(name) == "string" and title then
+            local shown = topWidget()
+            afterWait(ui, "X-Ray", function()
+                if shown and shown ~= before then return onStack(shown) end
+                local now = topWidget()
+                return now ~= nil and now ~= before
+            end, function()
+                logStore() -- older counts moved over first
+                local x, save = xrayLog(title)
+                if x then
+                    local n = lower(name)
+                    x.lookups[n] = (tonumber(x.lookups[n]) or 0) + 1
+                    -- the last 100 per name
+                    if at_pct then
+                        local at = type(x.where[n]) == "table" and x.where[n] or {}
+                        at[#at + 1] = at_pct
+                        if #at > 100 then table.remove(at, 1) end
+                        x.where[n] = at
+                    end
+                    save()
+                end
+            end)
+        end
+        return unpack(r)
+    end
+end
+
+-- where the open book is, in % (nil when it can't tell)
+local function pctOf(ui)
+    local doc = ui and ui.document
+    local ok, page, total = pcall(function() return doc:getCurrentPage(), doc:getPageCount() end)
+    if ok and tonumber(page) and tonumber(total) and total > 0 then return math.floor(page / total * 1000 + 0.5) / 10 end
+    return nil
+end
+
+local function bookTitle(ui)
+    local title = ui.doc_props and (ui.doc_props.display_title or ui.doc_props.title)
+    if not title then
+        local props = ui.doc_settings and ui.doc_settings:readSetting("doc_props")
+        title = props and props.title
+    end
+    return title
+end
+
+-- one more for a word / a search: count + where (the last 50)
+local function noteIn(sec, key, at)
+    local e = type(sec[key]) == "table" and sec[key] or { n = 0, at = {} }
+    e.n = (tonumber(e.n) or 0) + 1
+    e.at = type(e.at) == "table" and e.at or {}
+    if at then
+        e.at[#e.at + 1] = at
+        if #e.at > 50 then table.remove(e.at, 1) end
+    end
+    e.last = os.time()
+    sec[key] = e
+end
+
+-- 2.2.17: dictionary look-ups, with where in the book (for the Dictionary card)
+function XRay.hookDictionary(ui)
+    local dict = ui and ui.dictionary
+    if type(dict) ~= "table" or type(dict.onLookupWord) ~= "function" or dict._orbitshelf_counted then return end
+    dict._orbitshelf_counted = true
+    local orig = dict.onLookupWord
+    dict.onLookupWord = function(self, word, ...)
+        pcall(function()
+            local title = bookTitle(ui)
+            local w = type(word) == "string" and word:lower():gsub("^%W+", ""):gsub("%W+$", "") or ""
+            if title and w ~= "" and #w <= 60 then
+                local at = pctOf(ui)
+                -- 2.2.17 (TK): counted once its popup has stayed open 3 s (or you highlighted)
+                afterWait(ui, "dictionary", dictOpen, function()
+                    logStore()
+                    local x, save = xrayLog(title)
+                    if x then noteIn(x.dictionary, w, at) save() end
+                end)
+            end
+        end)
+        return orig(self, word, ...)
+    end
+end
+
+-- 2.2.17: searches in the book, with where you searched from (In-Book Searches card)
+function XRay.hookSearch(ui)
+    local srch = ui and ui.search
+    if type(srch) ~= "table" or type(srch.searchCallback) ~= "function" or srch._orbitshelf_counted then return end
+    srch._orbitshelf_counted = true
+    local orig = srch.searchCallback
+    srch.searchCallback = function(self, reverse, text, ...)
+        pcall(function()
+            local q = text or (self.input_dialog and self.input_dialog.getInputText and self.input_dialog:getInputText())
+            local title = bookTitle(ui)
+            if title and type(q) == "string" and q ~= "" and #q <= 80 then
+                logStore()
+                local x, save = xrayLog(title)
+                if x then noteIn(x.search, q:lower(), pctOf(ui)) save() end
+            end
+        end)
+        return orig(self, reverse, text, ...)
     end
 end
 

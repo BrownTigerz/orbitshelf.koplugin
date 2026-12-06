@@ -116,7 +116,7 @@ local function offlineStart()
             or _("Save the library for offline?\n\nEvery BookOrbit book's cover and details are saved on the device, not the books themselves. It runs in the background with Wi-Fi on."),
         ok_text = _("Start"),
         cancel_text = _("Later"),
-        ok_callback = function() Genres.build(false) end,
+        ok_callback = function() Genres.from_menu = true; Genres.build(false) end,
     })
 end
 
@@ -455,6 +455,7 @@ Build / Rebuild Genres runs in the background and carries on after sleep.]]) },
 • Colour: on, the buttons, the popups' sections, the Book Page's boxes and Settings are in colour; off (the default), everything is plain. Charts and rings keep their colours.
 • Colour Theme: the colours used (Vibrant, Pastel, Ocean, …, or your own).
 • Popup Style: the popups' edge: Standard, Rainbow or Solid (one colour you pick).
+• Book Sheet Cover: a book's popup with its cover small beside the title, or across the top, fading down.
 • Screen Flashes: how each kind of screen refreshes to clear ghosting (Book Page, its changes, Hero, Popups, Shelf Pages, Stats Page, its changes): No Flash, Quick Flash or Full Flash.
 • Settings from anywhere: More ▾ › Settings on the Book Page opens the same Settings window. Groups on the left, their settings on the right; hold one for what it does.
 • A switch with a › has settings: tap its box to turn it on or off, tap its words for its settings.
@@ -673,7 +674,7 @@ local STATS_SAVED_KEY = "orbitshelf_stats_offline_at"
 local function saveAllStatsItem()
     return {
         text_func = function()
-            local t = G_reader_settings and tonumber(G_reader_settings:readSetting(STATS_SAVED_KEY))
+            local t = G_reader_settings and tonumber(O.kept:readSetting(STATS_SAVED_KEY))
             if not t then return _("Save All Stats For Offline") end
             return T(_("Save All Stats For Offline: %1"), O.i18n.date("%b ", t) .. tonumber(os.date("%d", t)))
         end,
@@ -695,7 +696,7 @@ local function saveAllStatsItem()
                 ok_callback = function()
                     Stats.saveAllOffline(function(books, years, err)
                         if books and err ~= "cancelled" and G_reader_settings then
-                            G_reader_settings:saveSetting(STATS_SAVED_KEY, os.time())
+                            O.kept:saveSetting(STATS_SAVED_KEY, os.time())
                         end
                         local msg
                         if not books then msg = tostring(err or _("Couldn't save the stats."))
@@ -1048,6 +1049,17 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
                 return out
             end,
         },
+        {
+            -- 2.2.17 (TK, m50): the book popup's cover: Small (as before) or Across The Top (m48a)
+            text_func = function()
+                return T(_("Book Sheet Cover: %1"), cfg.sheet_cover == "top" and _("Across The Top") or _("Small"))
+            end,
+            help_text = _("The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."),
+            sub_item_table_func = function()
+                return radioList({ { "small", _("Small") }, { "top", _("Across The Top") } },
+                    function() return cfg.sheet_cover == "top" and "top" or "small" end, function(v) cfg.sheet_cover = v end)
+            end,
+        },
         screenFlashesMenu(),
     }))
 
@@ -1074,7 +1086,7 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
         help_text = _("BookOrbit doesn't send genres with its book lists, so each book's genres and tags are looked up once from its BookOrbit page, in the background (about 2 minutes for 130 books, Wi-Fi on). Books on the device use the genres in their own file. Wi-Fi off pauses it; it carries on when Wi-Fi is back. Afterwards only new or changed books are looked up. Offline Library does this too."),
         enabled_func = function() return bookOrbitInstalled() and not Genres.running end,
         keep_menu_open = true,
-        callback = function() Genres.asked = true; Genres.build(false) end,
+        callback = function() Genres.asked = true; Genres.from_menu = true; Genres.build(false) end,
     }
     local genres_rebuild = {
         text = _("Rebuild Genres"),
@@ -1086,9 +1098,8 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
                 text = _("Rebuild genres?\n\nEvery book's genres are looked up again, in the background."),
                 ok_text = _("Rebuild"),
                 ok_callback = function()
-                    Genres.store = {}
-                    Genres.save()
-                    Genres.asked = true
+                    Genres.reset()
+                    Genres.asked, Genres.from_menu = true, true
                     Genres.build(false)
                 end,
             })
@@ -1174,7 +1185,7 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
     end
     -- 2.2.11 (TK, plan row 89): Translation Diagnostics, its own switch and file
     adv_sw[#adv_sw + 1] = toggle("lang_diag", _("Translation Diagnostics"),
-            _("For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."),
+            _("For translators: writes koreader/settings/orbitshelf/logs/translations.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."),
             function()
                 cfg.lang_diag_since = cfg.lang_diag and os.time() or false
                 pcall(O.saveConfig)

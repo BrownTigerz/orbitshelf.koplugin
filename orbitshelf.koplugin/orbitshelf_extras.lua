@@ -8,12 +8,8 @@ local Extras = {}
 O.Extras = Extras
 
 local function runConnected(fn)
-    local okN, NetworkMgr = pcall(require, "ui/network/manager")
-    if okN and NetworkMgr.runWhenConnected then
-        NetworkMgr:runWhenConnected(fn)
-    else
-        fn()
-    end
+    -- 2.2.17: waits for the network to answer when Wi-Fi had to come on
+    O.runWhenOnline(fn)
 end
 
 -- ---- Reading Status ------------------------------------------------------------------
@@ -168,7 +164,74 @@ end
 -- The shelf's popup for a BookOrbit book and the hero's hold menu, as one sheet: Get it
 -- (Open / Remove, or Download / Queue), This book (Book Page, Description, BookOrbit),
 -- More (Collection, Reading Status, Manage Downloads). opts.ctx: the shelf's ctx for the
--- Book Page; opts.widget: the shelf widget for Manage Downloads.
+-- Book Page; opts.widget: the shelf widget for Manage Downloads. 2.2.17 (TK, m45): a header
+-- with the cover, year · format · size and a short description; opts.detail: BookOrbit's
+-- details for the book when the caller has them (the Side Panel), else what's saved.
+
+-- the header's bits: cover widget, info line, description (each may be nil)
+local function sheetHead(book, opts, id, path)
+    local Screen = require("device").screen
+    local cw, ch = Screen:scaleBySize(70), Screen:scaleBySize(105)
+    local d = type(opts.detail) == "table" and opts.detail or nil
+    local e = O.Offline and O.Offline.entry and O.Offline.entry(id) or nil
+    local cover
+    if O.BookPage and O.BookPage.coverWidget then
+        local okC, w = pcall(O.BookPage.coverWidget, book, cw, ch, false, true)
+        if okC then cover = w end
+    end
+    local bits = {}
+    local year = tostring(book.published or book.publishedYear or (d and (d.publishedYear or d.publishedDate))
+        or (e and e.pub) or ""):match("%d%d%d%d")
+    if year then bits[#bits + 1] = year end
+    local fmt, size
+    if path then
+        fmt = path:match("%.([%w]+)$")
+        size = O.lfs.attributes(path, "size")
+    elseif d and type(d.files) == "table" then
+        for _i, f in ipairs(d.files) do
+            if type(f) == "table" and (f.role == nil or f.role == "primary") then
+                fmt, size = f.format, tonumber(f.sizeBytes)
+                break
+            end
+        end
+    end
+    if fmt then bits[#bits + 1] = tostring(fmt):upper() end
+    if size and size > 0 then bits[#bits + 1] = string.format("%.1f MB", size / 1048576) end
+    local pct
+    if path then
+        pcall(function()
+            local ds = require("docsettings"):open(path)
+            pct = tonumber(ds:readSetting("percent_finished"))
+        end)
+        if pct and pct > 0 then bits[#bits + 1] = T(_("%1 read"), math.floor(pct * 100 + 0.5) .. "%") end
+    end
+    local desc = book.description or (d and d.description) or (e and e.d)
+    if type(desc) == "string" then
+        desc = desc:gsub("<[^>]+>", " "):gsub("&nbsp;", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
+        if #desc > 320 then desc = desc:sub(1, 317):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", "") .. "…" end
+        if desc == "" then desc = nil end
+    else
+        desc = nil
+    end
+    return cover, cw, ch, table.concat(bits, " · "), desc, pct
+end
+
+-- 2.2.17 (TK, m48a): the picture for the faded cover across the top: BookOrbit's saved
+-- cover, else the device book's from KOReader's book info; nil: the small cover as before
+local function heroSource(book, id, path)
+    local function isFile(p) return type(p) == "string" and p ~= "" and O.lfs.attributes(p, "mode") == "file" end
+    if isFile(book.cover_image_path) then return { path = book.cover_image_path } end
+    if id and O.coverPathFor then
+        local p = O.coverPathFor(id, book.bookorbit_cv)
+        if isFile(p) then return { path = p } end
+    end
+    if path and O.Library and O.Library.record then
+        local okR, r = pcall(O.Library.record, path, true)
+        if okR and type(r) == "table" and r.cover_bb then return { bb = r.cover_bb } end
+    end
+    return nil
+end
+
 function O.bookSheet(book, opts)
     if not O.Sheet or type(book) ~= "table" then return false end
     opts = opts or {}
@@ -187,11 +250,12 @@ function O.bookSheet(book, opts)
         local n = tonumber(book.series_index)
         bits[#bits + 1] = n and T(_("%1 #%2"), book.series, tostring(n)) or book.series
     end
+    local cover, cov_w, cov_h, meta, desc, pct = sheetHead(book, opts, id, path)
     local get = {}
     local chip
     if path then
         chip = { kind = "chip", text = _("On this device"), colour = "green" }
-        get[#get + 1] = { text = _("Open"), fill = true, colour = "green", callback = function()
+        get[#get + 1] = { text = (pct and pct > 0 and pct < 1) and _("Continue Reading") or _("Open"), fill = true, colour = "green", callback = function()
             require("apps/reader/readerui"):showReader(path)
         end }
         if id then
@@ -209,7 +273,7 @@ function O.bookSheet(book, opts)
     else
         chip = { kind = "chip", text = _("Not on this device"), colour = "red", after = (not wifi) and _("Wi-Fi is off") or nil }
         get[#get + 1] = { text = (Q and not wifi) and _("Download Now") or _("Download"), fill = true, colour = "green",
-            callback = function() O.downloadBookOrbitBook(book) end }
+            callback = function() O.downloadBookOrbitBook(book, opts.on_downloaded) end }
         if Q and id then
             get[#get + 1] = { text = _("Add To Queue"), colour = "teal", callback = function() Q.addDownload(book) end }
         end
@@ -234,15 +298,25 @@ function O.bookSheet(book, opts)
     if id and O.Bulk and O.Bulk.manage then
         more[#more + 1] = { text = _("Manage Downloads"), colour = "purple", callback = function() O.Bulk.manage(book, opts.widget) end }
     end
+    -- 2.2.17: the caller's own rows (the Side Panel: Remove From To Be Read …)
+    for i = 1, #(type(opts.extra) == "table" and opts.extra or {}) do
+        local x = opts.extra[i]
+        if type(x) == "table" and x.text and x.callback then
+            more[#more + 1] = { text = x.text, colour = x.colour or "red", callback = x.callback }
+        end
+    end
     local sections = {
         { title = _("Get it"), colour = "green", strong = true, items = { chip, { kind = "pills", list = get } } },
         { title = _("This book"), colour = "blue", items = { { kind = "pills", list = this } } },
     }
     if #more > 0 then sections[#sections + 1] = { title = _("More"), colour = "gold", items = { { kind = "pills", list = more } } } end
     local sheet = O.Sheet.show{ title = tostring(book.display_title or book.title or ""), subtitle = table.concat(bits, " · "),
-        sections = sections }
-    if opts.flash and O.flashPopup then pcall(O.flashPopup, sheet) end
-    return true
+        sections = sections, cover = cover, cover_w = cov_w, cover_h = cov_h, meta = meta, desc = desc,
+        hero = O.cfg.sheet_cover == "top" and heroSource(book, id, path) or nil, replaces = opts.replaces }
+    -- 2.2.17: opts.replaces (the Side Panel, once BookOrbit's details are in): drawn again
+    -- quietly in its place
+    if opts.flash and not opts.replaces and O.flashPopup then pcall(O.flashPopup, sheet) end
+    return true, sheet
 end
 
 -- ---- Next In Series ------------------------------------------------------------------
@@ -547,6 +621,18 @@ local function newMark(size, clock)
     return Mark:new{ size = size, clock = clock }
 end
 
+-- Bookshelf's own not-on-device cloud (lib/bookshelf_downloaded_mark, Bookshelf 6.7+)
+local bs_cloud -- its cloud(book) once looked up, false when this Bookshelf has none
+local function bookshelfCloud(book)
+    if bs_cloud == nil then
+        local ok, DM = pcall(require, "lib/bookshelf_downloaded_mark")
+        bs_cloud = (ok and type(DM) == "table" and type(DM.cloud) == "function") and DM.cloud or false
+    end
+    if not bs_cloud then return false end
+    local ok, yes = pcall(bs_cloud, book)
+    return ok and yes == true
+end
+
 -- "mark" (not on the device), "clock" (in the Queue, 1.3.1: shown even with the
 -- mark off, since it's what the reader just did), or false
 local function wantsMark(sw)
@@ -566,6 +652,9 @@ local function wantsMark(sw)
         return "clock"
     end
     local want = cfg.mark_not_on_device and "mark" or false
+    -- Bookshelf 6.7+ draws its own cloud on these: ours stays off there (the
+    -- setting stays, for other home screens)
+    if want == "mark" and bookshelfCloud(book) then want = false end
     markTrace(sw, book, id, remote, want)
     return want
 end

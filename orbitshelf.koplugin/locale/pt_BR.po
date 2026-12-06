@@ -4391,6 +4391,7 @@ msgid ""
 "• Colour: on, the buttons, the popups' sections, the Book Page's boxes and Settings are in colour; off (the default), everything is plain. Charts and rings keep their colours.\n"
 "• Colour Theme: the colours used (Vibrant, Pastel, Ocean, …, or your own).\n"
 "• Popup Style: the popups' edge: Standard, Rainbow or Solid (one colour you pick).\n"
+"• Book Sheet Cover: a book's popup with its cover small beside the title, or across the top, fading down.\n"
 "• Screen Flashes: how each kind of screen refreshes to clear ghosting (Book Page, its changes, Hero, Popups, Shelf Pages, Stats Page, its changes): No Flash, Quick Flash or Full Flash.\n"
 "• Settings from anywhere: More ▾ › Settings on the Book Page opens the same Settings window. Groups on the left, their settings on the right; hold one for what it does.\n"
 "• A switch with a › has settings: tap its box to turn it on or off, tap its words for its settings.\n"
@@ -4401,6 +4402,7 @@ msgstr ""
 "• Cor: ligada, os botões, as seções das janelas, os blocos da Página do livro e Configurações ficam em cores; desligada (o padrão), tudo fica simples. Gráficos e anéis mantêm as cores.\n"
 "• Tema de cores: as cores usadas (Vibrante, Pastel, Oceano, …, ou as suas).\n"
 "• Estilo das janelas: a borda das janelas: Padrão, Arco-íris ou Sólido (uma cor que você escolhe).\n"
+"• Capa da ficha: a janela de um livro com a capa pequena ao lado do título, ou de ponta a ponta no topo, esmaecendo para baixo.\n"
 "• Piscadas da tela: como cada tipo de tela atualiza para limpar o fantasma (Página do livro, as mudanças dela, Destaque, Janelas, Páginas da estante, Página de estatísticas, as mudanças dela): Sem piscar, Piscada rápida ou Piscada completa.\n"
 "• Configurações de qualquer lugar: Mais ▾ › Configurações na Página do livro abre a mesma janela de Configurações. Grupos à esquerda, as configurações deles à direita; segure uma para ver o que faz.\n"
 "• Um botão com › tem configurações: toque na caixa para ligar ou desligar, toque nas palavras para as configurações.\n"
@@ -5032,7 +5034,7 @@ msgstr "Escolha do Bookshelf (última estante)"
 
 #: orbitshelf_menu.lua:1140
 msgid "Rewrite Stock Series / Authors / Genres"
-msgstr "Reescrever Séries / Autores / Gêneros padrão"
+msgstr "Reescrever Séries / Autores / Gêneros"
 
 #: orbitshelf_menu.lua:1141
 msgid "Points Bookshelf's own Series, Authors, Genres, Recent and Latest chips at BookOrbit. Off puts the stock chips back."
@@ -5073,8 +5075,8 @@ msgid "Translation Diagnostics"
 msgstr "Diagnóstico de tradução"
 
 #: orbitshelf_menu.lua:1177
-msgid "For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
-msgstr "Para tradutores: grava koreader/orbitshelf-lang.log, cada linha na primeira vez que aparece: OK (traduzida), MISSING (sem tradução, mostrada em inglês), SAME (igual ao inglês), BROKEN (um %1 faltando ou sobrando) ou CUT (longa demais para o lugar), com onde apareceu. Só as linhas em inglês do OrbitShelf entram, nunca títulos de livros ou nomes. Envie o arquivo para a tradução ser corrigida. Desliga sozinho depois de 3 dias. Desligado por padrão."
+msgid "For translators: writes koreader/settings/orbitshelf/logs/translations.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
+msgstr "Para tradutores: grava koreader/settings/orbitshelf/logs/translations.log, cada linha na primeira vez que aparece: OK (traduzida), MISSING (sem tradução, mostrada em inglês), SAME (igual ao inglês), BROKEN (um %1 faltando ou sobrando) ou CUT (longa demais para o lugar), com onde apareceu. Só as linhas em inglês do OrbitShelf entram, nunca títulos de livros ou nomes. Envie o arquivo para a tradução ser corrigida. Desliga sozinho depois de 3 dias. Desligado por padrão."
 
 #: orbitshelf_menu.lua:1183
 msgid "Diagnostics"
@@ -7464,8 +7466,8 @@ msgstr "Mar"
 msgid "Apr"
 msgstr "Abr"
 
-#: orbitshelf_i18n.lua (month names for dates)
 #. short month name (has a space so it differs from the full "May"); no space needed in the translation
+#: orbitshelf_i18n.lua (month names for dates)
 msgid "May "
 msgstr "Mai"
 
@@ -7496,3 +7498,43 @@ msgstr "Nov"
 #: orbitshelf_i18n.lua (month names for dates)
 msgid "Dec"
 msgstr "Dez"
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Offline Library ready.\n"
+"\n"
+"%1 books saved."
+msgstr ""
+"Biblioteca offline pronta.\n"
+"\n"
+"%1 livros salvos."
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Genres ready.\n"
+"\n"
+"%1 books looked up."
+msgstr ""
+"Gêneros prontos.\n"
+"\n"
+"%1 livros consultados."
+
+#: orbitshelf_extras.lua
+msgid "Continue Reading"
+msgstr "Continuar lendo"
+
+#: orbitshelf_bookpage.lua
+msgid "Tap one for its Genres shelf · tap outside to close"
+msgstr "Toque em um para a estante de Gêneros dele · toque fora para fechar"
+
+#: orbitshelf_menu.lua
+msgid "Book Sheet Cover: %1"
+msgstr "Capa da ficha: %1"
+
+#: orbitshelf_menu.lua
+msgid "Across The Top"
+msgstr "De ponta a ponta no topo"
+
+#: orbitshelf_menu.lua
+msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
+msgstr "A capa na janela de um livro (de uma estante, do Painel lateral, do Próximo da série). Pequena: ao lado do título, como antes. De ponta a ponta no topo: a capa ocupando o topo da janela, esmaecendo para baixo, com o título por cima (telas em cinza: uma faixa lisa sob o texto em vez do esmaecido). Pequena por padrão."

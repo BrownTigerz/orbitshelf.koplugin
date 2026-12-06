@@ -4268,6 +4268,7 @@ msgid ""
 "• Colour: on, the buttons, the popups' sections, the Book Page's boxes and Settings are in colour; off (the default), everything is plain. Charts and rings keep their colours.\n"
 "• Colour Theme: the colours used (Vibrant, Pastel, Ocean, …, or your own).\n"
 "• Popup Style: the popups' edge: Standard, Rainbow or Solid (one colour you pick).\n"
+"• Book Sheet Cover: a book's popup with its cover small beside the title, or across the top, fading down.\n"
 "• Screen Flashes: how each kind of screen refreshes to clear ghosting (Book Page, its changes, Hero, Popups, Shelf Pages, Stats Page, its changes): No Flash, Quick Flash or Full Flash.\n"
 "• Settings from anywhere: More ▾ › Settings on the Book Page opens the same Settings window. Groups on the left, their settings on the right; hold one for what it does.\n"
 "• A switch with a › has settings: tap its box to turn it on or off, tap its words for its settings.\n"
@@ -4906,7 +4907,7 @@ msgid "Translation Diagnostics"
 msgstr ""
 
 #: orbitshelf_menu.lua:1177
-msgid "For translators: writes koreader/orbitshelf-lang.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
+msgid "For translators: writes koreader/settings/orbitshelf/logs/translations.log, each line the first time it shows: OK (translated), MISSING (no translation, shown in English), SAME (the same as English), BROKEN (a %1 missing or extra) or CUT (too long for its place), with where it showed. Only OrbitShelf's English lines go in it, never book titles or names. Send it in to get the translation fixed. Turns itself off after 3 days. Off by default."
 msgstr ""
 
 #: orbitshelf_menu.lua:1183
@@ -7291,8 +7292,8 @@ msgstr ""
 msgid "Apr"
 msgstr ""
 
-#: orbitshelf_i18n.lua (month names for dates)
 #. short month name (has a space so it differs from the full "May"); no space needed in the translation
+#: orbitshelf_i18n.lua (month names for dates)
 msgid "May "
 msgstr ""
 
@@ -7322,4 +7323,38 @@ msgstr ""
 
 #: orbitshelf_i18n.lua (month names for dates)
 msgid "Dec"
+msgstr ""
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Offline Library ready.\n"
+"\n"
+"%1 books saved."
+msgstr ""
+
+#: orbitshelf_genres.lua:556
+msgid ""
+"Genres ready.\n"
+"\n"
+"%1 books looked up."
+msgstr ""
+
+#: orbitshelf_extras.lua
+msgid "Continue Reading"
+msgstr ""
+
+#: orbitshelf_bookpage.lua
+msgid "Tap one for its Genres shelf · tap outside to close"
+msgstr ""
+
+#: orbitshelf_menu.lua
+msgid "Book Sheet Cover: %1"
+msgstr ""
+
+#: orbitshelf_menu.lua
+msgid "Across The Top"
+msgstr ""
+
+#: orbitshelf_menu.lua
+msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
 msgstr ""

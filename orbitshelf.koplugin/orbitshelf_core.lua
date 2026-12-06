@@ -1,5 +1,5 @@
 -- Part of the OrbitShelf plugin (orbitshelf.koplugin); see main.lua.
-local VERSION = "2.2.16"
+local VERSION = "2.2.17"
 local TAG = "orbitshelf " .. VERSION .. ":"
 local SETTINGS_KEY = "orbitshelf_tweaks"
 local MENU_ID = "orbitshelf_tweaks"
@@ -26,6 +26,430 @@ if package.loaded["orbitshelf_tweaks_patch"] then
         .. " so the plugin stays off. Delete that file and restart.")
 end
 package.loaded["orbitshelf_tweaks_patch"] = true
+
+-- 2.2.17 (TK, Reddit): everything OrbitShelf keeps goes in its own folder, koreader/settings/
+-- orbitshelf/, one file per job, and nothing big in KOReader's settings.reader.lua (which
+-- KOReader writes whole every time it saves). Covers stay in cache/bookorbit.
+local data_dir
+function O.dataDir()
+    if data_dir then return data_dir end
+    local ok, DataStorage = pcall(require, "datastorage")
+    local dir = (ok and DataStorage:getSettingsDir() or ".") .. "/orbitshelf"
+    if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+    data_dir = dir
+    return dir
+end
+
+-- a file in the folder; the first time, one at an older place is moved in (kept as is)
+function O.dataFile(name, ...)
+    local path = O.dataDir() .. "/" .. name
+    if lfs.attributes(path, "mode") then return path end
+    local olds = { ... }
+    for i = 1, #olds do
+        local old = olds[i]
+        if old and lfs.attributes(old, "mode") == "file" then
+            if not os.rename(old, path) then
+                -- another file system: copy, then remove the old one
+                local fi = io.open(old, "rb")
+                local fo = fi and io.open(path, "wb")
+                if fi and fo then
+                    fo:write(fi:read("*a"))
+                    fo:close()
+                    os.remove(old)
+                end
+                if fi then fi:close() end
+            end
+            break
+        end
+    end
+    return path
+end
+
+-- a sub-folder of it (made when missing)
+function O.dataSubDir(name)
+    local dir = O.dataDir() .. "/" .. name
+    if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+    return dir
+end
+
+
+-- What OrbitShelf remembers that isn't a setting (library and collection names from
+-- BookOrbit, books' files on the device, notices seen …): settings/orbitshelf/state.lua.
+-- Same calls as KOReader's settings; a key still in KOReader's settings moves over the
+-- first time it's read (and all of them once at start).
+local Kept = { file = nil }
+local function keptFile()
+    if Kept.file == nil then
+        Kept.file = false
+        local okL, LuaSettings = pcall(require, "luasettings")
+        if okL then
+            local ok, f = pcall(LuaSettings.open, LuaSettings, O.dataDir() .. "/state.lua")
+            if ok and f then Kept.file = f end
+        end
+    end
+    return Kept.file or nil
+end
+function Kept.readSetting(_self, key, default)
+    local f = keptFile()
+    local grs = rawget(_G, "G_reader_settings")
+    if not f then
+        local v = grs and grs:readSetting(key)
+        if v == nil then return default end
+        return v
+    end
+    local v = f:readSetting(key)
+    if v == nil and grs then
+        local old = grs:readSetting(key)
+        if old ~= nil then
+            f:saveSetting(key, old)
+            if pcall(f.flush, f) then grs:delSetting(key) end
+            v = old
+        end
+    end
+    if v == nil then return default end
+    return v
+end
+function Kept.saveSetting(_self, key, v)
+    local f = keptFile()
+    local grs = rawget(_G, "G_reader_settings")
+    if not f then
+        if grs then grs:saveSetting(key, v) end
+        return
+    end
+    f:saveSetting(key, v)
+    local t0 = O.perfNow and O.perfNow()
+    local ok = pcall(f.flush, f)
+    if O.perf then O.perf("save: state", t0) end
+    if ok and grs and grs:readSetting(key) ~= nil then grs:delSetting(key) end
+end
+function Kept.delSetting(_self, key)
+    local f = keptFile()
+    if f then f:delSetting(key) pcall(f.flush, f) end
+    local grs = rawget(_G, "G_reader_settings")
+    if grs and grs:readSetting(key) ~= nil then grs:delSetting(key) end
+end
+function Kept:isTrue(key) return self:readSetting(key) == true end
+O.kept = Kept
+-- moved out of KOReader's settings at start (Side Panel's own keys stay there)
+-- (orbitshelf_api_key_notice_seen stays in KOReader's settings: BookOrbit Tweaks reads it too)
+O.KEPT_KEYS = { "orbitshelf_book_files", "orbitshelf_narrated_copies",
+    "orbitshelf_tweaks_collections", "orbitshelf_smart_scopes", "orbitshelf_libraries",
+    "orbitshelf_tweaks_orig_tabs", "orbitshelf_stats_offline_at", "orbitshelf_queue" }
+
+-- ---- Wi-Fi: run once the network really answers ----------------------------------------
+-- 2.2.17 (TK's log, Dec 3): a download started with Wi-Fi off asks KOReader to turn it on,
+-- and KOReader runs it as soon as there's an address, often while the router is still
+-- handing one out, so the first request failed ("Couldn't download it. Check Wi-Fi").
+-- When Wi-Fi had to come on for it: wait until names resolve (once a second, at most 20 s),
+-- then run. Already connected: run now, as before.
+function O.runWhenOnline(fn)
+    local okN, NM = pcall(require, "ui/network/manager")
+    if not (okN and NM and NM.runWhenConnected) then return fn() end
+    local okC, connected = pcall(NM.isConnected, NM)
+    if okC and connected then return fn() end
+    NM:runWhenConnected(function()
+        local tries = 0
+        local function check()
+            tries = tries + 1
+            local okO, online = pcall(NM.isOnline, NM)
+            if (okO and online) or tries >= 20 then
+                if O.cfg and O.cfg.diagnostics then
+                    O.logger.info(O.TAG, string.format("diag: Wi-Fi came on for an action: ran after %d s (%s)", tries, (okO and online) and "online" or "gave up waiting"))
+                end
+                fn()
+            else
+                O.UIManager:scheduleIn(1, check)
+            end
+        end
+        O.UIManager:scheduleIn(1, check)
+    end)
+end
+
+-- ---- Libraries: one folder each ------------------------------------------------------
+-- settings/orbitshelf/libraries/<id>-<name>/ (genres.txt, offline.txt, lists/), named after
+-- the BookOrbit library: lower case, accents folded, dashes for spaces, at most 40
+-- characters; just the number when nothing is left of the name. Found by its number, so a
+-- library renamed in BookOrbit renames its folder. Books whose library isn't known yet go in
+-- libraries/other/. books.txt in each folder lists its books (which library a book is in
+-- comes from that library's lists: BookOrbit's book records don't say).
+local Libs = { where = nil, titles = nil, dirs = {}, dirty = {}, gen = 0 }
+O.Libs = Libs
+
+local FOLD = {
+    ["à"] = "a", ["á"] = "a", ["â"] = "a", ["ã"] = "a", ["ä"] = "a", ["å"] = "a", ["æ"] = "ae",
+    ["ç"] = "c", ["è"] = "e", ["é"] = "e", ["ê"] = "e", ["ë"] = "e", ["ì"] = "i", ["í"] = "i",
+    ["î"] = "i", ["ï"] = "i", ["ñ"] = "n", ["ò"] = "o", ["ó"] = "o", ["ô"] = "o", ["õ"] = "o",
+    ["ö"] = "o", ["ø"] = "o", ["ù"] = "u", ["ú"] = "u", ["û"] = "u", ["ü"] = "u", ["ý"] = "y",
+    ["ÿ"] = "y", ["ß"] = "ss", ["œ"] = "oe",
+}
+function Libs.slug(title)
+    local s = tostring(title or "")
+    -- upper-case accented letters (two bytes, the second 0x80-0x9F) to lower case
+    s = s:gsub("\195([\128-\158])", function(c) return "\195" .. string.char(c:byte() + 32) end)
+    s = s:lower():gsub("[\195\197][\128-\191]", function(ch) return FOLD[ch] or ch end)
+    s = s:gsub("[^%w]+", "-"):gsub("^%-+", ""):gsub("%-+$", "")
+    if #s > 40 then s = s:sub(1, 40):gsub("%-+$", "") end
+    return s
+end
+
+local function libsRoot()
+    local dir = O.dataDir() .. "/libraries"
+    if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+    return dir
+end
+Libs.root = libsRoot
+
+-- the library names saved from BookOrbit: id -> title
+function Libs.names()
+    if Libs.titles then return Libs.titles end
+    local t = {}
+    local list = Kept:readSetting("orbitshelf_libraries") or {}
+    for i = 1, #list do
+        local c = list[i]
+        local id = type(c) == "table" and tonumber(c.id)
+        if id then t[id] = c.title end
+    end
+    Libs.titles = t
+    return t
+end
+function Libs.setNames(list)
+    if type(list) ~= "table" or #list == 0 then return end
+    Kept:saveSetting("orbitshelf_libraries", list)
+    Libs.titles, Libs.dirs = nil, {}
+    -- 2.2.17 (TK): a library renamed in BookOrbit: its folder follows now, not on the next save
+    local folders = Libs.folders()
+    for i = 1, #folders do
+        if folders[i].lib then pcall(Libs.dir, folders[i].lib) end
+    end
+end
+
+-- a library's folder (made when missing; renamed when its name changed). nil: other/
+function Libs.dir(lib)
+    lib = tonumber(lib)
+    local root = libsRoot()
+    if not lib then
+        local d = root .. "/other"
+        if lfs.attributes(d, "mode") ~= "directory" then lfs.mkdir(d) end
+        return d
+    end
+    if Libs.dirs[lib] then return Libs.dirs[lib] end
+    local title = Libs.names()[lib]
+    local slug = title and Libs.slug(title) or ""
+    local want = slug ~= "" and (lib .. "-" .. slug) or tostring(lib)
+    local have
+    pcall(function()
+        for name in lfs.dir(root) do
+            if name == tostring(lib) or name:sub(1, #tostring(lib) + 1) == lib .. "-" then have = name break end
+        end
+    end)
+    local path = root .. "/" .. want
+    if have and have ~= want then
+        -- renamed in BookOrbit (or the name wasn't known yet): the folder follows, by its number
+        if not title or not os.rename(root .. "/" .. have, path) then path = root .. "/" .. have end
+    elseif not have then
+        lfs.mkdir(path)
+    end
+    Libs.dirs[lib] = path
+    return path
+end
+
+-- which library a book is in: id (string) -> library number
+local function loadWhere()
+    if Libs.where then return Libs.where end
+    local w = {}
+    pcall(function()
+        local root = libsRoot()
+        for name in lfs.dir(root) do
+            local lib = tonumber(name:match("^(%d+)"))
+            local f = lib and io.open(root .. "/" .. name .. "/books.txt", "r")
+            if f then
+                for line in f:lines() do
+                    local id = line:match("^(%d+)")
+                    if id then w[id] = lib end
+                end
+                f:close()
+            end
+        end
+    end)
+    Libs.where = w
+    return w
+end
+function Libs.of(id)
+    if id == nil then return nil end
+    return loadWhere()[tostring(id)]
+end
+
+-- books seen in a library's list (complete: the whole library, so books no longer in it
+-- are taken off). Returns true when something changed.
+function Libs.note(lib, ids, complete)
+    lib = tonumber(lib)
+    if not lib or type(ids) ~= "table" then return false end
+    local w = loadWhere()
+    local changed = false
+    local inlist = {}
+    for i = 1, #ids do
+        local id = tostring(ids[i])
+        inlist[id] = true
+        if w[id] ~= lib then
+            if w[id] then Libs.dirty[w[id]] = true end
+            w[id], changed = lib, true
+        end
+    end
+    if complete then
+        for id, l in pairs(w) do
+            if l == lib and not inlist[id] then w[id], changed = nil, true end
+        end
+    end
+    if changed then
+        Libs.dirty[lib] = true
+        Libs.gen = Libs.gen + 1
+    end
+    return changed
+end
+
+-- write books.txt for the libraries that changed
+function Libs.save()
+    if next(Libs.dirty) == nil then return end
+    local t0 = O.perfNow and O.perfNow()
+    local w = loadWhere()
+    local by = {}
+    for id, lib in pairs(w) do
+        if Libs.dirty[lib] then
+            by[lib] = by[lib] or {}
+            by[lib][#by[lib] + 1] = id
+        end
+    end
+    for lib in pairs(Libs.dirty) do
+        local list = by[lib] or {}
+        table.sort(list, function(a, b) return tonumber(a) < tonumber(b) end)
+        local path = Libs.dir(lib) .. "/books.txt"
+        local f = io.open(path .. ".tmp", "w")
+        if f then
+            if #list > 0 then f:write(table.concat(list, "\n"), "\n") end
+            f:close()
+            if not os.rename(path .. ".tmp", path) then os.remove(path .. ".tmp") end
+        end
+    end
+    Libs.dirty = {}
+    if O.perf then O.perf("save: library books", t0) end
+end
+
+-- every library folder (and other/), for reading back what's in them
+function Libs.folders()
+    local out = {}
+    pcall(function()
+        local root = libsRoot()
+        for name in lfs.dir(root) do
+            if name ~= "." and name ~= ".." and lfs.attributes(root .. "/" .. name, "mode") == "directory" then
+                out[#out + 1] = { path = root .. "/" .. name, lib = tonumber(name:match("^(%d+)")) }
+            end
+        end
+    end)
+    return out
+end
+
+-- ---- Lines per library (genres.txt, offline.txt) ---------------------------------------
+-- One line per book, the book's id first; a new line for a book is added at the end of its
+-- library's file (the last one wins), and the files are written again when old lines pile
+-- up or books changed library.
+local LibLines = {}
+LibLines.__index = LibLines
+function O.libLines(name) return setmetatable({ name = name, lines = 0, from = {}, gen = -1 }, LibLines) end
+
+function LibLines:path(lib) return Libs.dir(lib) .. "/" .. self.name end
+
+-- read them all back: parse(line) -> id, entry
+function LibLines:load(parse)
+    local store, n = {}, 0
+    self.from = {}
+    local folders = Libs.folders()
+    for i = 1, #folders do
+        local fo = folders[i]
+        local f = io.open(fo.path .. "/" .. self.name, "r")
+        if f then
+            for line in f:lines() do
+                local id, e = parse(line)
+                if id then
+                    id = tostring(id)
+                    -- the copy in the book's own library wins over one left elsewhere
+                    if store[id] == nil or self.from[id] ~= Libs.of(id) or fo.lib == Libs.of(id) then
+                        store[id], self.from[id] = e, fo.lib
+                    end
+                    n = n + 1
+                end
+            end
+            f:close()
+        end
+    end
+    self.lines, self.gen = n, Libs.gen
+    return store
+end
+
+-- add lines at the end of each book's library file: list of { id, line }
+function LibLines:append(list)
+    local by = {}
+    for i = 1, #list do
+        local id, line = tostring(list[i][1]), list[i][2]
+        local lib = Libs.of(id) or false
+        by[lib] = by[lib] or {}
+        by[lib][#by[lib] + 1] = line
+        self.from[id] = Libs.of(id)
+    end
+    for lib, lines in pairs(by) do
+        local f = io.open(self:path(lib or nil), "a")
+        if f then
+            f:write(table.concat(lines, "\n"), "\n")
+            f:close()
+            self.lines = self.lines + #lines
+        end
+    end
+end
+
+-- write every library's file again: store id -> entry, line(id, entry)
+function LibLines:rewrite(store, line)
+    local by, n = {}, 0
+    for id, e in pairs(store) do
+        if type(e) == "table" then
+            local lib = Libs.of(id) or false
+            by[lib] = by[lib] or {}
+            by[lib][#by[lib] + 1] = line(id, e)
+            self.from[id] = Libs.of(id)
+            n = n + 1
+        end
+    end
+    local ok = true
+    local folders = Libs.folders()
+    for i = 1, #folders do
+        local fo = folders[i]
+        local path = fo.path .. "/" .. self.name
+        local key = fo.lib or false
+        if not by[key] and lfs.attributes(path, "mode") == "file" then os.remove(path) end
+    end
+    for lib, lines in pairs(by) do
+        local path = self:path(lib or nil)
+        local f = io.open(path .. ".tmp", "w")
+        if f then
+            f:write(table.concat(lines, "\n"), "\n")
+            f:close()
+            if not os.rename(path .. ".tmp", path) then os.remove(path .. ".tmp") ok = false end
+        else
+            ok = false
+        end
+    end
+    self.lines, self.gen = n, Libs.gen
+    return ok
+end
+
+-- worth writing again: old lines piled up, or books changed library since
+function LibLines:stale(count, slack)
+    return self.lines > count + (slack or 200) or self.gen ~= Libs.gen
+end
+
+function LibLines:remove()
+    local folders = Libs.folders()
+    for i = 1, #folders do os.remove(folders[i].path .. "/" .. self.name) end
+    self.lines, self.from = 0, {}
+end
 
 local DEFAULTS = {
     -- Everything is off on a new install, so Bookshelf stays as it is until you turn
@@ -65,7 +489,7 @@ local DEFAULTS = {
     offline_library = false,       -- keep every book's details and cover on the device
     diagnostics = false,           -- write what OrbitShelf does to crash.log
     language = "auto",             -- 2.2.11 (TK): Settings › Advanced › Language: "auto" (KOReader's) or a locale ("pt_BR", "ta", "en")
-    lang_diag = false,             -- 2.2.11 (TK): Translation Diagnostics (koreader/orbitshelf-lang.log), off by itself after 3 days
+    lang_diag = false,             -- 2.2.11 (TK): Translation Diagnostics (koreader/settings/orbitshelf/logs/translations.log), off by itself after 3 days
     lang_diag_since = false,       -- when it was turned on
     search_bookorbit = false,      -- Bookshelf's search looks in BookOrbit instead of the device
     finished_days = 30,            -- Remove Finished Books: not opened here for this many days (0 = any time)
@@ -87,6 +511,7 @@ local DEFAULTS = {
     theme_custom = false,          -- Custom: its own colours { name = { r, g, b } }
     popup_style = "standard",      -- 2.1.23: Look › Popup Style: "standard" | "rainbow" | "solid" (2.1.34)
     popup_colour = "blue",         -- 2.1.34: Solid's colour (one of the 8)
+    sheet_cover = "small",         -- 2.2.17 (TK, m50): Look › Book Sheet Cover: "small" | "top" (m48a)
     setup_seen = false,            -- 2.2.0: Quick Setup shown once
     setup_walk_seen = false,       -- 2.2.7 (TK): Get Setup shown once (Done, Skip or ✕), on any home screen
     bookpage_menu = "bottom",      -- 2.2.7 (TK): the Book Page in KOReader's book menu: "bottom" | "top" | "hold" (hold a book opens it)
@@ -112,8 +537,30 @@ local PATCH_DEFAULTS_ON = { "use_bookorbit", "auto_rewrite_stock", "hero_pills",
 local cfg = {}
 for k, v in pairs(DEFAULTS) do cfg[k] = v end
 local came_from_patch = false
+-- 2.2.17 (TK): the settings live in settings/orbitshelf/settings.lua (one line per setting),
+-- not in KOReader's settings.reader.lua. Moved over once; nothing you set changes. A copy
+-- stays in KOReader's file (a few KB, marked as the copy) so going back to an older OrbitShelf
+-- keeps them; settings there without the mark were saved by an older OrbitShelf that ran in
+-- between, and are the newer ones.
+local COPY_MARK = "_copy_of_settings_lua"
+local settings_file -- LuaSettings, or false: KOReader's settings as before
+local moved_settings = false
 do
-    local saved = G_reader_settings and G_reader_settings:readSetting(SETTINGS_KEY)
+    local okL, LuaSettings = pcall(require, "luasettings")
+    local path = O.dataDir() .. "/settings.lua"
+    if okL then
+        local ok, f = pcall(LuaSettings.open, LuaSettings, path)
+        settings_file = ok and f or false
+    end
+    local grs = rawget(_G, "G_reader_settings")
+    local old = grs and grs:readSetting(SETTINGS_KEY)
+    local have_file = settings_file and type(settings_file.data) == "table" and next(settings_file.data) ~= nil
+    local saved
+    if type(old) == "table" and not (old[COPY_MARK] and have_file) then
+        saved, moved_settings = old, settings_file and true or false
+    elseif have_file then
+        saved = settings_file.data
+    end
     if saved == nil and G_reader_settings and (G_reader_settings:readSetting("orbitshelf_tweaks_pages_2") ~= nil
             or G_reader_settings:readSetting("orbitshelf_tweaks_pages") ~= nil
             or G_reader_settings:readSetting("orbitshelf_genres") ~= nil) then
@@ -128,9 +575,24 @@ do
 end
 
 local function saveConfig()
-    if not G_reader_settings then return end
     -- every setting there is (1.5.8-1.5.11 left the two flash settings out, so they
     -- went back to off at every start)
+    if settings_file then
+        for k in pairs(DEFAULTS) do settings_file:saveSetting(k, cfg[k]) end
+        local t0 = O.perfNow and O.perfNow()
+        local ok = pcall(settings_file.flush, settings_file)
+        if O.perf then O.perf("save: settings", t0) end
+        if ok then
+            -- the copy for an older OrbitShelf (KOReader writes its file when it saves its own)
+            if G_reader_settings then
+                local copy = { [COPY_MARK] = true }
+                for k in pairs(DEFAULTS) do copy[k] = cfg[k] end
+                pcall(G_reader_settings.saveSetting, G_reader_settings, SETTINGS_KEY, copy)
+            end
+            return true
+        end
+    end
+    if not G_reader_settings then return end
     local out = {}
     for k in pairs(DEFAULTS) do out[k] = cfg[k] end
     G_reader_settings:saveSetting(SETTINGS_KEY, out)
@@ -138,6 +600,25 @@ local function saveConfig()
 end
 -- kept from then on, so a later default can't change it
 if came_from_patch then saveConfig() end
+-- the move: written to settings.lua first, then taken out of KOReader's settings
+-- (the copy left in KOReader's file is marked as one from then on)
+if moved_settings and saveConfig() == true then
+    logger.info(TAG, "settings moved to settings/orbitshelf/settings.lua")
+end
+-- 2.2.17 (TK): genres an older OrbitShelf kept in KOReader's settings move out a few seconds
+-- after start-up (before: only once Genres was first used). The saved lists move at start-up.
+if G_reader_settings and G_reader_settings:readSetting("orbitshelf_genres") ~= nil then
+    UIManager:scheduleIn(5, function()
+        if O.Genres and O.Genres.load then
+            local was = O.Genres.store
+            pcall(O.Genres.load)
+            if not was then O.Genres.store = nil end -- not kept in memory just for the move
+        end
+        if cfg.diagnostics then logger.info(TAG, "diag: old genres moved out of KOReader's settings") end
+    end)
+end
+-- the rest OrbitShelf remembers, out of KOReader's settings too (once)
+for i = 1, #O.KEPT_KEYS do pcall(Kept.readSetting, Kept, O.KEPT_KEYS[i]) end
 
 
 -- ---- Problems go to crash.log ------------------------------------------------------
@@ -385,7 +866,10 @@ end
 
 -- Diagnostics: the file is run only while the switch is on
 function O.startDiag(fresh)
-    if fresh then os.remove(require("datastorage"):getDataDir() .. "/orbitshelf-plugin-diagnostics.state") end
+    if fresh then
+        os.remove(O.dataSubDir("logs") .. "/diagnostics.state")
+        os.remove(require("datastorage"):getDataDir() .. "/orbitshelf-plugin-diagnostics.state")
+    end
     if O.diag then O.diag.restart() return end
     local path = (O.dir or "plugins/orbitshelf.koplugin") .. "/orbitshelf_diag.lua"
     local fn, err = loadfile(path)
@@ -486,4 +970,57 @@ end
 O.i18n = I18n
 O.logger = logger
 O.saveConfig = saveConfig
+
+-- 2.2.17 (TK): a book is open (the Book Page / stats page shown over it)
+function O.inBook()
+    local RUI = package.loaded["apps/reader/readerui"]
+    return type(RUI) == "table" and RUI.instance ~= nil and RUI.instance.document ~= nil
+end
+
+-- the top-left back button: "‹ OrbitShelf", or from inside a book that book's title (it goes back to it)
+function O.backLabel()
+    if O.inBook() then
+        local ui = package.loaded["apps/reader/readerui"].instance
+        local props = ui.doc_props or {}
+        local t = props.display_title or props.title
+        if type(t) ~= "string" or t == "" then
+            local f = ui.document and ui.document.file
+            local base = type(f) == "string" and f:match("([^/]+)$") or nil
+            t = base and (base:gsub("%.[^.]+$", "")) or nil
+        end
+        if type(t) == "string" and t ~= "" then
+            t = t:gsub("%s*[:(].*$", "") -- the title before a subtitle
+            if #t > 18 then
+                t = t:sub(1, 17):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", ""):gsub("%s+$", "") .. "…"
+            end
+            return "‹ " .. t
+        end
+    end
+    return "‹ " .. O._("OrbitShelf")
+end
+
+-- 2.2.17: Test Mode (1.0.3+) puts OrbitShelf's files back from before a test, then calls this
+-- so nothing read before (settings, state, a book's history, look-ups, stats) is written over
+-- them again: the settings are read again, the rest on next use
+function O.reloadData()
+    Kept.file = nil
+    pcall(function()
+        local LuaSettings = require("luasettings")
+        local f = LuaSettings:open(O.dataDir() .. "/settings.lua")
+        settings_file = f
+        if type(f.data) == "table" and next(f.data) ~= nil then
+            for k, v in pairs(DEFAULTS) do
+                local saved = f.data[k]
+                if saved == nil then cfg[k] = v else cfg[k] = saved end
+            end
+        end
+    end)
+    local mods = { O.History, O.Stats, O.XRay }
+    for i = 1, #mods do
+        local m = mods[i]
+        if type(m) == "table" and type(m.forget) == "function" then pcall(m.forget) end
+    end
+    logger.info(TAG, "data read again (Test Mode put things back)")
+end
+
 return O

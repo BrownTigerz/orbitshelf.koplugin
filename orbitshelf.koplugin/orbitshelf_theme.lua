@@ -80,9 +80,13 @@ end
 -- "flashui" (a quick flash) or "full" (a full flash). Look › Screen Flashes.
 Theme.FLASH_KINDS = { "popup", "bookpage", "bookpage_change", "stats", "stats_change" }
 Theme.FLASH_DEFAULT = { popup = "flashui", bookpage = "full", bookpage_change = "flashui", stats = "full", stats_change = "full" }
+-- 2.2.17 (TK): the Book Page and the stats page opened from inside a book (Quick Shelf, a
+-- gesture) flash at least once, opening and closing, so the book's words don't show through
+local IN_BOOK_FLASH = { bookpage = true, bookpage_change = true, stats = true, stats_change = true }
 function O.flash(kind)
     local v = cfg()["flash_" .. kind]
     if v ~= "ui" and v ~= "flashui" and v ~= "full" then v = Theme.FLASH_DEFAULT[kind] or "ui" end
+    if v == "ui" and IN_BOOK_FLASH[kind] and O.inBook and O.inBook() then v = "flashui" end
     return v
 end
 

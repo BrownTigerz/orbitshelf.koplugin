@@ -211,14 +211,26 @@ local function flashMode() return O.flash and O.flash("popup") or "ui" end
 function SheetWidget:onShow()
     local P = self.P
     local mode = flashMode()
-    UIManager:setDirty(self, function() return mode, self.region, P.colour or nil end)
+    -- 2.2.17: a sheet drawn again in place (its details came in): one quiet "ui" over
+    -- both, no flash
+    local r = self.region
+    local old = self.replaces
+    if old and old.region then
+        mode = "ui"
+        local o = old.region
+        local x, y = math.min(r.x, o.x), math.min(r.y, o.y)
+        r = Geom:new{ x = x, y = y, w = math.max(r.x + r.w, o.x + o.w) - x, h = math.max(r.y + r.h, o.y + o.h) - y }
+    end
+    self.replaces = nil
+    UIManager:setDirty(self, function() return mode, r, P.colour or nil end)
     return true
 end
 
 function SheetWidget:onCloseWidget()
+    if self.hero_bb then self.hero_bb:free() self.hero_bb = nil end
     local r = self.region
     local mode = flashMode()
-    UIManager:setDirty(nil, function() return mode, r end)
+    if not self.quiet_close then UIManager:setDirty(nil, function() return mode, r end) end
     if self.on_close then pcall(self.on_close) end
 end
 
@@ -581,6 +593,57 @@ local function sectionBody(sec, w, P, taps, big)
     return g
 end
 
+-- 2.2.17 (TK, m48a): a book's cover across the top of the sheet: the top half as it is,
+-- then fading down into the sheet (a grey screen: a plain band under the words, m48b).
+-- Drawn once into its own small picture (the full-size cover is let go at once), so
+-- painting it again costs one copy. Freed when the sheet closes.
+local function heroPicture(src, w, h, text_h)
+    local okR, pic = pcall(function()
+        local RenderImage = require("ui/renderimage")
+        local full
+        if type(src.bb) == "table" then
+            full = src.bb
+        elseif type(src.path) == "string" then
+            full = RenderImage:renderImageFile(src.path, false)
+        end
+        if not full then return nil end
+        local iw, ih = full:getWidth(), full:getHeight()
+        if iw < 1 or ih < 1 then return nil end
+        local k = math.max(w / iw, h / ih)
+        local sw2, sh2 = math.max(w, math.ceil(iw * k)), math.max(h, math.ceil(ih * k))
+        local scaled = RenderImage:scaleBlitBuffer(full, sw2, sh2, false)
+        if full ~= src.bb and full ~= scaled then full:free() end
+        local out = Blitbuffer.new(w, h, scaled:getType())
+        -- the middle across, a little above the middle down (covers put the picture high)
+        local ox, oy = math.floor((sw2 - w) / 2), math.floor((sh2 - h) * 0.3)
+        out:blitFrom(scaled, 0, 0, ox, oy, w, h)
+        if scaled ~= src.bb then scaled:free() end
+        -- night mode flips the screen: the picture is flipped first so it shows as it is
+        if Screen.night_mode then out:invertRect(0, 0, w, h) end
+        local start = math.floor(h * 0.5)
+        if Screen:isColorEnabled() then
+            -- the bottom half: 24 strips, each a little nearer the page, the last ones all page
+            local stop = h - math.floor(text_h * 0.35)
+            local n = 24
+            local step = math.max(1, math.ceil((stop - start) / n))
+            for i = 0, n - 1 do
+                local y0 = start + i * step
+                if y0 >= h then break end
+                local t = (i + 1) / n
+                out:lightenRect(0, y0, w, math.min(step, h - y0), t * t * (3 - 2 * t))
+            end
+            if stop < h then out:paintRect(0, stop, w, h - stop, PAPER) end
+        else
+            local band = math.min(h - start, text_h + px(16))
+            out:paintRect(0, h - band, w, band, PAPER)
+        end
+        return out
+    end)
+    if okR then return pic end
+    O.logger.warn(O.TAG, "book sheet cover:", tostring(pic))
+    return nil
+end
+
 -- (re)build the sheet's content into widget
 build = function(widget, spec)
     local P = widget.P
@@ -605,11 +668,78 @@ build = function(widget, spec)
     local xbox = canvas(x_t:getSize().w + px(16), x_t:getSize().h + px(12), function(bb, x, y) x_t:paintTo(bb, x + px(8), y + px(6)) end)
     -- 2.2.12: spec.on_x: what ✕ goes back to (the window closes first)
     taps[#taps + 1] = { w = xbox, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
-    body[#body + 1] = canvas(cw, head_h, function(bb, x, y)
-        title:paintTo(bb, x, y)
-        if sub then sub:paintTo(bb, x, y + title:getSize().h) end
-        xbox:paintTo(bb, x + cw - xbox.width + px(8), y - px(4))
-    end)
+    -- 2.2.17 (TK, m45): a book's header: spec.cover (a widget, cover_w x cover_h), the title
+    -- beside it with the subtitle and spec.meta under it, then spec.desc (3 lines at most)
+    local hero_done = false
+    if spec.hero then
+        -- 2.2.17 (TK, m48a): the cover across the top, the words on its faded bottom
+        local tw = cw - px(24)
+        local t2 = W("textboxwidget"):new{ text = spec.title or "", face = Font:getFace("cfont", 22), bold = true,
+            width = tw, fgcolor = INK, height = px(64), height_adjust = true, height_overflow_show_ellipsis = true }
+        local s2 = spec.subtitle and spec.subtitle ~= "" and text(spec.subtitle, 15, false, INK, tw) or nil
+        local m2 = spec.meta and spec.meta ~= "" and text(spec.meta, 12, false, SUB, tw) or nil
+        local text_h = t2:getSize().h + (s2 and s2:getSize().h + px(4) or 0) + (m2 and m2:getSize().h + px(4) or 0)
+        local hh = math.max(math.floor(cw * 0.42), 2 * text_h + px(24))
+        if widget.hero_bb then widget.hero_bb:free() widget.hero_bb = nil end
+        local pic = heroPicture(spec.hero, cw, hh, text_h)
+        if pic then
+            widget.hero_bb = pic
+            local xr = px(18)
+            local xc = canvas(2 * xr, 2 * xr, function(bb, x, y)
+                bb:paintRoundedRect(x, y, 2 * xr, 2 * xr, PAPER, xr)
+                bb:paintBorder(x, y, 2 * xr, 2 * xr, px(2), INK, xr)
+                x_t:paintTo(bb, x + math.floor((2 * xr - x_t:getSize().w) / 2), y + math.floor((2 * xr - x_t:getSize().h) / 2))
+            end)
+            taps[#taps + 1] = { w = xc, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
+            body[#body + 1] = canvas(cw, hh, function(bb, x, y)
+                if widget.hero_bb then bb:blitFrom(widget.hero_bb, x, y, 0, 0, cw, hh) end
+                local ty = y + hh - text_h - px(6)
+                t2:paintTo(bb, x + px(12), ty)
+                ty = ty + t2:getSize().h
+                if s2 then s2:paintTo(bb, x + px(12), ty + px(4)) ty = ty + s2:getSize().h + px(4) end
+                if m2 then m2:paintTo(bb, x + px(12), ty + px(4)) end
+                xc:paintTo(bb, x + cw - 2 * xr - px(10), y + px(10))
+            end)
+            if spec.desc and spec.desc ~= "" then
+                body[#body + 1] = VS:new{ width = px(8) }
+                body[#body + 1] = W("textboxwidget"):new{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
+                    fgcolor = INK, height = px(60), height_adjust = true, height_overflow_show_ellipsis = true }
+            end
+            hero_done = true
+        end
+    end
+    if hero_done then
+        -- (drawn above)
+    elseif spec.cover then
+        local cov_w, cov_h = spec.cover_w or px(70), spec.cover_h or px(105)
+        local tw = cw - cov_w - px(14) - px(40)
+        local t2 = W("textboxwidget"):new{ text = spec.title or "", face = Font:getFace("cfont", 19), bold = true,
+            width = tw, fgcolor = INK, height = px(56), height_adjust = true, height_overflow_show_ellipsis = true }
+        local s2 = spec.subtitle and spec.subtitle ~= "" and text(spec.subtitle, 14, false, INK, tw) or nil
+        local m2 = spec.meta and spec.meta ~= "" and text(spec.meta, 12, false, SUB, tw) or nil
+        local right_h = t2:getSize().h + (s2 and s2:getSize().h + px(4) or 0) + (m2 and m2:getSize().h + px(4) or 0)
+        local hh = math.max(cov_h, right_h)
+        body[#body + 1] = canvas(cw, hh, function(bb, x, y)
+            spec.cover:paintTo(bb, x, y)
+            local tx, ty = x + cov_w + px(14), y
+            t2:paintTo(bb, tx, ty)
+            ty = ty + t2:getSize().h
+            if s2 then s2:paintTo(bb, tx, ty + px(4)) ty = ty + s2:getSize().h + px(4) end
+            if m2 then m2:paintTo(bb, tx, ty + px(4)) end
+            xbox:paintTo(bb, x + cw - xbox.width + px(8), y - px(4))
+        end)
+        if spec.desc and spec.desc ~= "" then
+            body[#body + 1] = VS:new{ width = px(8) }
+            body[#body + 1] = W("textboxwidget"):new{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
+                fgcolor = INK, height = px(60), height_adjust = true, height_overflow_show_ellipsis = true }
+        end
+    else
+        body[#body + 1] = canvas(cw, head_h, function(bb, x, y)
+            title:paintTo(bb, x, y)
+            if sub then sub:paintTo(bb, x, y + title:getSize().h) end
+            xbox:paintTo(bb, x + cw - xbox.width + px(8), y - px(4))
+        end)
+    end
     body[#body + 1] = VS:new{ width = px(8) }
     -- the line of colour under the title
     body[#body + 1] = canvas(cw, px(5), function(bb, x, y)
@@ -645,7 +775,9 @@ build = function(widget, spec)
             inner:paintTo(bb, x + sp, top)
         end)
     end
-    if spec.cancel ~= false then
+    -- 2.2.17 (TK): no plain Cancel at the bottom (✕ and a tap outside close a popup); a
+    -- bottom button only when it's a choice of its own (Later, Stop, Not Now) or asked for
+    if spec.cancel == true or (spec.cancel ~= false and spec.cancel_text) then
         body[#body + 1] = VS:new{ width = px(12) }
         local ct = text(spec.cancel_text or _("Cancel"), 14, true, INK)
         local cb = canvas(cw, px(38), function(bb, x, y)
@@ -689,7 +821,7 @@ end
 function Sheet.new(spec)
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local widget = SheetWidget:new{ dimen = Geom:new{ x = 0, y = 0, w = sw, h = sh }, P = palette(), taps = {},
-        on_close = spec.on_close, orbitshelf_perf = "popup" }
+        on_close = spec.on_close, orbitshelf_perf = "popup", replaces = spec.replaces }
     build(widget, spec)
     local GestureRange = require("ui/gesturerange")
     local Device = require("device")
@@ -704,6 +836,12 @@ end
 
 function Sheet.show(spec)
     local w = Sheet.new(spec)
+    -- 2.2.17: replaces: the sheet this one takes the place of, closed without a refresh
+    local old = spec.replaces
+    if type(old) == "table" then
+        old.quiet_close = true
+        UIManager:close(old)
+    end
     UIManager:show(w)
     return w
 end

@@ -2,7 +2,7 @@
 orbitshelf.koplugin  ·  OrbitShelf
 BookOrbit shelves inside Bookshelf (AndyHazz/bookshelf.koplugin).
 
-Version: 2.2.16
+Version: 2.2.17
 
 Requires:
   * bookshelf.koplugin (SOURCE_API >= 1; best with Bookshelf 6.x)
@@ -37,7 +37,7 @@ What it does
       Picks   - recommendations from the books on this page: one to get back to,
                 one nearly finished, the next in a series, two by one author.
       Sayings - original one-liners about books and shelves; add your own in
-                koreader/settings/orbitshelf-quotes.txt (one per line, or
+                koreader/settings/orbitshelf/quotes.txt (one per line, or
                 `quote | author`).
     Each kind has its own switch (at least one stays on). Left/right edges
     still page; swipe still pages.
@@ -55,7 +55,7 @@ What it does
     whole library shows with Wi-Fi off. Books themselves are not downloaded: those
     still show Download (dimmed with Wi-Fi off) and the hero says Not On Device ·
     Saved Offline at the top right, next to the rating stars. Built in the background with Wi-Fi on, new books added when
-    Wi-Fi comes on. Details in koreader/orbitshelf-library.txt, covers in the shared
+    Wi-Fi comes on. Details in koreader/settings/orbitshelf/library.txt, covers in the shared
     cover folder. Offline Library > Keep Library Offline / Update Now / Delete.
 
 Reading Stats (2.2): Book | Stats | All Time on the Book Page: one book's stats (from
@@ -66,7 +66,7 @@ Settings: Tools → OrbitShelf (or Add-ons with 2-tweaks-menu.lua) opens the Set
 window (2.2): BookOrbit Account, Books, Downloads, Footer, Look, Offline, Shelves,
 Advanced and Help (with Quick Setup, shown once after install or update).
 
-Problems go to crash.log, tagged "orbitshelf 2.2.16:". With Diagnostics on, at start
+Problems go to crash.log, tagged "orbitshelf <version>:". With Diagnostics on, at start
 it also writes the KOReader version, the device, the Bookshelf / BookOrbit / SimpleUI
 versions and every patch and plugin present. When another patch or plugin changed a Bookshelf function
 OrbitShelf hooks (hero, close X, footer, flash), or replaced the BookOrbit shelf
@@ -112,6 +112,8 @@ require("orbitshelf_sheet") -- 2.1.12: the popups
 require("orbitshelf_bookmore") -- 2.1.14: More ▾, highlights, bookmarks
 require("orbitshelf_xray") -- 2.1.23: X-Ray and ReadMastery in the stats
 require("orbitshelf_glimpse") -- 2.1.26: Glimpse's pictures in the stats
+-- 2.2.17: each book's status changes, finishes and rereads, for the stats to come
+require("orbitshelf_history").hookStatus()
 require("orbitshelf_bookorbit")
 require("orbitshelf_collections")
 require("orbitshelf_genres")
@@ -352,6 +354,10 @@ function OrbitShelf:onReaderReady()
     -- 2.1.23: with Reading Stats on, count X-Ray lookups and ReadMastery's rewards for this book
     if O.cfg and O.cfg.bookpage_stats and O.XRay then
         step("x-ray lookups", O.XRay.hookLookups, self.ui)
+        -- 2.2.17: dictionary look-ups and searches (where in the book), the book's history
+        step("dictionary look-ups", O.XRay.hookDictionary, self.ui)
+        step("searches", O.XRay.hookSearch, self.ui)
+        step("book history", O.History.opened, self.ui)
         step("readmastery rewards", O.XRay.hookReadMastery)
     end
 end
@@ -384,6 +390,8 @@ function OrbitShelf:onCloseDocument()
     if not cfg.bookpage_stats then return end
     local file = self.ui and self.ui.document and self.ui.document.file
     if type(file) ~= "string" then return end
+    -- 2.2.17: the highlight / note count backup (only when it changed)
+    step("book history at close", O.History.closing, self.ui)
     -- 2.1.11: the book's chapters (top level, at most 300), taken now while the book is open
     local toc, toc_total
     pcall(function()

@@ -1,5 +1,45 @@
 # OrbitShelf Changelog
 
+## 2.2.17 (2026-12-05)
+
+**Bookshelf 6.7:** Bookshelf now draws its own cloud on a BookOrbit book that isn't on the device, so OrbitShelf's not-on-device mark stays off on Bookshelf's covers (no more two download marks). Mark Books Not On Device stays in Look › Cover Marks for other home screens, and queued books still show the clock.
+
+**Storage fix** (Reddit: a 6k-book library made KOReader's settings file 4.7 MB, with hangs of up to 24 s on every save):
+- **Everything OrbitShelf keeps is in one folder, `koreader/settings/orbitshelf/`**, a file or folder per job, and nothing of OrbitShelf's is left in KOReader's settings file. Moved over once, on the first start; nothing you set changes. Each save writes only what changed.
+  - `settings.lua`: your OrbitShelf settings, one line each.
+  - `state.lua`: what OrbitShelf remembers that isn't a setting (library and collection names, the download queue, books' files, notices seen).
+  - `libraries/<number>-<name>/`: one folder per BookOrbit library (named after it: lower case, accents folded, dashes, at most 40 characters; just the number if nothing's left of the name). Inside: `genres.txt`, `offline.txt` (Offline Library details), `lists/` (that library's saved shelves), `books.txt` (which books are in it). A library renamed in BookOrbit renames its folder. Books whose library isn't known yet go in `libraries/other/`.
+  - `lists/`: saved shelves that mix libraries (Smart Scopes, Collections, search, the whole catalog).
+  - `stats/`: Reading Stats, one small file per book (and All Time, years, chapters). Now up to 300 books (60 before); a book's chapter file goes with it.
+  - `lookups/`: one file per book, a section per kind of look-up nobody else keeps where in the book: X-Ray (how often each name was looked up and where), dictionary look-ups (KOReader keeps the word, book and time, not where) and searches in the book.
+  - `history/`: one file per book: status changes with their dates (KOReader keeps only the current one), a snapshot on the day a book is finished (%, pages, highlights, notes, rating), rereads (marked reading again after finishing; just opening a finished book isn't one), BookOrbit statuses set from OrbitShelf, a backup count of highlights and notes. Quick flips within a minute count as one change.
+  - `glimpse/`: Glimpse's scans (moved from `cache/bookorbit/glimpse`).
+  - `reading_log.lua` (ReadMastery notes), `similar.lua`, `lang_cache.lua`, `quotes.txt` (yours to edit; was `settings/orbitshelf-quotes.txt`), `logs/` (Diagnostics' state, Translation Diagnostics' log).
+  - Covers stay in `cache/bookorbit/`, shared with BookOrbit.
+- **Which library a book is in**: from that library's lists (BookOrbit's book records don't say). Build Genres / Offline Library look it up first (each library's list, ids only, in the background: once a day, or when new books turn up), so each book's genres and details go in its library's folder.
+- **Genres ask BookOrbit first** for every book, on the device or not. A book's own file (its Calibre tags) is used only when BookOrbit can't be reached or has none for it; those are asked again next time. Before, books on the device kept their old tags even after a Rebuild.
+- **Downloads started with Wi-Fi off** (TK's log): Wi-Fi comes on and the download waits until the network actually answers (up to 20 s) instead of starting the moment there's an address, when it failed ("Couldn't download it. Check Wi-Fi"). Same for Bulk Download, Sync and the Reading Status / collection look-ups. That failure is now written to crash.log too.
+- **Build Genres / Rebuild / Offline Library from the menu** say when they're done ("Genres ready. 512 books looked up."). Not when they run on their own.
+- **Collected from now on for the stats to come** (nothing shows yet; only with Reading Stats on): the book history and the look-ups above. Written only when something happens (a status change, a finish, a look-up, a search, a book closing with new highlights), never on page turns or timers.
+- Diagnostics: the snapshot shows the size of KOReader's settings file and of the OrbitShelf folder, and what OrbitShelf holds in memory (saved lists and their books, genres, offline details and their descriptions, the library map); the summary gives the highest Lua memory seen; every save is timed (settings, state, lists, genres, offline details, Reading Stats, look-ups, history, library books) with a hint when one is slow.
+- Tamil's earlier lines aren't a draft any more (TK checked them).
+- **Español** (asked for on Reddit): every line translated, marked draft in Settings › Advanced › Language until a native speaker checks it. 24-hour clock.
+- Diagnostics: the snapshot lists what fills KOReader's settings file, by name and rough size only (never the values).
+- **Test Mode** (patch 1.0.3+): when it puts OrbitShelf's files back after a test, OrbitShelf reads its settings, state, book history, look-ups and stats again straight away, so nothing from the test is written back over them.
+- **A library renamed in BookOrbit** (TK): Sync (the hero's, or a swipe-down refresh) and Rebuild Genres now ask BookOrbit for the library names (one small request), and its folder in `libraries/` is renamed straight away (before: only once a day, and the folder only on the next save there).
+- **A book's popup** (TK, m45): the shelf's popup for a BookOrbit book gets a header: the cover, the title and author, the year · format · size (and how far you are, for a book on the device), and a short description, from what's saved (Offline Library) or what the caller has (the Side Panel 1.0.42 opens this same popup for its BookOrbit books). A book you're partway through says **Continue Reading**.
+- **Genres on the Book Page** (TK, m46): after the first two genres a **+N** chip when there are more (Fiction and the rest were simply not shown). Tapping it, or any genre chip, opens a small window with every genre as a pill; tapping one opens its Genres shelf in Bookshelf (from the shelf; in a book the window just lists them).
+- **Book sheet: the cover across the top** (TK, m48a; a choice, m50): **Look › Book Sheet Cover**: **Small** (the default: beside the title, as before) or **Across The Top**: the book's cover fills the top of the sheet, the top half as it is, then fading down into the sheet, with the title, author and year · format · size on the faded part and ✕ on the cover. Grey screens: a plain band under the words instead of the fade (m48b). Drawn once when the sheet opens (the full-size picture is let go straight away). No cover saved: the small cover as before.
+- **Book Page chips follow Popup Style** (TK): the genre, +N, rating and language chips, the genres window's pills and the file chips: Standard plain (black edge, no fill, even with Look › Colour on), Rainbow each its own colour, Solid the one colour (both with Colour on), like the menus.
+- **No Cancel at the bottom of popups** (TK): ✕ and a tap outside close them. A bottom button stays only where it's a choice of its own (Later, Stop, Not Now).
+- **Other patches can use OrbitShelf's settings window** with their own title (the Side Panel 1.0.43 does).
+- **Book sheet drawn again in place**: when BookOrbit's details come in after the sheet is up (the Side Panel), it's redrawn quietly instead of closing and reopening with flashes.
+- **Look-ups count only once you've read them** (TK): a dictionary or X-Ray look-up is noted in `lookups/` only when its popup stayed open 3 seconds (or you highlighted from it), so a wrong word grabbed by a hold and closed straight away doesn't count. KOReader's own look-up history and Vocabulary Builder aren't touched. Searches count straight away. Diagnostics notes each look-up as kept or dropped (never the word).
+- **Book Page and Stats opened from inside a book** (Quick Shelf, a gesture; TK): they flash when they open and close, so the book's words don't show through, and the back button says the book (‹ Verity) instead of ‹ OrbitShelf.
+- **Tamil**: the rest of OrbitShelf is translated (1,788 lines, was 965); the new lines are Claude's draft, not checked by a native speaker yet. Two Spanish / Portuguese settings that were cut off in the Settings window are shorter (Translation Diagnostics).
+- **Going back to an older OrbitShelf keeps your settings** (TK): a copy of them (a few KB, marked as the copy) stays in KOReader's settings file, so 2.2.16 or older starts with them. Settings changed there win when you come back to 2.2.17. The queue, saved lists, genres and stats aren't copied (older versions fetch them again).
+- **Old genres move out at start-up** (TK): genres an older OrbitShelf kept in KOReader's settings file move to their library folders a few seconds after the first start, not only once Genres is first used. Tested upgrading from 2.1.8, 2.1.20, 2.2.0, 2.2.10 and 2.2.16: every setting kept.
+
 ## 2.2.16 (2026-11-28)
 
 The release after 2.2.0, tested on the Kobo as 2.2.1–2.2.16 (each listed below). On top of 2.2.15:

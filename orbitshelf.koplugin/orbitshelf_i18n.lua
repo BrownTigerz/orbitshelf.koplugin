@@ -7,7 +7,7 @@
 -- settings folder, so a start doesn't parse it again until the .po file changes.
 --
 -- Translation Diagnostics (Settings › Advanced, off by default, off by itself after 3 days):
--- koreader/orbitshelf-lang.log, each line the first time it shows: OK / MISSING / SAME /
+-- koreader/settings/orbitshelf/logs/translations.log, each line the first time it shows: OK / MISSING / SAME /
 -- BROKEN (a %1 missing or extra) / CUT (too long for its place). Only the English template is
 -- written, never the filled-in text, so no book titles or names go in it.
 local gettext = require("gettext")
@@ -22,14 +22,23 @@ I.dir = DIR
 I.LANGS = {
     { "auto", nil },
     { "en", "English" },
+    { "es", "Español", draft = true }, -- 2.2.17: asked for on Reddit; a native speaker check is welcome
     { "pt_BR", "Português (Brasil)" },
-    { "ta", "தமிழ்", draft = true },
+    { "ta", "தமிழ்" },
 }
 
 local function saved()
     local grs = rawget(_G, "G_reader_settings")
     local s = grs and grs:readSetting("orbitshelf_tweaks")
-    return type(s) == "table" and s or {}
+    if type(s) == "table" then return s end
+    -- 2.2.17: OrbitShelf's settings are in settings/orbitshelf/settings.lua
+    local okD, DataStorage = pcall(require, "datastorage")
+    local okL, LuaSettings = pcall(require, "luasettings")
+    if okD and okL then
+        local ok, f = pcall(LuaSettings.open, LuaSettings, DataStorage:getSettingsDir() .. "/orbitshelf/settings.lua")
+        if ok and f and type(f.data) == "table" then return f.data end
+    end
+    return {}
 end
 
 local function koLang()
@@ -97,7 +106,15 @@ local function cached(path)
     local lfs = require("libs/libkoreader-lfs")
     local mt = lfs.attributes(path, "modification") or 0
     local okD, DataStorage = pcall(require, "datastorage")
-    local cfile = okD and (DataStorage:getSettingsDir() .. "/orbitshelf_lang_cache.lua") or nil
+    -- 2.2.17: in settings/orbitshelf (the old one is just removed: it's rebuilt from the .po)
+    local cfile
+    if okD then
+        local dir = DataStorage:getSettingsDir() .. "/orbitshelf"
+        if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+        cfile = dir .. "/lang_cache.lua"
+        local old = DataStorage:getSettingsDir() .. "/orbitshelf_lang_cache.lua"
+        if lfs.attributes(old, "mode") == "file" then os.remove(old) end
+    end
     if cfile and lfs.attributes(cfile, "mode") == "file" then
         local okC, c = pcall(dofile, cfile)
         if okC and type(c) == "table" and c.path == path and c.mtime == mt and type(c.t) == "table" then
@@ -154,7 +171,15 @@ local seen, counts, logf, rev = {}, { OK = 0, MISSING = 0, SAME = 0, BROKEN = 0,
 
 local function logPath()
     local okD, DataStorage = pcall(require, "datastorage")
-    return okD and (DataStorage:getDataDir() .. "/orbitshelf-lang.log") or nil
+    if not okD then return nil end
+    -- 2.2.17: settings/orbitshelf/logs/translations.log (the old one is removed)
+    local lfs = require("libs/libkoreader-lfs")
+    local dir = DataStorage:getSettingsDir() .. "/orbitshelf"
+    if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+    dir = dir .. "/logs"
+    if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
+    os.remove(DataStorage:getDataDir() .. "/orbitshelf-lang.log")
+    return dir .. "/translations.log"
 end
 I.logPath = logPath
 

@@ -31,7 +31,7 @@ local shown       -- the stats page while it's up
 local on_closed   -- the Book Page's "redraw if something changed" callback
 
 local FACTS_V = 3 -- the saved record's layout; another number = worked out again (2.1.11: 2; 2.1.20: 3, every copy of the book)
-local STORE_MAX = 60
+local STORE_MAX = 300 -- 2.2.17 (TK): 60 before; one small file each now, so more cost nothing
 
 local function W(name) return require("ui/widget/" .. name) end
 -- 2.2.3 (TK): BookOrbit's side is loading (taps on it again only say so)
@@ -639,7 +639,11 @@ end
 
 -- ---- The saved facts (book-close cache) -----------------------------------------------
 
-local store -- LuaSettings, opened on first use (false: can't)
+-- 2.2.17 (TK, Reddit): one small file per book (and per All Time / year / chapters entry)
+-- in settings/orbitshelf/stats/, so closing a book writes that book's file only, not every
+-- book's facts at once. The old single file (cache/bookorbit/orbitshelf_stats.lua) is split
+-- into it once. Same calls as before: readSetting, saveSetting, delSetting, flush.
+local store -- the split store, opened on first use (false: can't)
 
 function Stats.storeFile()
     local ok, DataStorage = pcall(require, "datastorage")
@@ -647,22 +651,95 @@ function Stats.storeFile()
     return dir .. "/cache/bookorbit/orbitshelf_stats.lua"
 end
 
+local Split = {}
+Split.__index = Split
+
+local function fileName(key) return (tostring(key):gsub("[^%w%-_]", "_")) .. ".lua" end
+
+function Split:path(key) return self.dir .. "/" .. fileName(key) end
+
+function Split:readSetting(key)
+    if key == nil then return nil end
+    local v = self.cache[key]
+    if v == nil then
+        local okO, st = pcall(self.LS.open, self.LS, self:path(key))
+        v = okO and st and st:readSetting("data") or false
+        self.cache[key] = v
+    end
+    return v or nil
+end
+
+function Split:saveSetting(key, v)
+    if key == nil then return end
+    self.cache[key], self.dirty[key] = v, true
+end
+
+function Split:delSetting(key)
+    self.cache[key], self.dirty[key] = false, nil
+    os.remove(self:path(key))
+    os.remove(self:path(key) .. ".old")
+end
+
+function Split:flush()
+    if next(self.dirty) == nil then return end
+    local t0 = O.perfNow and O.perfNow()
+    for key in pairs(self.dirty) do
+        local v = self.cache[key]
+        if v then
+            local okO, st = pcall(self.LS.open, self.LS, self:path(key))
+            if okO and st then
+                st:saveSetting("data", v)
+                pcall(st.flush, st)
+            end
+        else
+            -- saved as nothing: gone
+            os.remove(self:path(key))
+            os.remove(self:path(key) .. ".old")
+        end
+    end
+    self.dirty = {}
+    if O.perf then O.perf("save: reading stats", t0) end
+end
+
+-- the saved books' entries, oldest first (by when their file was written)
+function Split:bookFiles()
+    local out = {}
+    pcall(function()
+        for name in O.lfs.dir(self.dir) do
+            if (name:match("^md5_") or name:match("^bo_") or name:match("^orbit_")) and name:match("%.lua$") then
+                local p = self.dir .. "/" .. name
+                out[#out + 1] = { p, O.lfs.attributes(p, "modification") or 0 }
+            end
+        end
+    end)
+    table.sort(out, function(a, b) return a[2] < b[2] end)
+    return out
+end
+
 local function openStore()
     if store == nil then
         local okL, LuaSettings = pcall(require, "luasettings")
-        local okO, st = false, nil
+        store = false
         if okL then
-            pcall(function()
-                local dir = Stats.storeFile():match("^(.*)/[^/]*$")
-                if dir and O.lfs.attributes(dir, "mode") ~= "directory" then
-                    local parent = dir:match("^(.*)/[^/]*$")
-                    if parent and O.lfs.attributes(parent, "mode") ~= "directory" then O.lfs.mkdir(parent) end
-                    O.lfs.mkdir(dir)
+            local okD, dir = pcall(O.dataSubDir, "stats")
+            if okD and dir then
+                store = setmetatable({ dir = dir, LS = LuaSettings, cache = {}, dirty = {} }, Split)
+                -- once: split the old single file into the folder
+                local old = Stats.storeFile()
+                if O.lfs.attributes(old, "mode") == "file" then
+                    pcall(function()
+                        local okO, st = pcall(LuaSettings.open, LuaSettings, old)
+                        if okO and st and type(st.data) == "table" then
+                            for k, v in pairs(st.data) do store:saveSetting(k, v) end
+                            store:flush()
+                        end
+                    end)
+                    os.remove(old)
+                    os.remove(old .. ".old")
+                    if O.cfg.diagnostics then O.logger.info(O.TAG, "diag: Reading Stats' saved facts moved to settings/orbitshelf/stats") end
                 end
-            end)
-            okO, st = pcall(LuaSettings.open, LuaSettings, Stats.storeFile())
+            end
         end
-        store = okO and st or false
     end
     return store or nil
 end
@@ -674,16 +751,20 @@ local function saveFacts(key, f, mtime)
     if not st or not key then return end
     f.saved, f.db_mtime = os.time(), mtime
     st:saveSetting(key, f)
-    -- kept small: the oldest go past STORE_MAX books
-    local all, count = st.data or {}, 0
-    for _k in pairs(all) do count = count + 1 end
-    if count > STORE_MAX then
-        local keys = {}
-        for k, v in pairs(all) do keys[#keys + 1] = { k, type(v) == "table" and tonumber(v.saved) or 0 } end
-        table.sort(keys, function(a, b) return a[2] < b[2] end)
-        for i = 1, count - STORE_MAX do st:delSetting(keys[i][1]) end
-    end
     st:flush()
+    -- kept small: the oldest go past STORE_MAX books
+    local files = st:bookFiles()
+    for i = 1, #files - STORE_MAX do
+        os.remove(files[i][1])
+        os.remove(files[i][1] .. ".old")
+        -- 2.2.17: and that book's chapters
+        local md5 = files[i][1]:match("/md5_([%w]+)%.lua$")
+        if md5 then
+            os.remove(st:path("toc:" .. md5))
+            os.remove(st:path("toc:" .. md5) .. ".old")
+        end
+    end
+    if #files > STORE_MAX then st.cache = {} end
 end
 
 -- the facts for a book: the saved ones while statistics.sqlite3 hasn't changed for it,
@@ -853,11 +934,24 @@ function Stats.glimpseSaved(path)
     return txt:find("spine_index", 1, true) ~= nil
 end
 
+-- 2.2.17: Test Mode put the files back: read them again (nothing waiting is written)
+function Stats.forget()
+    store = nil
+    mem = {}
+end
+
 -- Clean Up Cache
 function Stats.clearStore()
     store = nil
     mem = {}
     pcall(os.remove, Stats.storeFile())
+    -- 2.2.17: the per-entry files in settings/orbitshelf/stats
+    pcall(function()
+        local dir = O.dataDir() .. "/stats"
+        for name in O.lfs.dir(dir) do
+            if name ~= "." and name ~= ".." then os.remove(dir .. "/" .. name) end
+        end
+    end)
 end
 
 function Stats.reset() mem = {} end
@@ -3145,7 +3239,7 @@ render = function(d, src, card)
     do
         local function closeAll() closePage(false) if close_all then close_all() end end
         local bh = px(40)
-        local bt = text("‹ " .. _("OrbitShelf"), 15, true, INK)
+        local bt = text(O.backLabel(), 15, true, INK) -- 2.2.17: ‹ the book, from inside it
         local back = canvas(bt:getSize().w + px(12), bh, function(bb, x0, y0)
             bt:paintTo(bb, x0 + px(2), y0 + math.floor((bh - bt:getSize().h) / 2))
         end)

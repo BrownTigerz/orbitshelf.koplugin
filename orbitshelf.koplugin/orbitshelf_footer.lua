@@ -528,7 +528,8 @@ local SAYINGS = {
     "The shelf is full. The evening is free.",
 }
 
--- Optional: add your own to koreader/settings/orbitshelf-quotes.txt, one per
+-- Optional: add your own to koreader/settings/orbitshelf/quotes.txt (2.2.17; before:
+-- settings/orbitshelf-quotes.txt, moved over once), one per
 -- line, as `quote` or `quote | author`. Re-read when the file changes.
 local _user_quotes = { mtime = nil, list = {} }
 local function userQuotes()
@@ -536,7 +537,7 @@ local function userQuotes()
     if not ok or type(DataStorage) ~= "table" or type(DataStorage.getSettingsDir) ~= "function" then
         return _user_quotes.list
     end
-    local path = DataStorage:getSettingsDir() .. "/orbitshelf-quotes.txt"
+    local path = O.dataFile("quotes.txt", DataStorage:getSettingsDir() .. "/orbitshelf-quotes.txt")
     local attr = lfs.attributes(path)
     local mtime = attr and attr.modification or false
     if mtime == _user_quotes.mtime then return _user_quotes.list end

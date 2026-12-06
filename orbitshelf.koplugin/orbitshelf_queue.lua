@@ -25,7 +25,7 @@ local by_id -- id -> download entry (covers and menus ask this)
 
 local function load()
     if q then return q end
-    local saved = G_reader_settings and G_reader_settings:readSetting(KEY)
+    local saved = O.kept:readSetting(KEY)
     q = { downloads = {}, status = {} }
     if type(saved) == "table" then
         for _i, e in ipairs(type(saved.downloads) == "table" and saved.downloads or {}) do
@@ -55,12 +55,11 @@ local function save()
         out.status[tostring(id)] = { status = e.status, label = e.label, title = e.title, t = e.t, prev = e.prev }
     end
     if #out.downloads == 0 and next(out.status) == nil then
-        G_reader_settings:delSetting(KEY)
+        O.kept:delSetting(KEY)
     else
-        G_reader_settings:saveSetting(KEY, out)
+        O.kept:saveSetting(KEY, out)
     end
-    -- written now: queueing is a tap, and a reset shouldn't lose it
-    if G_reader_settings.flush then pcall(G_reader_settings.flush, G_reader_settings) end
+    -- (written now: queueing is a tap, and a reset shouldn't lose it; state.lua is written at once)
 end
 
 local function redraw()

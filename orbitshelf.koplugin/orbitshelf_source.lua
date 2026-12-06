@@ -279,7 +279,7 @@ local function fetchBoCollections()
         local id = type(e) == "table" and tonumber(e.id) or nil
         if id then out[#out + 1] = { id = id, title = e.title or e.name or tostring(id) } end
     end
-    if #out > 0 and G_reader_settings then G_reader_settings:saveSetting(COLLS_KEY, out) end
+    if #out > 0 and G_reader_settings then O.kept:saveSetting(COLLS_KEY, out) end
     return out
 end
 
@@ -295,7 +295,7 @@ local function listCollections()
         end
     end
     if isWifiOn() then add(fetchBoCollections()) end
-    add(G_reader_settings and G_reader_settings:readSetting(COLLS_KEY))
+    add(O.kept:readSetting(COLLS_KEY))
     local okP, side = pcall(function() return package.loaded["simpleui_sidepanel_bo"] end)
     if okP and type(side) == "table" and type(side.collections) == "function" then
         local okC, colls = pcall(side.collections)
@@ -331,13 +331,15 @@ local function listSection(section, save_key)
                 local id = type(e) == "table" and tonumber(e.id) or nil
                 if id then got[#got + 1] = { id = id, title = e.title or e.name or tostring(id) } end
             end
-            if #got > 0 and G_reader_settings then G_reader_settings:saveSetting(save_key, got) end
+            if #got > 0 then
+                if section == "libraries" then O.Libs.setNames(got) else O.kept:saveSetting(save_key, got) end
+            end
             add(got)
         elseif not ok then
             logger.warn(TAG, section .. " fetch failed -", tostring(body))
         end
     end
-    add(G_reader_settings and G_reader_settings:readSetting(save_key))
+    add(O.kept:readSetting(save_key))
     table.sort(out, function(a, b) return tostring(a.title):lower() < tostring(b.title):lower() end)
     return out
 end
@@ -974,7 +976,7 @@ local function applyAutoRewrite()
 
     if cfg.auto_rewrite_stock and cfg.use_bookorbit and O.boActive() then
         -- Save originals once
-        if not G_reader_settings:readSetting(ORIG_TABS_KEY) then
+        if not O.kept:readSetting(ORIG_TABS_KEY) then
             local orig = {}
             for i, tab in ipairs(tabs) do
                 if type(tab) == "table" and tab.id and STOCK_REWRITE[tab.id] then
@@ -984,7 +986,7 @@ local function applyAutoRewrite()
                     }
                 end
             end
-            G_reader_settings:saveSetting(ORIG_TABS_KEY, orig)
+            O.kept:saveSetting(ORIG_TABS_KEY, orig)
         end
         local changed = false
         for _i, tab in ipairs(tabs) do
@@ -1002,7 +1004,7 @@ local function applyAutoRewrite()
             logger.info(TAG, "auto-rewrite: stock chips -> BookOrbit")
         end
     else
-        local orig = G_reader_settings:readSetting(ORIG_TABS_KEY)
+        local orig = O.kept:readSetting(ORIG_TABS_KEY)
         if type(orig) == "table" then
             local changed = false
             for _i, tab in ipairs(tabs) do
@@ -1016,7 +1018,7 @@ local function applyAutoRewrite()
                 Store.save(TabModel.STORAGE_KEY or "tabs", tabs)
                 logger.info(TAG, "auto-rewrite: restored stock chip sources")
             end
-            G_reader_settings:delSetting(ORIG_TABS_KEY)
+            O.kept:delSetting(ORIG_TABS_KEY)
         end
     end
 end

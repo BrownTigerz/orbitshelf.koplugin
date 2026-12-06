@@ -168,12 +168,9 @@ local function syncBookOrbit()
             finish(_("Sync could not start"), true)
         end
     end
-    local okN, NetworkMgr = pcall(require, "ui/network/manager")
-    if okN and NetworkMgr.runWhenConnected then
-        NetworkMgr:runWhenConnected(run)
-    else
-        run()
-    end
+    -- 2.2.17: waits for the network to answer when Wi-Fi had to come on (TK: a download
+    -- started offline woke Wi-Fi, then failed)
+    O.runWhenOnline(run)
 end
 
 -- A small round icon button (KOReader's symbols font), white with a thin border like

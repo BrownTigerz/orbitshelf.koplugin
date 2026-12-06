@@ -247,12 +247,8 @@ end
 local function start(list, label, opts)
     job = { list = list, i = 0, ok = 0, skipped = 0, failed = {}, label = label, gen = 1, got = {},
         save_stats = opts and opts.save_stats or nil }
-    local okN, NetworkMgr = pcall(require, "ui/network/manager")
-    if okN and NetworkMgr.runWhenConnected then
-        NetworkMgr:runWhenConnected(nextBook)
-    else
-        nextBook()
-    end
+    -- 2.2.17: waits for the network to answer when Wi-Fi had to come on
+    O.runWhenOnline(nextBook)
 end
 
 -- 2.2.6: for the group lists (orbitshelf_bulkpick.lua)
@@ -312,12 +308,7 @@ function Bulk.offerResume()
         ok_callback = function()
             if job ~= j then return end
             j.asking, j.paused = nil, false
-            local okN, NetworkMgr = pcall(require, "ui/network/manager")
-            if okN and NetworkMgr.runWhenConnected then
-                NetworkMgr:runWhenConnected(nextBook)
-            else
-                nextBook()
-            end
+            O.runWhenOnline(nextBook)
         end,
         cancel_callback = function()
             if job ~= j then return end

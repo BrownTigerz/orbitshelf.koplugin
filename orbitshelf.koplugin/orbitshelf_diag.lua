@@ -23,8 +23,10 @@ local logger = require("logger")
 local WINDOW_MIN = 30
 local WINDOW_S = WINDOW_MIN * 60
 local EXPIRE_S = 3 * 24 * 3600
-local STATE = DataStorage:getDataDir() .. "/orbitshelf-plugin-diagnostics.state"
 local O = require("orbitshelf_core")
+-- 2.2.17: settings/orbitshelf/logs/ (the lines themselves go to crash.log)
+O.dataSubDir("logs")
+local STATE = O.dataFile("logs/diagnostics.state", DataStorage:getDataDir() .. "/orbitshelf-plugin-diagnostics.state")
 local DIAG_VERSION = O.VERSION
 -- lines go to crash.log through KOReader's logger, with this tag
 local DIAG_TAG = "orbitshelf " .. tostring(O.VERSION) .. " diag:"
@@ -240,6 +242,16 @@ local function speedSummary(hints)
             slow = true
         end
     end
+    -- 2.2.17: OrbitShelf's own saves (settings, state, lists, genres, offline details, stats,
+    -- lookups, history): one slow on average is worth a look
+    for i = 1, #speed_order do
+        local label = speed_order[i]
+        local b = speed[label]
+        if label:sub(1, 5) == "save:" and b.n > 0 and b.ms / b.n >= 100 then
+            hints[#hints + 1] = string.format("%s is slow (avg %s ms, slowest %.0f ms, %d times): the file may be big, or the storage busy", label, avg(b), b.max, b.n)
+            slow = true
+        end
+    end
     write(slow and "cache verdict: see the hints below" or "cache verdict: not needed, everything timed is fast enough")
 end
 
@@ -259,7 +271,7 @@ summary = function(why)
         stats.hero_hold, stats.hero_pills, stats.menu_close_only, stats.close_direct, stats.close_x_built, stats.errors))
     write(string.format("footer critter: %d builds | page %d, witty %d, picks %d, sayings %d",
         stats.critter_builds, stats.critter.page, stats.critter.witty, stats.critter.recs, stats.critter.quotes))
-    write(string.format("Lua memory: %.0f KB (was %.0f KB at start)", mem_kb(), stats.mem_start))
+    write(string.format("Lua memory: %.0f KB (was %.0f KB at start, highest seen %.0f KB)", mem_kb(), stats.mem_start, math.max(stats.mem_peak or 0, mem_kb())))
 
     local hints = {}
     speedSummary(hints)
@@ -326,7 +338,7 @@ local function snapshot(why)
         local TM = package.loaded.tweaks_mods
         local entry = type(TM) == "table" and type(TM.entries) == "table" and TM.entries.orbitshelf_tweaks
         local lists = 0
-        -- the saved lists (koreader/orbitshelf-lists.lua since 1.2.17)
+        -- the saved lists (settings/orbitshelf/lists/ since 2.2.17)
         for _k in pairs(O.page_cache or {}) do lists = lists + 1 end
         log("settings menu: Add-ons entry=%s (Add-ons patch active=%s) | Tools menu=%s | saved BookOrbit lists=%d",
             q(entry and true or false), q(type(TM) == "table" and TM.active and true or false),
@@ -345,6 +357,81 @@ local function snapshot(why)
             end
         end
         log("cover cache: %d jpg files, %.1f MB in cache/bookorbit/", n, bytes / 1048576)
+    end)
+    -- 2.2.17: what OrbitShelf holds in memory (Lua memory is KOReader's whole Lua side)
+    pcall(function()
+        -- (next() walks: no loop variables left unused)
+        local function each(t, fn)
+            local k, v = next(t or {})
+            while k ~= nil do fn(v) k, v = next(t, k) end
+        end
+        local lists, items = 0, 0
+        each(O.page_cache, function(v)
+            lists = lists + 1
+            items = items + (type(v) == "table" and type(v.items) == "table" and #v.items or 0)
+        end)
+        local function n(t) local c = 0 each(t, function() c = c + 1 end) return c end
+        local off, desc = 0, 0
+        if O.Offline and O.Offline.store then
+            each(O.Offline.store, function(e) off = off + 1 desc = desc + (type(e.d) == "string" and #e.d or 0) end)
+        end
+        log("memory: Lua %.0f KB | saved lists %d (%d book records) | genres %d | offline details %d (descriptions %d KB) | library map %d",
+            mem_kb(), lists, items, n(O.Genres and O.Genres.store), off, math.floor(desc / 1024), n(O.Libs and O.Libs.where))
+    end)
+    -- 2.2.17: KOReader's settings file (written whole on every save) and OrbitShelf's folder
+    pcall(function()
+        local sdir = DataStorage:getSettingsDir()
+        local function folder(dir)
+            local n, bytes = 0, 0
+            if lfs.attributes(dir, "mode") ~= "directory" then return n, bytes end
+            for name in lfs.dir(dir) do
+                if name ~= "." and name ~= ".." then
+                    local path = dir .. "/" .. name
+                    if lfs.attributes(path, "mode") == "directory" then
+                        local n2, b2 = folder(path)
+                        n, bytes = n + n2, bytes + b2
+                    else
+                        n, bytes = n + 1, bytes + (lfs.attributes(path, "size") or 0)
+                    end
+                end
+            end
+            return n, bytes
+        end
+        local reader = lfs.attributes(DataStorage:getDataDir() .. "/settings.reader.lua", "size") or 0
+        -- 2.2.17 (TK): what fills KOReader's settings file, by name and rough size only
+        -- (never the values: logins and keys live in there)
+        pcall(function()
+            local data = G_reader_settings and G_reader_settings.data
+            if type(data) ~= "table" then return end
+            local seen = {}
+            local function size(v, depth)
+                local t = type(v)
+                if t == "string" then return #v + 4 end
+                if t ~= "table" then return 8 end
+                if seen[v] or depth > 12 then return 0 end
+                seen[v] = true
+                local n, k, x = 4, next(v)
+                while k ~= nil do
+                    n = n + size(k, depth + 1) + size(x, depth + 1) + 6
+                    k, x = next(v, k)
+                end
+                return n
+            end
+            local list = {}
+            local k, v = next(data)
+            while k ~= nil do
+                list[#list + 1] = { name = tostring(k), n = size(v, 0) }
+                k, v = next(data, k)
+            end
+            table.sort(list, function(x, y) return x.n > y.n end)
+            local parts = {}
+            for i = 1, math.min(10, #list) do
+                parts[#parts + 1] = string.format("%s %d KB", list[i].name, math.floor(list[i].n / 1024 + 0.5))
+            end
+            log("settings.reader.lua biggest (%d entries): %s", #list, table.concat(parts, " · "))
+        end)
+        local n, bytes = folder(sdir .. "/orbitshelf")
+        log("settings.reader.lua: %d KB | settings/orbitshelf/: %d files, %d KB", math.floor(reader / 1024), n, math.floor(bytes / 1024))
     end)
 end
 
@@ -947,8 +1034,10 @@ local function schedulePulse()
     local UIManager = require("ui/uimanager")
     local function pulse()
         if not on() then return end
+        local m = mem_kb()
+        if m > (stats.mem_peak or 0) then stats.mem_peak = m end
         log("perf: mem=%.0f KB list_cache=%d list_net=%d cover_batches=%d",
-            mem_kb(), stats.list_cache.n, stats.list_net.n, stats.cover_fetch.n)
+            m, stats.list_cache.n, stats.list_net.n, stats.cover_fetch.n)
         UIManager:scheduleIn(60, pulse)
     end
     UIManager:scheduleIn(60, pulse)

@@ -93,13 +93,20 @@ local function docSettings(path)
     return ok and ds or nil
 end
 
+-- 2.2.17: the scans live in settings/orbitshelf/glimpse/ (moved from cache/bookorbit/glimpse once)
+local glimpse_dir
 local function cacheFile(path)
     local okD, DS = pcall(require, "datastorage")
     if not okD then return nil end
-    local dir = DS:getDataDir() .. "/cache/bookorbit"
-    O.lfs.mkdir(dir)
-    dir = dir .. "/glimpse"
-    O.lfs.mkdir(dir)
+    if not glimpse_dir then
+        local dir = O.dataDir() .. "/glimpse"
+        local old = DS:getDataDir() .. "/cache/bookorbit/glimpse"
+        if O.lfs.attributes(dir, "mode") ~= "directory" then
+            if not (O.lfs.attributes(old, "mode") == "directory" and os.rename(old, dir)) then O.lfs.mkdir(dir) end
+        end
+        glimpse_dir = dir
+    end
+    local dir = glimpse_dir
     local okM, md5 = pcall(function() return require("ffi/sha2").md5(path) end)
     return dir .. "/" .. (okM and md5 or path:gsub("[^%w]", "_")) .. ".lua"
 end
