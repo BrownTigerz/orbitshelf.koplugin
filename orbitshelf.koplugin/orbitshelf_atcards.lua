@@ -252,6 +252,191 @@ CALC.pace = function(A, N)
     return p
 end
 
+-- 2.2.18 (TK, m84b): Reading DNA, you as a reader from this Kobo's statistics: five traits
+-- from one end to the other (0..1), each with its plain number, and a name from the strongest
+local function dnaOf(A, N, from_t, to_t)
+    from_t, to_t = from_t or 0, to_t or math.huge
+    -- days in the window
+    local days, secs, pages, t0, t1 = 0, 0, 0, nil, nil
+    for i = 1, #(N.list or {}) do
+        local dd = N.list[i]
+        if dd.t >= from_t and dd.t < to_t and dd.secs > 0 then
+            days, secs, pages = days + 1, secs + dd.secs, pages + (dd.pages or 0)
+            t0, t1 = math.min(t0 or dd.t, dd.t), math.max(t1 or dd.t, dd.t)
+        end
+    end
+    if days < 3 or secs < 3600 then return nil end
+    local span = math.max(1, math.floor((midnight(t1) - midnight(t0) + 3600) / 86400) + 1)
+    local out = {}
+    -- Length: the books you finished, by pages
+    -- test 45 (m127): the printed page count where BookOrbit knows it (a Kobo's pages
+    -- depend on the font size), else the book's own pages
+    local fl, fn, fprint = 0, 0, 0
+    for i = 1, #(A.finished or {}) do
+        local b = A.books[A.finished[i].book]
+        local key = b and type(b.title) == "string" and (b.title:lower():gsub("%s*[:%(].*$", ""):gsub("^%s+", ""))
+        local pp = key and A.printed_by and A.printed_by[key]
+        local pg = pp or (b and b.pages) or 0
+        if pg > 0 and A.finished[i].t >= from_t and A.finished[i].t < to_t then
+            fl, fn = fl + pg, fn + 1
+            if pp then fprint = fprint + 1 end
+        end
+    end
+    if fn >= 1 then
+        local avg = fl / fn
+        out.length = { v = math.max(0, math.min(1, (avg - 150) / 450)),
+            note = fprint * 2 >= fn and T(_("avg %1 printed pages"), math.floor(avg + 0.5)) or T(_("avg %1 pages"), math.floor(avg + 0.5)) }
+    end
+    -- Variety: how many authors for how many books
+    local au, nbk = {}, 0
+    for i = 1, #(A.books or {}) do
+        local b = A.books[i]
+        if (b.secs or 0) >= 1800 and (b.last or 0) >= from_t and (b.from or 0) < to_t then
+            nbk = nbk + 1
+            if b.author then au[b.author:lower()] = true end
+        end
+    end
+    local na = 0
+    for _k in pairs(au) do na = na + 1 end
+    -- test 45 (m127): too few books say nothing about variety: it waits for 8
+    if nbk >= 8 then
+        out.variety = { v = math.max(0, math.min(1, (na - 1) / (nbk - 1))), note = na == 1 and T(_("1 author in %1 books"), nbk) or T(_("%1 authors in %2 books"), na, nbk) }
+    elseif nbk >= 1 then
+        out.variety = { v = 0, wait = true, note = T(_("after 8 books (%1 so far)"), nbk) }
+    end
+    -- Rhythm: the share of days you read
+    local share = days / span
+    out.rhythm = { v = math.min(1, share), note = T(_("read %1% of days"), math.floor(share * 100 + 0.5)) }
+    -- Time: when you read, morning to night
+    if not to_t or to_t == math.huge then
+        local w, tot, by = 0, 0, { 0, 0, 0, 0 }
+        for h = 0, 23 do
+            local v = A.hours and A.hours[h] or 0
+            local k = (h >= 5 and h <= 11) and 1 or (h >= 12 and h <= 16) and 2 or (h >= 17 and h <= 20) and 3 or 4
+            by[k] = by[k] + v
+            w, tot = w + v * (k - 1) / 3, tot + v
+        end
+        if tot > 0 then
+            local top = 1
+            for k = 2, 4 do if by[k] > by[top] then top = k end end
+            local MOST = { _("mornings most"), _("afternoons most"), _("evenings most"), _("nights most") }
+            -- test 45 (m127): the four parts of the day as a share bar (a dot between morning
+            -- and night said little)
+            out.time = { v = w / tot, note = MOST[top], shares = { by[1] / tot, by[2] / tot, by[3] / tot, by[4] / tot } }
+        end
+    end
+    -- Speed: pages an hour, 15 to 80
+    local pph = pages * 3600 / secs
+    out.speed = { v = math.max(0, math.min(1, (pph - 15) / 65)), note = T(_("%1 pages an hour"), math.floor(pph + 0.5)), pph = pph }
+    out.books = nbk
+    out.since = t0
+    return out
+end
+CALC.dna = function(A, N)
+    if A.src ~= "kobo" then return nil end
+    local D = dnaOf(A, N)
+    if not D or not D.speed then return nil end
+    D.list = {}
+    local TR = {
+        { "length", _("Length"), _("Short"), _("Long"), _("A Short-Book Reader"), _("A Long-Book Reader"), "blue" },
+        { "variety", _("Variety"), _("Loyal"), _("Eclectic"), _("A Loyal Reader"), _("An Eclectic Reader"), "green" },
+        { "rhythm", _("Rhythm"), _("Bursts"), _("Steady"), _("A Reader In Bursts"), _("A Steady Reader"), "gold" },
+        { "time", _("Time"), _("Morning"), _("Night"), _("A Morning Reader"), _("A Night Reader"), "purple" },
+        { "speed", _("Speed"), _("Savour"), _("Speedy"), _("A Savouring Reader"), _("A Speedy Reader"), "red" },
+    }
+    local best, bd = nil, -1
+    for i = 1, #TR do
+        local tr = D[TR[i][1]]
+        if tr then
+            D.list[#D.list + 1] = { id = TR[i][1], name = TR[i][2], lo = TR[i][3], hi = TR[i][4], v = tr.v, note = tr.note, k = TR[i][7] }
+            local dist = math.abs(tr.v - 0.5)
+            -- the middle of Time (afternoons, evenings) names nobody
+            -- (and Variety only names you once there are 8 books or more)
+            if dist > bd and not tr.wait and not (TR[i][1] == "time" and dist < 0.3) and not (TR[i][1] == "variety" and (D.books or 0) < 8) then
+                best, bd = TR[i], dist
+            end
+        end
+    end
+    D.name = best and (D[best[1]].v >= 0.5 and best[6] or best[5]) or _("A Reader")
+    -- what changed: the last 30 days against everything before
+    local now = midnight(os.time())
+    local before, recent = dnaOf(A, N, 0, now - 29 * 86400), dnaOf(A, N, now - 29 * 86400, math.huge)
+    -- test 45 (m127): Speed is you against your usual (all your reading): one pace number each,
+    -- the dot left of the middle when you're slower lately, right when faster
+    if recent and recent.speed and D.speed.pph > 0 then
+        local u, nw = D.speed.pph, recent.speed.pph
+        for _i, it in ipairs(D.list) do
+            if it.id == "speed" then
+                it.v = math.max(0, math.min(1, 0.5 + (nw / u - 1)))
+                it.note = T(_("%1 now · usual %2"), math.floor(nw + 0.5), math.floor(u + 0.5))
+                it.lo, it.hi = _("Slower"), _("Faster")
+            end
+        end
+    end
+    if before and recent and before.speed and recent.speed then
+        local a, b = D.speed.pph, recent.speed.pph
+        if math.abs(b - a) >= 0.1 * a then
+            D.change = b > a and T(_("Faster lately: %1 pages an hour, your usual %2"), math.floor(b + 0.5), math.floor(a + 0.5))
+                or T(_("Slower lately: %1 pages an hour, your usual %2"), math.floor(b + 0.5), math.floor(a + 0.5))
+        end
+        local ra, rb = before.rhythm.v, recent.rhythm.v
+        if not D.change and math.abs(rb - ra) >= 0.15 then
+            D.change = rb > ra and T(_("Steadier lately: %1% of days → %2%"), math.floor(ra * 100 + 0.5), math.floor(rb * 100 + 0.5))
+                or T(_("Fewer days lately: %1% of days → %2%"), math.floor(ra * 100 + 0.5), math.floor(rb * 100 + 0.5))
+        end
+    end
+    return D
+end
+-- each trait as a strand (the Read Print look): hairlines to the marker, faint after it
+-- test 43 (TK, m117): each trait once: its name, a plain track from one end to the other filled to
+-- your dot (tick marks at the fifths), the two ends small above it, the real number on the right.
+-- (It was a made-up spiky pattern, the same for every trait, then each trait again as a bar.)
+local function dnaStrands(bb, x, y, w, h, D, P, wide)
+    local n = #D.list
+    if n == 0 then return end
+    local rh = math.floor(h / n)
+    local lw = wide and px(96) or px(66)
+    local nw = wide and px(200) or px(118)
+    local sx0 = x + lw
+    local sx1 = x + w - nw - px(12)
+    for i, tr in ipairs(D.list) do
+        local ry = y + (i - 1) * rh
+        local l = text(tr.name, wide and 12 or 10, true, INK, lw - px(4))
+        local lo, hi = text(tr.lo, 8, false, SUB), text(tr.hi, 8, false, SUB)
+        local eh = lo:getSize().h
+        local ty = ry + eh + math.floor((rh - eh) / 2)
+        l:paintTo(bb, x, ty - math.floor(l:getSize().h / 2))
+        lo:paintTo(bb, sx0, ty - eh - px(3))
+        hi:paintTo(bb, sx1 - hi:getSize().w, ty - eh - px(3))
+        local k = P[tr.k] or P.blue
+        local th = wide and px(6) or px(5)
+        roundFill(bb, sx0, ty - math.floor(th / 2), sx1 - sx0, th, math.floor(th / 2), P.track or P.cell)
+        for q = 1, 4 do
+            fill(bb, sx0 + math.floor((sx1 - sx0) * q / 5), ty - th, 1, 2 * th, P.cell or P.track)
+        end
+        local src = D[tr.id]
+        if type(src) == "table" and type(src.shares) == "table" then
+            -- test 45 (m127): Time as four parts (morning, afternoon, evening, night) by share
+            local TOD = { P.gold, P.green, P.blue, P.purple }
+            local a = sx0
+            for q = 1, 4 do
+                local e = q == 4 and sx1 or (a + math.floor((sx1 - sx0) * (src.shares[q] or 0)))
+                if e - a > px(2) then roundFill(bb, a, ty - math.floor(th / 2), e - a - px(1), th, math.floor(th / 2), TOD[q] or k) end
+                a = e
+            end
+        elseif not (type(src) == "table" and src.wait) then
+            local mx = sx0 + math.floor((sx1 - sx0) * math.max(0, math.min(1, tr.v)))
+            if mx > sx0 then roundFill(bb, sx0, ty - math.floor(th / 2), mx - sx0, th, math.floor(th / 2), k) end
+            disc(bb, mx, ty, wide and px(8) or px(6), P.paper or P.cell)
+            disc(bb, mx, ty, wide and px(6) or px(5), k)
+        end
+        if tr.note then
+            local nt = text(tr.note, wide and 11 or 9, wide, INK, nw)
+            nt:paintTo(bb, x + w - nt:getSize().w, ty - math.floor(nt:getSize().h / 2))
+        end
+    end
+end
+
 CALC.sits = function(A)
     local s = A.sits
     if type(s) ~= "table" or (s.n or 0) == 0 then return nil end
@@ -287,6 +472,97 @@ CALC.finish = function(A, N)
     f.stop = median(f.stops)
     table.sort(f.half, function(a, c) return (a.t or 0) > (c.t or 0) end)
     return f
+end
+
+-- ---- 2.2.18 (TK, m87b): your average book, finishing rate, length sweet spot, when you read best ----
+local function finishedKobo(A, N)
+    local out = {}
+    for i = 1, #A.books do
+        local b = A.books[i]
+        local t = N.fin and N.fin[i]
+        if t and b.from and (b.secs or 0) >= 1800 and t >= b.from then
+            out[#out + 1] = { i = i, pages = (b.pages or 0) > 0 and b.pages or nil, secs = b.secs, days = daysFrom(b.from, t) }
+        end
+    end
+    return out
+end
+
+CALC.avgbook = function(A, N)
+    if A.src ~= "kobo" then return nil end
+    local list = finishedKobo(A, N)
+    if #list < 3 then return nil end
+    local ps, ss, ds = {}, {}, {}
+    for i = 1, #list do
+        if list[i].pages then ps[#ps + 1] = list[i].pages end
+        ss[#ss + 1] = list[i].secs
+        ds[#ds + 1] = list[i].days
+    end
+    local function avg(v) local t = 0 for k = 1, #v do t = t + v[k] end return #v > 0 and t / #v or nil end
+    table.sort(ps) table.sort(ds)
+    return { n = #list, pages = avg(ps), p_lo = ps[1], p_hi = ps[#ps], secs = avg(ss), days = median(ds), d_lo = ds[1], d_hi = ds[#ds] }
+end
+
+CALC.finrate = function(A, N)
+    if A.src ~= "kobo" then return nil end
+    local old = os.time() - 30 * 86400
+    local fin, aside = 0, {}
+    for i = 1, #A.books do
+        local b = A.books[i]
+        if (b.secs or 0) >= 3600 or (N.fin and N.fin[i]) then
+            if N.fin and N.fin[i] then fin = fin + 1
+            elseif (b.last or 0) < old and (b.pages or 0) > 0 then aside[#aside + 1] = math.min(0.99, (b.read_pages or 0) / b.pages) end
+        end
+    end
+    if fin + #aside < 3 then return nil end
+    table.sort(aside)
+    return { fin = fin, aside = aside, n = fin + #aside }
+end
+
+local SWEET = { { 0, 249 }, { 250, 349 }, { 350, 449 }, { 450, math.huge } }
+CALC.sweetspot = function(A, N)
+    if A.src ~= "kobo" then return nil end
+    local list = finishedKobo(A, N)
+    local by = { {}, {}, {}, {} }
+    local n = 0
+    for i = 1, #list do
+        local p = list[i].pages
+        if p then
+            for k = 1, 4 do if p >= SWEET[k][1] and p <= SWEET[k][2] then by[k][#by[k] + 1] = list[i].days n = n + 1 end end
+        end
+    end
+    if n < 4 then return nil end
+    local rows, best, used = {}, nil, 0
+    for k = 1, 4 do
+        if #by[k] > 0 then
+            used = used + 1
+            rows[k] = { n = #by[k], days = median(by[k]) }
+            if #by[k] >= 2 and (not best or rows[k].days < rows[best].days) then best = k end
+        end
+    end
+    if used < 2 or not best then return nil end
+    return { rows = rows, best = best }
+end
+
+CALC.besttime = function(A)
+    if A.src ~= "kobo" or type(A.hpages) ~= "table" then return nil end
+    local parts = { { 5, 11 }, { 12, 16 }, { 17, 20 }, { 21, 28 } }
+    local out, best, most = {}, nil, nil
+    for k = 1, 4 do
+        local sx, pg = 0, 0
+        for h = parts[k][1], parts[k][2] do sx, pg = sx + (A.hours[h % 24] or 0), pg + (A.hpages[h % 24] or 0) end
+        if sx >= 3600 then
+            out[k] = { pph = pg * 3600 / sx, secs = sx }
+            if not best or out[k].pph > out[best].pph then best = k end
+            if not most or out[k].secs > out[most].secs then most = k end
+        end
+    end
+    if not best then return nil end
+    local n = 0
+    for k = 1, 4 do if out[k] then n = n + 1 end end
+    if n < 2 then return nil end
+    local slow
+    for k = 1, 4 do if out[k] and (not slow or out[k].pph < out[slow].pph) then slow = k end end
+    return { parts = out, best = best, most = most, slow = slow }
 end
 
 CALC.ttf = function(A)
@@ -333,21 +609,33 @@ end
 CALC.series = function(A, N)
     if O.boActive and not O.boActive() then return nil end
     local recs, all = {}, {}
-    local ck, entry = next(O.page_cache or {})
-    while ck do
-        local items = type(entry) == "table" and type(entry.items) == "table" and entry.items or {}
-        for i = 1, #items do
-            local r = items[i]
-            if type(r) == "table" and type(r.series) == "string" and r.series ~= "" and r.title then
-                recs[key(r.title)] = r
-                local sk = r.series:lower()
-                all[sk] = all[sk] or {}
-                local n = tonumber(r.series_index)
-                if n then all[sk][n] = all[sk][n] or r end
+    -- 2.2.18 test 29: from every saved list's catalog (lists on disk aren't read whole);
+    -- only the series of books in your stats are kept
+    local want = {}
+    for i = 1, #A.books do want[key(A.books[i].title)] = true end
+    local lines = {}
+    if O.Lists then
+        O.Lists.lines(function(b)
+            if b.series ~= nil and b.series ~= "" and b.title then
+                local r = { title = b.title, series = b.series, series_index = b.series_index }
+                local k = key(b.title)
+                if want[k] then recs[k] = r end
+                lines[#lines + 1] = r
             end
-        end
-        ck, entry = next(O.page_cache, ck)
+        end)
     end
+    local keep_series = {}
+    for _k, r in pairs(recs) do keep_series[r.series:lower()] = true end
+    for i = 1, #lines do
+        local r = lines[i]
+        local sk = r.series:lower()
+        if keep_series[sk] then
+            all[sk] = all[sk] or {}
+            local n = tonumber(r.series_index)
+            if n then all[sk][n] = all[sk][n] or r end
+        end
+    end
+    lines = nil
     local by, list = {}, {}
     for i = 1, #A.books do
         local r = recs[key(A.books[i].title)]
@@ -705,14 +993,18 @@ local function laid(c, def, spec, w)
     local h = tp + title_h + body + tp
     local P = c.P
     local function build(hh)
-        return c.tile(w, hh, def.title, P[def.k] or P.blue, function()
+        return c.tile(w, hh, (not AllTime._notitle) and def.title or nil, P[def.k] or P.blue, function()
                 if def.id == "streaks" then streak_off = 0 end
                 c.nav.card(def.id, def.name)
             end,
             function(bb, x, y, ww, hb)
                 local yy = y
+                local bottom = y + hb
+                -- test 43 (TK's audit: Where & When's last line was drawn below the card): a line that
+                -- doesn't fit is left off
                 for i = 1, #parts do
                     local t = parts[i][1]
+                    if yy + t:getSize().h > bottom then break end
                     t:paintTo(bb, x, yy)
                     yy = yy + t:getSize().h + (i == 1 and spec.big and px(2) or 0)
                 end
@@ -726,7 +1018,10 @@ local function laid(c, def, spec, w)
                         r[3]:paintTo(bb, cx, cy + r[1]:getSize().h + r[2]:getSize().h)
                     end
                     yy = yy + colsW.h
-                    for i = 1, #after do after[i]:paintTo(bb, x, yy) yy = yy + after[i]:getSize().h end
+                    for i = 1, #after do
+                        if yy + after[i]:getSize().h > bottom then break end
+                        after[i]:paintTo(bb, x, yy) yy = yy + after[i]:getSize().h
+                    end
                 end
                 if spec.draw then
                     if side then
@@ -736,7 +1031,7 @@ local function laid(c, def, spec, w)
                         spec.draw(bb, x, yy + px(8), ww, math.min(dh, y + hb - yy - px(8)))
                     end
                 end
-            end)
+            end, nil, def.ic) -- 2.2.18: Look › Tile Icons
     end
     return h, build
 end
@@ -756,7 +1051,7 @@ local function prog(P, frac, k, label)
     end
 end
 
-card{ id = "records", name = _("Records"), title = _("RECORDS"), k = "gold", size = "full", est = { 150, 200 },
+card{ id = "records", ic = "trophy", name = _("Records"), title = _("RECORDS"), k = "gold", size = "full", est = { 150, 200 },
     help = _("Longest sitting, biggest day and week, fastest and longest book"),
     spec = function(c, M)
         local r = M.records
@@ -769,7 +1064,7 @@ card{ id = "records", name = _("Records"), title = _("RECORDS"), k = "gold", siz
         return { cols = cols, subs = { _("tap for the top sittings, days and weeks") } }
     end }
 
-card{ id = "milestones", name = _("Milestones"), title = _("MILESTONES"), k = "gold", size = "half", est = { 150, 170 },
+card{ id = "milestones", ic = "flag", name = _("Milestones"), title = _("MILESTONES"), k = "gold", size = "half", est = { 150, 170 },
     help = _("Pages as books of War and Peace, and the next round number"),
     spec = function(c, M)
         local m = M.milestones
@@ -785,13 +1080,27 @@ card{ id = "milestones", name = _("Milestones"), title = _("MILESTONES"), k = "g
             big = T(_("%1 hours"), fmtN(m.hours))
             nx, cur, unit = m.next.hours, m.hours, _("hours")
         end
-        if nx.to then subs[#subs + 1] = T(_("%1 %2 to %3"), fmtN(nx.to - cur), unit, fmtN(nx.to)) end
-        local frac = nx.to and (cur - nx.from) / math.max(1, nx.to - nx.from) or 1
+        -- test 43 (TK's audit: "46% of the way" was since the last milestone): from zero
+        local frac = nx.to and cur / math.max(1, nx.to) or 1
+        -- test 45 (m127): the next one and how far along, on one line
+        if nx.to then subs[#subs + 1] = T(_("%1 %2 to %3 · %4"), fmtN(nx.to - cur), unit, fmtN(nx.to), pctOf(frac)) end
         return { big = big, subs = subs, dh = px(34), side = 0.4,
-            draw = nx.to and prog(c.P, frac, c.P.gold, T(_("%1 of the way"), pctOf(frac))) or nil }
+            draw = nx.to and prog(c.P, frac, c.P.gold, T(_("%1 of %2"), pctOf(frac), fmtN(nx.to))) or nil }
     end }
 
-card{ id = "streaks", name = _("Streaks"), title = _("STREAKS"), k = "red", size = "half", est = { 170, 200 },
+card{ id = "dna", ic = "dna", name = _("Reading DNA"), title = _("READING DNA"), k = "purple", size = "full", est = { 260, 300 },
+    help = _("You as a reader: length, variety, rhythm, time and speed, from this Kobo"),
+    spec = function(c, M)
+        local D = M.dna
+        local subs = { T(_("from %1 books on this Kobo"), D.books) }
+        if D.change then subs[#subs + 1] = D.change end
+        local P = c.P
+        return { big = "“" .. D.name .. "”", subs = subs, dh = px(30) * #D.list, draw = function(bb, x, y, w, h)
+            dnaStrands(bb, x, y, w, h, D, P, w > px(500))
+        end }
+    end }
+
+card{ id = "streaks", ic = "today", name = _("Streaks"), title = _("STREAKS"), k = "red", size = "half", est = { 170, 200 },
     help = _("Days in a row: now, your longest, and this month"),
     spec = function(c, M)
         local s = M.streaks
@@ -804,7 +1113,7 @@ card{ id = "streaks", name = _("Streaks"), title = _("STREAKS"), k = "red", size
         end }
     end }
 
-card{ id = "clock", name = _("Reading Clock"), title = _("READING CLOCK"), k = "blue", size = "full", est = { 170, 230 },
+card{ id = "clock", ic = "clock", name = _("Reading Clock"), title = _("READING CLOCK"), k = "blue", size = "full", est = { 170, 230 },
     help = _("When you read: each weekday by the hour"),
     spec = function(c, M)
         local C = M.clock
@@ -813,7 +1122,7 @@ card{ id = "clock", name = _("Reading Clock"), title = _("READING CLOCK"), k = "
             dh = px(110), side = 0.55, draw = function(bb, x, y, w, h) clockGrid(bb, x, y, w, h, C, c.A, c.P, false) end }
     end }
 
-card{ id = "yvy", name = _("Year vs Year"), title = _("YEAR VS YEAR"), k = "green", size = "half", est = { 150, 190 },
+card{ id = "yvy", ic = "range", name = _("Year vs Year"), title = _("YEAR VS YEAR"), k = "green", size = "half", est = { 150, 190 },
     help = _("This year so far against last year by the same day"),
     spec = function(c, M)
         local v = M.yvy
@@ -833,7 +1142,7 @@ card{ id = "yvy", name = _("Year vs Year"), title = _("YEAR VS YEAR"), k = "gree
         end }
     end }
 
-card{ id = "pace", name = _("Pace Trend"), title = _("PACE TREND"), k = "blue", size = "half", est = { 150, 190 },
+card{ id = "pace", ic = "speed", name = _("Pace Trend"), title = _("PACE TREND"), k = "blue", size = "half", est = { 150, 190 },
     help = _("Pages an hour, month by month"),
     spec = function(c, M)
         local p = M.pace
@@ -852,7 +1161,7 @@ card{ id = "pace", name = _("Pace Trend"), title = _("PACE TREND"), k = "blue", 
             end }
     end }
 
-card{ id = "sits", name = _("Sitting Lengths"), title = _("SITTING LENGTHS"), k = "gold", size = "half", est = { 160, 200 },
+card{ id = "sits", ic = "book", name = _("Sitting Lengths"), title = _("SITTING LENGTHS"), k = "gold", size = "half", est = { 160, 200 },
     help = _("Quick dips, medium and long sittings, and your usual one"),
     spec = function(c, M)
         local s = M.sits
@@ -873,7 +1182,7 @@ card{ id = "sits", name = _("Sitting Lengths"), title = _("SITTING LENGTHS"), k 
             end }
     end }
 
-card{ id = "finish", name = _("Finish Rate"), title = _("FINISH RATE"), k = "red", size = "half", est = { 150, 180 },
+card{ id = "finish", ic = "flag", name = _("Finish Rate"), title = _("FINISH RATE"), k = "red", size = "half", est = { 150, 180 },
     help = _("Books started against finished, and where you usually stop"),
     spec = function(c, M)
         local f = M.finish
@@ -884,7 +1193,7 @@ card{ id = "finish", name = _("Finish Rate"), title = _("FINISH RATE"), k = "red
             draw = prog(c.P, f.done / math.max(1, f.started), c.P.red) }
     end }
 
-card{ id = "ttf", name = _("Time to Finish"), title = _("TIME TO FINISH"), k = "green", size = "half", est = { 140, 170 },
+card{ id = "ttf", ic = "fast", name = _("Time to Finish"), title = _("TIME TO FINISH"), k = "green", size = "half", est = { 140, 170 },
     help = _("How many days a book usually takes; the quickest and slowest"),
     spec = function(c, M)
         local t = M.ttf
@@ -894,7 +1203,7 @@ card{ id = "ttf", name = _("Time to Finish"), title = _("TIME TO FINISH"), k = "
         return { big = #t.list >= 3 and T(_("Usually %1"), ago(t.med)) or T(_("%1 timed so far"), nb(#t.list)), subs = subs }
     end }
 
-card{ id = "longshort", name = _("Long vs Short"), title = _("LONG VS SHORT"), k = "purple", size = "half", est = { 140, 170 },
+card{ id = "longshort", ic = "chart", name = _("Long vs Short"), title = _("LONG VS SHORT"), k = "purple", size = "half", est = { 140, 170 },
     help = _("Books of 400+ pages against ones under 250"),
     spec = function(c, M)
         local g = M.longshort
@@ -903,7 +1212,7 @@ card{ id = "longshort", name = _("Long vs Short"), title = _("LONG VS SHORT"), k
         return { big = T(_("Long %1 · short %2"), pc(g.long.fin, g.long.n) .. "%", pc(g.short.fin, g.short.n) .. "%"), subs = subs }
     end }
 
-card{ id = "series", bo = true, name = _("Series"), title = _("SERIES"), k = "teal", size = "half", est = { 140, 170 },
+card{ id = "series", ic = "books", bo = true, name = _("Series"), title = _("SERIES"), k = "teal", size = "half", est = { 140, 170 },
     help = _("Series you've started or finished, and the next one (BookOrbit's library)"),
     spec = function(c, M)
         local s = M.series
@@ -913,7 +1222,7 @@ card{ id = "series", bo = true, name = _("Series"), title = _("SERIES"), k = "te
         return { big = s[1].name, subs = subs }
     end }
 
-card{ id = "comebacks", name = _("Comebacks"), title = _("COMEBACKS"), k = "purple", size = "half", est = { 140, 170 },
+card{ id = "comebacks", ic = "history", name = _("Comebacks"), title = _("COMEBACKS"), k = "purple", size = "half", est = { 140, 170 },
     help = _("Books you came back to after a month or more, and re-reads"),
     spec = function(c, M)
         local cb = M.comebacks
@@ -931,7 +1240,7 @@ card{ id = "comebacks", name = _("Comebacks"), title = _("COMEBACKS"), k = "purp
         return { big = big, subs = subs }
     end }
 
-card{ id = "authors", name = _("Author Loyalty"), title = _("AUTHOR LOYALTY"), k = "gold", size = "half", est = { 150, 190 },
+card{ id = "authors", ic = "xray", name = _("Author Loyalty"), title = _("AUTHOR LOYALTY"), k = "gold", size = "half", est = { 150, 190 },
     help = _("How much of your reading your top 3 authors take; new authors this year (from 8 books on)"),
     spec = function(c, M)
         local a = M.authors
@@ -952,7 +1261,7 @@ card{ id = "authors", name = _("Author Loyalty"), title = _("AUTHOR LOYALTY"), k
             end }
     end }
 
-card{ id = "where", bo = true, name = _("Where You Read"), title = _("WHERE YOU READ"), k = "teal", size = "half", est = { 140, 170 },
+card{ id = "where", ic = "chart", bo = true, name = _("Where You Read"), title = _("WHERE YOU READ"), k = "teal", size = "half", est = { 140, 170 },
     help = _("BookOrbit's sources: this device, the web, other apps"),
     spec = function(c, M)
         local wr = M.where
@@ -965,7 +1274,7 @@ card{ id = "where", bo = true, name = _("Where You Read"), title = _("WHERE YOU 
         return { big = T(_("%1 %2"), wr.list[1].name, pc(wr.list[1].secs, wr.total) .. "%"), subs = subs }
     end }
 
-card{ id = "goal", bo = true, name = _("Goal"), title = _("GOAL"), k = "green", size = "half", est = { 150, 180 },
+card{ id = "goal", ic = "calcheck", bo = true, name = _("Goal"), title = _("GOAL"), k = "green", size = "half", est = { 150, 180 },
     help = _("Your BookOrbit reading goal against your pace"),
     spec = function(c, M)
         local g = M.goal
@@ -983,7 +1292,7 @@ card{ id = "goal", bo = true, name = _("Goal"), title = _("GOAL"), k = "green", 
             end }
     end }
 
-card{ id = "notes", name = _("Notes and Words"), title = _("NOTES AND WORDS"), k = "purple", size = "half", est = { 140, 170 },
+card{ id = "notes", ic = "book", name = _("Notes and Words"), title = _("NOTES AND WORDS"), k = "purple", size = "half", est = { 140, 170 },
     help = _("Highlights, notes and words looked up, and the books with the most"),
     spec = function(c, M)
         local n = M.notes
@@ -996,7 +1305,7 @@ card{ id = "notes", name = _("Notes and Words"), title = _("NOTES AND WORDS"), k
         return { big = table.concat(bits, " · "), subs = subs }
     end }
 
-card{ id = "rm", name = _("ReadMastery"), title = _("READMASTERY"), k = "gold", size = "half", est = { 160, 200 },
+card{ id = "rm", ic = "star", name = _("ReadMastery"), title = _("READMASTERY"), k = "gold", size = "half", est = { 160, 200 },
     help = _("Your level and XP, and achievements month by month"),
     spec = function(c, M)
         local s = M.rm
@@ -1012,10 +1321,81 @@ card{ id = "rm", name = _("ReadMastery"), title = _("READMASTERY"), k = "gold", 
             end }
     end }
 
+-- 2.2.18 (TK, m87b): Your Average Book (on), Finishing Rate, Book-Length Sweet Spot, When You Read Best
+local PARTS_N = { _("Mornings"), _("Afternoons"), _("Evenings"), _("Nights") }
+local PARTS_1 = { _("Morning"), _("Afternoon"), _("Evening"), _("Night") }
+local SWEET_L = { _("under 250 pages"), _("250–350 pages"), _("350–450 pages"), _("450+ pages") }
+
+card{ id = "avgbook", ic = "books", on = true, name = _("Your Average Book"), title = _("YOUR AVERAGE BOOK"), k = "blue", size = "full",
+    est = { 130, 170 }, help = _("The pages, the time and the days a book you finish on this device usually comes to"),
+    spec = function(c, M)
+        local a = M.avgbook
+        local cols = {}
+        if a.pages then cols[#cols + 1] = { _("Pages"), tostring(math.floor(a.pages + 0.5)), T(_("shortest %1 · longest %2"), a.p_lo, a.p_hi) } end
+        cols[#cols + 1] = { _("Time"), durS(a.secs), "" }
+        cols[#cols + 1] = { _("Days to finish"), tostring(a.days), T(_("quickest %1 · slowest %2"), a.d_lo, a.d_hi) }
+        return { cols = cols, subs = { T(_("from the %1 books you finished on this device · days: the middle one"), a.n) } }
+    end }
+
+card{ id = "finrate", ic = "flag", name = _("Finishing Rate"), title = _("FINISHING RATE"), k = "green", size = "half",
+    est = { 140, 170 }, help = _("Of the books you read an hour or more of, how many you finished, and how far the others got"),
+    spec = function(c, M)
+        local f = M.finrate
+        local P = c.P
+        local subs = {}
+        if #f.aside > 0 then
+            local at = {}
+            for i = 1, math.min(3, #f.aside) do at[i] = math.floor(f.aside[i] * 100 + 0.5) .. "%" end
+            subs[1] = T(_("%1 set aside, at %2"), #f.aside, table.concat(at, ", ") .. (#f.aside > 3 and " …" or ""))
+        end
+        subs[#subs + 1] = _("books with an hour or more read on this device")
+        return { big = T(_("%1 of %2 finished"), f.fin, f.n), subs = subs, dh = px(14),
+            draw = prog(P, f.fin / f.n, P.green) }
+    end }
+
+card{ id = "sweetspot", ic = "chart", name = _("Book-Length Sweet Spot"), title = _("BOOK-LENGTH SWEET SPOT"), k = "purple",
+    size = "full", est = { 150, 190 }, help = _("The book length you finish quickest (days a book, the middle one), by length"),
+    spec = function(c, M)
+        local s = M.sweetspot
+        local P = c.P
+        local n = 0
+        for k = 1, 4 do if s.rows[k] then n = n + 1 end end
+        return { big = SWEET_L[s.best], subs = { _("the length you finish quickest") }, dh = px(22) * n, side = 0.55,
+            draw = function(bb, x, y, w)
+                local mx = 1
+                for k = 1, 4 do if s.rows[k] then mx = math.max(mx, s.rows[k].days) end end
+                local ry = y
+                for k = 1, 4 do
+                    local r = s.rows[k]
+                    if r then
+                        text(SWEET_L[k], 10, k == s.best, INK, math.floor(w * 0.38)):paintTo(bb, x, ry + px(2))
+                        local bx, bwm = x + math.floor(w * 0.4), math.floor(w * 0.25)
+                        roundFill(bb, bx, ry + px(5), math.max(px(4), math.floor(bwm * r.days / mx)), px(10), px(4), k == s.best and P.gold or P.purple or P.blue)
+                        text(T(_("%1 a book · %2"), ago(r.days), nb(r.n)), 10, false, SUB, w - (bx - x) - bwm - px(6)):paintTo(bb, bx + bwm + px(6), ry + px(2))
+                        ry = ry + px(22)
+                    end
+                end
+            end }
+    end }
+
+card{ id = "besttime", ic = "sun", name = _("When You Read Best"), title = _("WHEN YOU READ BEST"), k = "teal", size = "full",
+    est = { 140, 180 }, help = _("Your pace (pages an hour) in the morning, afternoon, evening and night"),
+    spec = function(c, M)
+        local b = M.besttime
+        local cols = {}
+        for k = 1, 4 do
+            if b.parts[k] then cols[#cols + 1] = { PARTS_1[k], tostring(math.floor(b.parts[k].pph + 0.5)), _("pages an hour") } end
+        end
+        local sub = b.most == b.best and _("you read most then too") or T(_("you read most: %1"), PARTS_N[b.most])
+        if b.slow ~= b.best then sub = sub .. " · " .. T(_("slowest: %1"), PARTS_N[b.slow]) end
+        return { big = T(_("%1: %2 pages an hour"), PARTS_N[b.best], math.floor(b.parts[b.best].pph + 0.5)), cols = cols, subs = { sub } }
+    end }
+
 -- what each card needs to show (cards without it hide)
-local NEEDS = { records = "records", milestones = "milestones", streaks = "streaks", clock = "clock", yvy = "yvy",
+local NEEDS = { dna = "dna", records = "records", milestones = "milestones", streaks = "streaks", clock = "clock", yvy = "yvy",
     pace = "pace", sits = "sits", finish = "finish", ttf = "ttf", longshort = "longshort", series = "series",
-    comebacks = "comebacks", authors = "authors", where = "where", goal = "goal", notes = "notes", rm = "rm" }
+    comebacks = "comebacks", authors = "authors", where = "where", goal = "goal", notes = "notes", rm = "rm",
+    avgbook = "avgbook", finrate = "finrate", sweetspot = "sweetspot", besttime = "besttime" } -- 2.2.18 (m87b)
 
 -- registered off (2.2.2: what was there before stays as it was); their guessed heights
 -- (half, full) for Edit Cards before they've been drawn
@@ -1025,7 +1405,7 @@ do
     for i = 1, #AllTime.CARDS do have[AllTime.CARDS[i].id] = true end
     for i = 1, #MORE do
         local d = MORE[i]
-        if not have[d.id] then AllTime.CARDS[#AllTime.CARDS + 1] = { id = d.id, name = d.name, on = false, help = d.help, size = d.size, bo = d.bo, k = d.k } end
+        if not have[d.id] then AllTime.CARDS[#AllTime.CARDS + 1] = { id = d.id, name = d.name, on = d.on and true or false, help = d.help, size = d.size, bo = d.bo, k = d.k } end
         EST[d.id] = { half = d.est[2], full = d.est[1] }
     end
 end
@@ -1188,8 +1568,8 @@ BIG.milestones = function(G, M, A, P)
         local nx = m.next[kd[1]]
         local cur = m[kd[1]]
         if nx.to and (kd[1] ~= "pages" or m.pages > 0) then
-            G.row(T(_("%1 %2"), fmtN(nx.to), kd[2]), T(_("%1 to go"), fmtN(nx.to - cur)), kd[3], nil,
-                (cur - nx.from) / math.max(1, nx.to - nx.from))
+            G.row(T(_("%1 %2"), fmtN(nx.to), kd[2]), T(_("%1 to go · %2"), fmtN(math.ceil(nx.to - cur)), pctOf(cur / math.max(1, nx.to))), kd[3], nil,
+                cur / math.max(1, nx.to))
         end
     end
     if #m.reached > 0 then
@@ -1309,6 +1689,17 @@ BIG.yvy = function(G, M, A, P)
     G.line(T(_("green %1 · blue %2"), v.y, v.y - 1))
 end
 
+BIG.dna = function(G, M, A, P)
+    local D = M.dna
+    G.big("“" .. D.name .. "”", 22)
+    G.line(T(_("from %1 books on this Kobo, since %2"), D.books, dayShort(D.since)))
+    if D.change then G.line(D.change .. " " .. _("(last 30 days vs before)"), true) end
+    G.sp(10)
+    G.draw(46 * #D.list, function(bb, x, y, w, h) dnaStrands(bb, x, y, w, h, D, P, true) end)
+    G.sp(8)
+    G.line(_("Length: the books you finished. Variety: authors for books. Rhythm: the days you read. Time: when you read. Speed: pages an hour. The name comes from your strongest trait."))
+end
+
 BIG.pace = function(G, M, A, P)
     local p = M.pace
     G.big(T(_("%1 pages an hour lately"), math.floor(p.recent + 0.5)), 20)
@@ -1359,6 +1750,58 @@ BIG.finish = function(G, M, A, P)
             G.row(short(A.books[h.book].title), T(_("%1% · %2"), math.floor(h.p * 100 + 0.5), h.t and day(h.t) or ""), P.red, h.book, h.p)
         end
     end
+end
+
+-- 2.2.18 (TK, m87b)
+BIG.avgbook = function(G, M, A, P)
+    local a = M.avgbook
+    G.big(T(_("From %1 finished books"), a.n), 20)
+    G.trio({ { _("Pages"), a.pages and tostring(math.floor(a.pages + 0.5)) or "–", a.pages and T(_("%1 – %2"), a.p_lo, a.p_hi) or "", P.blue },
+        { _("Time"), durS(a.secs), _("average"), P.green },
+        { _("Days to finish"), tostring(a.days), T(_("%1 – %2"), a.d_lo, a.d_hi), P.gold } })
+    G.sp(8)
+    G.line(_("Pages and time are averages; days to finish is the middle book (half took longer)."))
+end
+
+BIG.finrate = function(G, M, A, P)
+    local f = M.finrate
+    G.big(T(_("%1 of %2 finished"), f.fin, f.n), 22)
+    G.line(_("books with an hour or more read on this device"))
+    if #f.aside > 0 then
+        G.head(_("SET ASIDE · HOW FAR THEY GOT"), P.red)
+        for i = 1, math.min(10, #f.aside) do G.row(T(_("Book %1"), i), math.floor(f.aside[i] * 100 + 0.5) .. "%", P.red, nil, f.aside[i]) end
+        G.sp(6)
+        G.line(_("Set aside: not finished and not read for 30 days."))
+    end
+end
+
+BIG.sweetspot = function(G, M, A, P)
+    local s = M.sweetspot
+    G.big(SWEET_L[s.best], 22)
+    G.line(_("the length you finish quickest"))
+    G.head(_("DAYS A BOOK, BY LENGTH"), P.purple or P.blue)
+    local mx = 1
+    for k = 1, 4 do if s.rows[k] then mx = math.max(mx, s.rows[k].days) end end
+    for k = 1, 4 do
+        local r = s.rows[k]
+        if r then G.row(SWEET_L[k], T(_("%1 · %2"), ago(r.days), nb(r.n)), k == s.best and P.gold or (P.purple or P.blue), nil, r.days / mx) end
+    end
+    G.sp(6)
+    G.line(_("Days from the first page to the finish, the middle book in each group (2 books or more to win)."))
+end
+
+BIG.besttime = function(G, M, A, P)
+    local b = M.besttime
+    G.big(T(_("%1: %2 pages an hour"), PARTS_N[b.best], math.floor(b.parts[b.best].pph + 0.5)), 20)
+    G.head(_("PACE BY PART OF THE DAY"), P.teal or P.blue)
+    local mx = 1
+    for k = 1, 4 do if b.parts[k] then mx = math.max(mx, b.parts[k].pph) end end
+    for k = 1, 4 do
+        local r = b.parts[k]
+        if r then G.row(PARTS_1[k], T(_("%1 pages an hour · %2"), math.floor(r.pph + 0.5), durS(r.secs)), k == b.best and P.green or (P.teal or P.blue), nil, r.pph / mx) end
+    end
+    G.sp(6)
+    G.line(_("Mornings 5–11, afternoons 12–4, evenings 5–8, nights 9–4. Pages turned, from KOReader's statistics."))
 end
 
 BIG.ttf = function(G, M, A, P)

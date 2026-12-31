@@ -139,7 +139,7 @@ function BM.showNotes(kind, _rec, path)
             local nav = {}
             if page > 1 then nav[#nav + 1] = { text = _("‹ Back"), keep = true, colour = "gold",
                 callback = function() widget:rebuild(spec(page - 1)) end } end
-            if page < pages then nav[#nav + 1] = { text = _("More ›"), keep = true, fill = true, colour = "gold",
+            if page < pages then nav[#nav + 1] = { text = _("More ›"), main = true, keep = true, fill = true, colour = "gold",
                 callback = function() widget:rebuild(spec(page + 1)) end } end
             items[#items + 1] = { kind = "pills", list = nav }
         end

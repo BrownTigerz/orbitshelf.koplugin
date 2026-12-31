@@ -3,7 +3,7 @@
 # Keep %1 %2 … exactly; \n is a new line. An empty msgstr shows the English.
 msgid ""
 msgstr ""
-"Project-Id-Version: OrbitShelf 2.2.11\n"
+"Project-Id-Version: OrbitShelf 2.2.18\n"
 "POT-Creation-Date: 2026-11-27 18:00+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
@@ -2576,7 +2576,7 @@ msgid "• Tap a book in a strip to see it here; swipe the series strip (or the 
 msgstr ""
 
 #: orbitshelf_bookpage.lua:542
-msgid "• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
+msgid "• Close or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
 msgstr ""
 
 #: orbitshelf_bookpage.lua:681 orbitshelf_glimpse.lua:481 orbitshelf_rings.lua:1561 orbitshelf_stats.lua:3166
@@ -4283,7 +4283,7 @@ msgstr ""
 msgid ""
 "• Shelves empty: check BookOrbit's sign-in and Wi-Fi, then Sync. Saved lists still show offline.\n"
 "• A book missing: Sync, or Offline › Update Now.\n"
-"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 30 minutes after each start (off by itself after 3 days). Send crash.log.\n"
+"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 1 hour after each start (off by itself after 3 days; the Debugging Menu patch can change both). Send crash.log.\n"
 "• Clean Up Cache frees cover space; covers come back when shown."
 msgstr ""
 
@@ -4915,7 +4915,7 @@ msgid "Diagnostics"
 msgstr ""
 
 #: orbitshelf_menu.lua:1184
-msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
+msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 1 hour after each start or after turning it on. Turns itself off after 3 days. With the Debugging Menu patch, its Logging Time and Stop After change both (for a full-day test). Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
 msgstr ""
 
 #: orbitshelf_menu.lua:1190
@@ -7357,4 +7357,1705 @@ msgstr ""
 
 #: orbitshelf_menu.lua
 msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
+msgstr ""
+
+#: main.lua
+msgid "Restarting…"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+# Added for 2.2.18: lines in the code with no translation yet (English shows until translated).
+
+msgid "\nAdd To Collection needs a BookOrbit API key.\n\n• Why: BookOrbit's KOReader sign-in can read your library and sync, but it cannot change collections. An API key with Read and write access can.\n\n• Create one: on the BookOrbit website go to Settings > You > API keys. Create a key, choose \"Read and write\", give it the permissions you want (or leave the defaults), and copy the key (it starts with bok_ and is shown only once).\n\n• How to get it onto the device (typing a long key on an e-reader is hard):\n  1. Easiest – over USB open koreader/orbitshelf_api_key.txt (OrbitShelf puts a ready template there). Paste the key on the marked line, save, unplug, then use Add To Collection or OrbitShelf → BookOrbit Account. The key is imported, encrypted, and that temp file is deleted.\n  2. Or open OrbitShelf > BookOrbit Account > Set API Key… and paste / type the key (a USB keyboard or clipboard paste helps a lot).\n\n• Storage: the key is encrypted (AES-256) in koreader/settings/orbitshelf_api_key.lua with the key material in orbitshelf_api_keyring.lua. That stops casual browsing of your files. It does not stop someone with full access to the device.\n\n• Backups: those two files are excluded from Patch Backup & Restore and normal device backups.\n\n• Shared with BookOrbit Tweaks: the same encrypted key is used by both if Tweaks is installed.\n\n• Remove it anytime: OrbitShelf > BookOrbit Account > Forget Saved API Key (or BookOrbit Tweaks > Forget Saved API Key).\n"
+msgstr ""
+
+msgid "%1 %2 to %3 · %4"
+msgstr ""
+
+msgid "%1 MB covers + details"
+msgstr ""
+
+msgid "%1 MB freed in %2"
+msgstr ""
+
+msgid "%1 Removal Incomplete"
+msgstr ""
+
+msgid "%1 Removed"
+msgstr ""
+
+msgid "%1 a book · %2"
+msgstr ""
+
+msgid "%1 a week"
+msgstr ""
+
+msgid "%1 ahead"
+msgstr ""
+
+msgid "%1 authors in %2 books"
+msgstr ""
+
+msgid "%1 behind"
+msgstr ""
+
+msgid "%1 books are saved so far."
+msgstr ""
+
+msgid "%1 books from what's saved on the Kobo. Nothing is downloaded."
+msgstr ""
+
+msgid "%1 books listed"
+msgstr ""
+
+msgid "%1 books looked up"
+msgstr ""
+
+msgid "%1 books saved"
+msgstr ""
+
+msgid "%1 books · %2 MB"
+msgstr ""
+
+msgid "%1 books · %2 · saved offline"
+msgstr ""
+
+msgid "%1 covers"
+msgstr ""
+
+msgid "%1 downloading"
+msgstr ""
+
+msgid "%1 downloading · %2 in all"
+msgstr ""
+
+msgid "%1 faster"
+msgstr ""
+
+msgid "%1 faster than last read"
+msgstr ""
+
+msgid "%1 fewer"
+msgstr ""
+
+msgid "%1 finished (%2 elsewhere)"
+msgstr ""
+
+msgid "%1 h %2 min"
+msgstr ""
+
+msgid "%1 in %2 passages"
+msgstr ""
+
+msgid "%1 in 1 passage"
+msgstr ""
+
+msgid "%1 isn't saved: its shelves fill when Wi-Fi is on."
+msgstr ""
+
+msgid "%1 less"
+msgstr ""
+
+msgid "%1 listened · %2 days"
+msgstr ""
+
+msgid "%1 new"
+msgstr ""
+
+msgid "%1 not finished"
+msgstr ""
+
+msgid "%1 not saved yet"
+msgstr ""
+
+msgid "%1 now · usual %2"
+msgstr ""
+
+msgid "%1 of %2 books listed"
+msgstr ""
+
+msgid "%1 of %2 covers"
+msgstr ""
+
+msgid "%1 of %2 days"
+msgstr ""
+
+msgid "%1 pages an hour · %2"
+msgstr ""
+
+msgid "%1 pages an hour, on average"
+msgstr ""
+
+msgid "%1 pages re-read"
+msgstr ""
+
+msgid "%1 pages · median of %2 sittings"
+msgstr ""
+
+msgid "%1 personal records"
+msgstr ""
+
+msgid "%1 pg/hr"
+msgstr ""
+
+msgid "%1 sampled"
+msgstr ""
+
+msgid "%1 saved"
+msgstr ""
+
+msgid "%1 set aside, at %2"
+msgstr ""
+
+msgid "%1 slower"
+msgstr ""
+
+msgid "%1 slower than last read"
+msgstr ""
+
+msgid "%1 so far · %2"
+msgstr ""
+
+msgid "%1 so far · about %2 left"
+msgstr ""
+
+msgid "%1 the week you finished"
+msgstr ""
+
+msgid "%1 time on last week"
+msgstr ""
+
+msgid "%1 to go · %2"
+msgstr ""
+
+msgid "%1 visits"
+msgstr ""
+
+msgid "%1 · %2 books"
+msgstr ""
+
+msgid "%1 · %2 listened"
+msgstr ""
+
+msgid "%1 · saved offline"
+msgstr ""
+
+msgid "%1 – %2"
+msgstr ""
+
+msgid "%1%"
+msgstr ""
+
+msgid "%1, %2 so far."
+msgstr ""
+
+msgid "%1, %2, %3, and read %4 on the final day."
+msgstr ""
+
+msgid "%1, %2, %3."
+msgstr ""
+
+msgid "%1: %2 pages an hour"
+msgstr ""
+
+msgid "%1: %2 saved books and their covers (%3 MB covers + details) are removed from the Kobo, one library after another. Shelves fill again when Wi-Fi is on."
+msgstr ""
+
+msgid "%1× the week before (%2)"
+msgstr ""
+
+msgid "%1–%2 AM"
+msgstr ""
+
+msgid "%1–%2 PM"
+msgstr ""
+
+msgid "%1–%2% · pp. %3–%4"
+msgstr ""
+
+msgid "%1–%2h"
+msgstr ""
+
+msgid "%d saved Reading Stats files (%.1f MB), worked out again when needed"
+msgstr ""
+
+msgid "(%1 asleep or paused)"
+msgstr ""
+
+msgid "(last 30 days vs before)"
+msgstr ""
+
+msgid "+ %1 listened"
+msgstr ""
+
+msgid "1 author in %1 books"
+msgstr ""
+
+msgid "1 day read"
+msgstr ""
+
+msgid "1 day read  ·  %1"
+msgstr ""
+
+msgid "1 page re-read"
+msgstr ""
+
+msgid "1 personal record"
+msgstr ""
+
+msgid "2.2\n• Reading Stats: Book | Stats | All Time at the top of the Book Page. Stats: one book's time, days, pace, calendar, chapters, moments, rewards (ReadMastery), X-Ray (or KOAssistant's) and Glimpse's pictures, spoiler-free. All Time: all your reading, with Your Year (its ring and its shelf: tap a spine for that book). From this Kobo or from BookOrbit; what's seen once works offline, and BookOrbit Account › Save All Stats For Offline saves it all at once.\n• Settings is a window: groups on the left, settings on the right, open until ✕.\n• Look: Colour (off: everything plain), Colour Theme, Popup Style (Standard, Rainbow or Solid) and Screen Flashes for each kind of screen.\n• More ▾ on the Book Page: sync, link, highlights, bookmarks, X-Ray and Manage Downloads in one popup.\n• Downloads › Book Type for read-along books (text only, with narration, both, or as BookOrbit).\n\n2.0\n• The Book Page: everything about a book on one page.\n• The Queue: downloads and reading statuses wait for Wi-Fi.\n• Up Next shelf, Similar books, status on covers, finished dates.\n• Remove Finished Books, and a Finished filter in Bulk Remove.\n• Settings regrouped (Shelves, Books, Downloads, Look, Offline, Footer, Advanced); Add To Collection, Reading Status and Bulk Download / Remove are always there.\n• This Help.\n\nNothing you set was changed by the update."
+msgstr ""
+
+msgid "250–350 pages"
+msgstr ""
+
+msgid "350–450 pages"
+msgstr ""
+
+msgid "450+ pages"
+msgstr ""
+
+msgid "; rest in background"
+msgstr ""
+
+msgid "A Long-Book Reader"
+msgstr ""
+
+msgid "A Loyal Reader"
+msgstr ""
+
+msgid "A Morning Reader"
+msgstr ""
+
+msgid "A Night Reader"
+msgstr ""
+
+msgid "A Reader"
+msgstr ""
+
+msgid "A Reader In Bursts"
+msgstr ""
+
+msgid "A Savouring Reader"
+msgstr ""
+
+msgid "A Short-Book Reader"
+msgstr ""
+
+msgid "A Speedy Reader"
+msgstr ""
+
+msgid "A Steady Reader"
+msgstr ""
+
+msgid "A median is the middle book: half took more, half less. It says nothing about which book you liked more."
+msgstr ""
+
+msgid "A sitting ends after 10 minutes without a page turn. Quick dips are under 10 minutes. Most active: the 3 hours with the most reading time; gold in the strip."
+msgstr ""
+
+msgid "A sitting ends after 10 minutes without a page turn; sittings under a minute aren't counted."
+msgstr ""
+
+msgid "A small icon beside each stats tile's title (Book Stats, All Time), from KOReader's own icon font, in place of the colour dash. Off by default."
+msgstr ""
+
+msgid "About %1 hr %2 min left"
+msgstr ""
+
+msgid "About %1 hr left"
+msgstr ""
+
+msgid "About %1 min left"
+msgstr ""
+
+msgid "Afternoon"
+msgstr ""
+
+msgid "All Libraries"
+msgstr ""
+
+msgid "All Libraries also picks up libraries you add later."
+msgstr ""
+
+msgid "All Your Books ›"
+msgstr ""
+
+msgid "All of these"
+msgstr ""
+
+msgid "An Eclectic Reader"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "At least %1 · %2 sizes not saved"
+msgstr ""
+
+msgid "Author A-Z"
+msgstr ""
+
+msgid "Average"
+msgstr ""
+
+msgid "BOOK-LENGTH SWEET SPOT"
+msgstr ""
+
+msgid "Badges"
+msgstr ""
+
+msgid "Book %1"
+msgstr ""
+
+msgid "Book Page couldn't open for this book."
+msgstr ""
+
+msgid "Book details and lists removed"
+msgstr ""
+
+msgid "Book-Length Sweet Spot"
+msgstr ""
+
+msgid "BookOrbit Catch-Up"
+msgstr ""
+
+msgid "BookOrbit Offline Use"
+msgstr ""
+
+msgid "BookOrbit Offline Use: Save A Library First"
+msgstr ""
+
+msgid "BookOrbit Tweaks' Library Filter doesn't apply to OrbitShelf's shelves while this is set. BookOrbit still uses it."
+msgstr ""
+
+msgid "BookOrbit doesn't send genres with its book lists, so each book's genres and tags are looked up once from its BookOrbit page, in the background (about 2 minutes for 130 books, Wi-Fi on). Books on the device use the genres in their own file. Wi-Fi off pauses it; it carries on when Wi-Fi is back. Afterwards only new or changed books are looked up. Offline Library does this too: with Offline Library downloaded for the picked Library, Build Genres is greyed and only Rebuild Genres is needed."
+msgstr ""
+
+msgid "BookOrbit is off: Settings › BookOrbit › Use BookOrbit."
+msgstr ""
+
+msgid "Books & Downloads"
+msgstr ""
+
+msgid "Books read with no Wi-Fi reach BookOrbit later. A book closed after real reading (5 page turns or 2 minutes; marking it Finished always counts) is remembered; Wi-Fi comes on quietly to send it, then goes off again. No network: it waits, with no new Wi-Fi tries for 30 minutes. Each book is kept until BookOrbit has it. On by default."
+msgstr ""
+
+msgid "Both sides are counted as All Time counts them (every read of a book on this device), so a time can differ a little from page 1."
+msgstr ""
+
+msgid "Build Genres"
+msgstr ""
+
+msgid "Building %1… please wait"
+msgstr ""
+
+msgid "Bursts"
+msgstr ""
+
+msgid "Calendar days"
+msgstr ""
+
+msgid "Can't reach BookOrbit: check that it's running"
+msgstr ""
+
+msgid "Can't reach BookOrbit: showing saved books"
+msgstr ""
+
+msgid "Change any of it in Settings, or run this again: Settings › Help › Get Setup."
+msgstr ""
+
+msgid "Chapter %1 of %2"
+msgstr ""
+
+msgid "Clean up the cache?\n\nOld covers and leftovers go. Newest cover of each book is kept (at most 600, or all of them with Offline Library on). Half-finished downloads and deleted Side Panel downloads are removed. The saved Reading Stats numbers are cleared too, even with Offline Library on; they are worked out again when needed. With Offline Library on, its saved books and lists are not touched. Nothing you set changes, and nothing on your BookOrbit server."
+msgstr ""
+
+msgid "Collections aren't saved yet. Turn Wi-Fi on, wait a minute, then try again."
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Connecting…"
+msgstr ""
+
+msgid "Continue In Background"
+msgstr ""
+
+msgid "Couldn't put %1 together: part of a saved list couldn't be read. Remove it and save it again."
+msgstr ""
+
+msgid "Couldn't put %1 together: the Kobo was low on memory. Pick it again in a moment."
+msgstr ""
+
+msgid "Couldn't put %1 together: the Kobo's storage couldn't be written. Is it full?"
+msgstr ""
+
+msgid "Couldn't put %1 together: the last try stopped part way. Remove it and save it again."
+msgstr ""
+
+msgid "Counting the covers…"
+msgstr ""
+
+msgid "Cover Opens Book Page"
+msgstr ""
+
+msgid "Creating the list first. Background download will start when the list is ready."
+msgstr ""
+
+msgid "DAY BY DAY · THIS READ"
+msgstr ""
+
+msgid "DAYS A BOOK, BY LENGTH"
+msgstr ""
+
+msgid "DONE AROUND"
+msgstr ""
+
+msgid "Day %1"
+msgstr ""
+
+msgid "Day 1"
+msgstr ""
+
+msgid "Days from the first page to the finish, the middle book in each group (2 books or more to win)."
+msgstr ""
+
+msgid "Delete All"
+msgstr ""
+
+msgid "Delete All Offline: %1 books · %2 MB covers+details"
+msgstr ""
+
+msgid "Delete All Offline: nothing saved"
+msgstr ""
+
+msgid "Delete All Offline?"
+msgstr ""
+
+msgid "Done in %1"
+msgstr ""
+
+msgid "Download %1 Offline?"
+msgstr ""
+
+msgid "Download %1?"
+msgstr ""
+
+msgid "Download Books Offline"
+msgstr ""
+
+msgid "Download Offline"
+msgstr ""
+
+msgid "Eclectic"
+msgstr ""
+
+msgid "Evening"
+msgstr ""
+
+msgid "Every Day"
+msgstr ""
+
+msgid "Every book you've put an hour into is finished or read in the last two weeks."
+msgstr ""
+
+msgid "FINISHED"
+msgstr ""
+
+msgid "FINISHED ELSEWHERE · LITTLE READ HERE"
+msgstr ""
+
+msgid "FINISHING RATE"
+msgstr ""
+
+msgid "FINISHING WEEK"
+msgstr ""
+
+msgid "Faster"
+msgstr ""
+
+msgid "Faster lately: %1 pages an hour, your usual %2"
+msgstr ""
+
+msgid "Fastest pace"
+msgstr ""
+
+msgid "Favourite day: %1"
+msgstr ""
+
+msgid "Fewer days lately: %1% of days → %2%"
+msgstr ""
+
+msgid "Fewest calendar days"
+msgstr ""
+
+msgid "Files show when Wi-Fi is on."
+msgstr ""
+
+msgid "Finished at %1 while the Kobo was asleep."
+msgstr ""
+
+msgid "Finishing Genres…"
+msgstr ""
+
+msgid "Finishing Offline Library…"
+msgstr ""
+
+msgid "Finishing Rate"
+msgstr ""
+
+msgid "Forgets the saved genres and looks every book up again. Use it after changing genres or tags in BookOrbit for many books at once. Greyed until genres have been built once or Offline Library has saved books: after Delete All Offline, Build Genres comes first. Also greyed while a build/save is running or paused, or genres are updating in the background."
+msgstr ""
+
+msgid "From %1 finished books"
+msgstr ""
+
+msgid "From book %1 of %2 · %3"
+msgstr ""
+
+msgid "From book %1 of %2."
+msgstr ""
+
+msgid "From what's saved on the Kobo. Nothing is downloaded."
+msgstr ""
+
+msgid "Genre and library indexes"
+msgstr ""
+
+msgid "Genres Only"
+msgstr ""
+
+msgid "Genres Ready"
+msgstr ""
+
+msgid "Genres Still Building (%1)"
+msgstr ""
+
+msgid "Genres Still Building (%1, %2 books)"
+msgstr ""
+
+msgid "Genres are the book's category (Thriller, Fantasy). Tags are extra labels from BookOrbit (TBR, road trip). Pick what the genre chips, the Genres shelf and the genre lists use. Both is the default. Changing it rewrites the lists behind a progress popup (Cancel keeps the old setting): a picked library with its own list is rewritten first, then the whole library in the background. With All Libraries picked, or a picked library shown from the whole list, the popup can be sent to the background while the full rewrite carries on."
+msgstr ""
+
+msgid "Genres back as they were"
+msgstr ""
+
+msgid "Genres couldn't go back yet"
+msgstr ""
+
+msgid "Genres couldn't update yet; the old list still shows"
+msgstr ""
+
+msgid "Genres stay as they were"
+msgstr ""
+
+msgid "Genres updated"
+msgstr ""
+
+msgid "Genres will update when the library list loads"
+msgstr ""
+
+msgid "Genres · Putting Them Back"
+msgstr ""
+
+msgid "Genres · Updating…"
+msgstr ""
+
+msgid "Genres/Tags updated"
+msgstr ""
+
+msgid "Genres: ready with Offline Library"
+msgstr ""
+
+msgid "Genres: updating in background"
+msgstr ""
+
+msgid "Getting the book list"
+msgstr ""
+
+msgid "Go To Page"
+msgstr ""
+
+msgid "Hide keeps it downloading. Watch brings this back from Offline Library or Manage Downloads."
+msgstr ""
+
+msgid "Hold Home Menu: %1"
+msgstr ""
+
+msgid "Hold the footer Home button: a small menu above it with OrbitShelf, Bookshelf and Library…. Pills: one row. List: three bigger rows."
+msgstr ""
+
+msgid "How many pages you read in a sitting, as a histogram (a sitting ends after 10 minutes without a page turn)"
+msgstr ""
+
+msgid "In Bookshelf, a tap on a BookOrbit book does not open it by accident; only its buttons do. With Cover Opens Book Page also on, a tap still opens the Book Page. Off by default."
+msgstr ""
+
+msgid "In Bookshelf, a tap on a BookOrbit book opens its Book Page instead of the book. The book still opens from the Book Page. Off by default."
+msgstr ""
+
+msgid "KOReader's statistics on %1, with what you listened to in BookOrbit (striped)."
+msgstr ""
+
+msgid "Keep What's Saved"
+msgstr ""
+
+msgid "Kobo memory: %1 MB free"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Length: the books you finished. Variety: authors for books. Rhythm: the days you read. Time: when you read. Speed: pages an hour. The name comes from your strongest trait."
+msgstr ""
+
+msgid "Library %1"
+msgstr ""
+
+msgid "Library: %1 · Saving %2 of %3"
+msgstr ""
+
+msgid "Library: %1 · Updating Genres"
+msgstr ""
+
+msgid "Library: %1 · partly saved"
+msgstr ""
+
+msgid "Library: %1 · removing…"
+msgstr ""
+
+msgid "Library: %1 · saved"
+msgstr ""
+
+msgid "Library…"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "List stopped: %1 kept. Start again to retry"
+msgstr ""
+
+msgid "Listened"
+msgstr ""
+
+msgid "Listened %1–%2 in %3"
+msgstr ""
+
+msgid "Longest sitting"
+msgstr ""
+
+msgid "Looking up your libraries…"
+msgstr ""
+
+msgid "Loyal"
+msgstr ""
+
+msgid "MOST COMMON RESTART"
+msgstr ""
+
+msgid "MOST REVISITED"
+msgstr ""
+
+msgid "Median"
+msgstr ""
+
+msgid "More about this read: your baseline, pace through the book, pages per sitting, records"
+msgstr ""
+
+msgid "Morning"
+msgstr ""
+
+msgid "Mornings 5–11, afternoons 12–4, evenings 5–8, nights 9–4. Pages turned, from KOReader's statistics."
+msgstr ""
+
+msgid "Most active: %1"
+msgstr ""
+
+msgid "Most pages in a day"
+msgstr ""
+
+msgid "Multi Library"
+msgstr ""
+
+msgid "NOT FINISHED"
+msgstr ""
+
+msgid "New in 2.2: Reading Stats (Book | Stats | All Time at the top of the Book Page), Your Year, a Settings window, and Look › Colour, Colour Theme, Popup Style and Screen Flashes. Help › What's New has the rest."
+msgstr ""
+
+msgid "Newest"
+msgstr ""
+
+msgid "Night"
+msgstr ""
+
+msgid "No BookOrbit client. Start again to retry"
+msgstr ""
+
+msgid "No Library"
+msgstr ""
+
+msgid "No X-Ray characters for this book"
+msgstr ""
+
+msgid "No books to show for %1."
+msgstr ""
+
+msgid "No one met yet"
+msgstr ""
+
+msgid "No tags have come from BookOrbit for these books yet, so Genres Only and Tags Only look the same. If tags are added in BookOrbit, Rebuild Genres picks them up."
+msgstr ""
+
+msgid "Not enough reading yet for this one."
+msgstr ""
+
+msgid "Not saved offline. Turn Wi-Fi on to open it."
+msgstr ""
+
+msgid "Not saved on this Kobo"
+msgstr ""
+
+msgid "Nothing stalled"
+msgstr ""
+
+msgid "Now in %1 · %2 of %3"
+msgstr ""
+
+msgid "Of the books you read an hour or more of, how many you finished, and how far the others got"
+msgstr ""
+
+msgid "Off (Update only)"
+msgstr ""
+
+msgid "Offline Integration"
+msgstr ""
+
+msgid "Offline Library In BookOrbit"
+msgstr ""
+
+msgid "Offline Library Ready"
+msgstr ""
+
+msgid "Offline Library paused: the Kobo is low on memory. Restart KOReader to carry on."
+msgstr ""
+
+msgid "Offline Library: all books are saved"
+msgstr ""
+
+msgid "Offline · %1"
+msgstr ""
+
+msgid "Old covers and leftovers go. The newest cover of each book is kept (at most 600, or all of them with Offline Library on). Half-finished downloads and deleted Side Panel downloads are removed. The saved Reading Stats numbers are cleared too, even with Offline Library on; they are worked out again when needed. The saved BookOrbit lists are pulled fresh, except with Offline Library on: its saved books and lists are never touched here. Nothing you set changes, and nothing on your BookOrbit server."
+msgstr ""
+
+msgid "Open Book Only From Buttons"
+msgstr ""
+
+msgid "Open Bookshelf"
+msgstr ""
+
+msgid "OrbitShelf puts your BookOrbit library inside Bookshelf.\n\n1. Sign in to BookOrbit (BookOrbit's own menu).\n2. Tools › OrbitShelf › BookOrbit › Offline Integration › Bookshelf (turn it on).\n3. In Bookshelf's shelf editor, pick BookOrbit shelves: Recently Added, Authors, Series, Genres, Queue, Up Next and more.\n\nTap a book on the device to open it. Tap one that isn't to see it in the hero (Download / Status / BookOrbit). Hold a book for its Book Page or the quick menu (Books & Downloads › Tap And Hold)."
+msgstr ""
+
+msgid "OrbitShelf runs on this Kobo only. Install BookOrbit later and turn it on in Settings › BookOrbit."
+msgstr ""
+
+msgid "PACE BY PART OF THE DAY"
+msgstr ""
+
+msgid "PAGES PER SITTING"
+msgstr ""
+
+msgid "PAGES READ AGAIN"
+msgstr ""
+
+msgid "PART BY PART"
+msgstr ""
+
+msgid "PASSAGES YOU WENT BACK TO"
+msgstr ""
+
+msgid "PERSONAL BOOK RECORDS"
+msgstr ""
+
+msgid "Page %1 of %2 · %3"
+msgstr ""
+
+msgid "Pages Per Sitting"
+msgstr ""
+
+msgid "Pages an hour in 10 equal parts of the book, with the slowest and the fastest part"
+msgstr ""
+
+msgid "Pages and time are averages; days to finish is the middle book (half took longer)."
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Paused after %1"
+msgstr ""
+
+msgid "Paused after %1 · about %2 left"
+msgstr ""
+
+msgid "Paused · %1 of %2"
+msgstr ""
+
+msgid "Paused."
+msgstr ""
+
+msgid "Paused: the Kobo is low on memory. Restart KOReader to carry on (it picks up from book %1)."
+msgstr ""
+
+msgid "Personal Book Records"
+msgstr ""
+
+msgid "Pills"
+msgstr ""
+
+msgid "Places: %1"
+msgstr ""
+
+msgid "Please wait. This closes by itself."
+msgstr ""
+
+msgid "Putting genres back"
+msgstr ""
+
+msgid "Putting genres back…"
+msgstr ""
+
+msgid "READING DNA"
+msgstr ""
+
+msgid "READING PACE THROUGHOUT THE BOOK"
+msgstr ""
+
+msgid "RETURN PATTERNS"
+msgstr ""
+
+msgid "Re-download"
+msgstr ""
+
+msgid "Re-download needs Wi-Fi on"
+msgstr ""
+
+msgid "Read mostly %1"
+msgstr ""
+
+msgid "ReadMastery %1"
+msgstr ""
+
+msgid "Reading DNA"
+msgstr ""
+
+msgid "Reading Pace Throughout the Book"
+msgstr ""
+
+msgid "Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Stats › Book Page: Reading Stats."
+msgstr ""
+
+msgid "Reading now: %1 · %2%"
+msgstr ""
+
+msgid "Reading time"
+msgstr ""
+
+msgid "Recently Added"
+msgstr ""
+
+msgid "Recently Downloaded"
+msgstr ""
+
+msgid "Recently Read"
+msgstr ""
+
+msgid "Remove %1 Offline?"
+msgstr ""
+
+msgid "Remove It"
+msgstr ""
+
+msgid "Remove Offline"
+msgstr ""
+
+msgid "Remove Offline…"
+msgstr ""
+
+msgid "Remove the saved covers and details of %1 (%2 books)?"
+msgstr ""
+
+msgid "Removes every saved library's covers and details from the Kobo, one library after another. Books downloaded to this Kobo and BookOrbit aren't touched. To remove just one library: Library › pick it › Remove Offline."
+msgstr ""
+
+msgid "Removing %1 Offline"
+msgstr ""
+
+msgid "Removing… this window updates when it's done"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Restart KOReader"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Resume: picks up where it stopped. Hide: closes this; saving stays paused."
+msgstr ""
+
+msgid "Return Patterns"
+msgstr ""
+
+msgid "Return Patterns · X-Ray · Habits"
+msgstr ""
+
+msgid "Rhythm"
+msgstr ""
+
+msgid "SAMPLED"
+msgstr ""
+
+msgid "SET ASIDE · HOW FAR THEY GOT"
+msgstr ""
+
+msgid "SITTINGS BY PAGES READ"
+msgstr ""
+
+msgid "STARTED"
+msgstr ""
+
+msgid "Save And Watch"
+msgstr ""
+
+msgid "Save And Watch keeps your Kobo awake with the light on (auto sleep paused) until it's done or you hide it. Best plugged in for big libraries."
+msgstr ""
+
+msgid "Save In Background"
+msgstr ""
+
+msgid "Save When Wi-Fi Is Back"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saved offline"
+msgstr ""
+
+msgid "Saved: %1 books"
+msgstr ""
+
+msgid "Saved: %1 of %2"
+msgstr ""
+
+msgid "Saved: %1 of %2 books"
+msgstr ""
+
+msgid "Saves each book's cover and details (description, pages, genres) so the shelves, the Book Page and Genres work without Wi-Fi. The books themselves aren't downloaded.\n\nSettings › Offline Library › Library is one window: pick what the shelves show (All Libraries, or Custom: tick any libraries), and underneath, Download Offline, Update or Remove Offline for the libraries picked. Saved libraries are tagged Saved, and switching to one with Wi-Fi off shows its saved books. Removing shows \"please wait\" until it's done.\n\nCheck For New Books: when the saved libraries look for new books by themselves: on Wi-Fi connect, on Sync / a swipe-down refresh, both, or Off (Update only).\n\nBuild / Rebuild Genres runs in the background and carries on after sleep."
+msgstr ""
+
+msgid "Saves the cover and details (description, pages, genres) of %1 books, not the books themselves. About %2 MB and %3 min with Wi-Fi on. If Wi-Fi drops, it pauses and carries on when Wi-Fi is back."
+msgstr ""
+
+msgid "Saves the cover and details (description, pages, genres) of every book in your Library, not the books themselves. If Wi-Fi drops, it pauses and carries on when Wi-Fi is back."
+msgstr ""
+
+msgid "Saving %1 of %2"
+msgstr ""
+
+msgid "Saving Offline Library"
+msgstr ""
+
+msgid "Saving starts when the list is in"
+msgstr ""
+
+msgid "Saving stopped. Start again to retry"
+msgstr ""
+
+msgid "Savour"
+msgstr ""
+
+msgid "Search needs the saved lists. Turn Wi-Fi on, wait a minute, then try again."
+msgstr ""
+
+msgid "Series Order"
+msgstr ""
+
+msgid "Series, Authors and Genres groups"
+msgstr ""
+
+msgid "Set aside: not finished and not read for 30 days."
+msgstr ""
+
+msgid "Set-aside lists are still being cleared; they will finish in the background."
+msgstr ""
+
+msgid "Shelf lists, groups and indexes ready"
+msgstr ""
+
+msgid "Shelves fill from BookOrbit when Wi-Fi is on."
+msgstr ""
+
+msgid "Short"
+msgstr ""
+
+msgid "Sizes not saved"
+msgstr ""
+
+msgid "Slower"
+msgstr ""
+
+msgid "Slower lately: %1 pages an hour, your usual %2"
+msgstr ""
+
+msgid "Slowest %1 pg/hr · fastest %2"
+msgstr ""
+
+msgid "Some saved files could not be removed (%1 left). Try Remove again, or restart KOReader and remove again."
+msgstr ""
+
+msgid "Speed"
+msgstr ""
+
+msgid "Speedy"
+msgstr ""
+
+msgid "Stalled"
+msgstr ""
+
+msgid "Start Saving?"
+msgstr ""
+
+msgid "Started quickly"
+msgstr ""
+
+msgid "Started slowly"
+msgstr ""
+
+msgid "Started steadily"
+msgstr ""
+
+msgid "Steadier lately: %1% of days → %2%"
+msgstr ""
+
+msgid "Steady"
+msgstr ""
+
+msgid "Still Working In The Background"
+msgstr ""
+
+msgid "Stop Saving?"
+msgstr ""
+
+msgid "Switching, Please Wait. Still Working."
+msgstr ""
+
+msgid "THE FINISH"
+msgstr ""
+
+msgid "THE WHOLE READ"
+msgstr ""
+
+msgid "THIS READ VS THE LAST ONE"
+msgstr ""
+
+msgid "Tags Only"
+msgstr ""
+
+msgid "Tags updated"
+msgstr ""
+
+msgid "Tap And Hold"
+msgstr ""
+
+msgid "The book length you finish quickest (days a book, the middle one), by length"
+msgstr ""
+
+msgid "The pages, the time and the days a book you finish on this device usually comes to"
+msgstr ""
+
+msgid "The saved list"
+msgstr ""
+
+msgid "The screen is locked until it's done, then you'll see what was removed. Auto sleep is paused; the power button still works."
+msgstr ""
+
+msgid "The shelf lists (Recent and Title)"
+msgstr ""
+
+msgid "The shelves keep showing it with Wi-Fi on. Books downloaded to this Kobo and BookOrbit aren't touched."
+msgstr ""
+
+msgid "This BookOrbit version isn't supported yet."
+msgstr ""
+
+msgid "This Read vs Your Last"
+msgstr ""
+
+msgid "This book against the median of your last 10 finished books on this device (3 at least)"
+msgstr ""
+
+msgid "This book: afternoons"
+msgstr ""
+
+msgid "This book: evenings"
+msgstr ""
+
+msgid "This book: mornings"
+msgstr ""
+
+msgid "This book: nights"
+msgstr ""
+
+msgid "This can carry on in the background. Cancel keeps the old setting."
+msgstr ""
+
+msgid "This stays until %1 is rewritten. The whole library then carries on in the background."
+msgstr ""
+
+msgid "Tile Icons"
+msgstr ""
+
+msgid "Time Elapsed %1"
+msgstr ""
+
+msgid "Title A-Z"
+msgstr ""
+
+msgid "Title, Author Or Series"
+msgstr ""
+
+msgid "To remove just one library: Library › pick it › Remove Offline."
+msgstr ""
+
+msgid "Turn On Wi-Fi"
+msgstr ""
+
+msgid "Turn Wi-Fi On"
+msgstr ""
+
+msgid "Turn on Wi-Fi to see your libraries"
+msgstr ""
+
+msgid "Type A Page…"
+msgstr ""
+
+msgid "Type something to search the saved lists."
+msgstr ""
+
+msgid "Typical sitting: %1"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Updating Genres"
+msgstr ""
+
+msgid "Updating Genres in the background"
+msgstr ""
+
+msgid "Updating Genres/Tags"
+msgstr ""
+
+msgid "Updating Genres/Tags in the background"
+msgstr ""
+
+msgid "Updating Tags"
+msgstr ""
+
+msgid "Updating Tags in the background"
+msgstr ""
+
+msgid "Updating genres… the shelf shows the old list until it's ready"
+msgstr ""
+
+msgid "Updating in background"
+msgstr ""
+
+msgid "Variety"
+msgstr ""
+
+msgid "WHEN YOU READ BEST"
+msgstr ""
+
+msgid "WHICH PART OF THE BOOK"
+msgstr ""
+
+msgid "Waiting: the Kobo is low on memory, freeing some up…"
+msgstr ""
+
+msgid "Watch"
+msgstr ""
+
+msgid "What Counts As A Genre is still rewriting the lists in the background. Tap to watch it again when its popup can come back; the Offline Library card's Cancel puts the old setting back. This row goes when it finishes or is cancelled."
+msgstr ""
+
+msgid "What Counts As A Genre: %1"
+msgstr ""
+
+msgid "What the shelves show (All Libraries, or Choose: one library, or several with Multi Library), and what's saved offline: Download Offline, Update and Remove Offline for the libraries picked. Saved libraries work with Wi-Fi off."
+msgstr ""
+
+msgid "What the shelves show, and what's saved offline"
+msgstr ""
+
+msgid "When You Read"
+msgstr ""
+
+msgid "When You Read Best"
+msgstr ""
+
+msgid "When the libraries saved offline look for new or changed books by themselves. On Wi-Fi Connect: when KOReader starts and every time Wi-Fi connects (the default). On Refresh / Sync: when you tap the hero's Sync button or swipe down to refresh a BookOrbit shelf. Both. Off: never by itself; new books come in when you tap Update in Library. A run that was cut short by Wi-Fi going off always finishes when it's back."
+msgstr ""
+
+msgid "Where this book beats every other book you finished on this device (hidden when it beats none)"
+msgstr ""
+
+msgid "Where you went back to in this book. A return counts when you'd read past a page, came back in a later sitting and read there (30 seconds, or 2 pages). It shows where your attention went, not why."
+msgstr ""
+
+msgid "Which cards show on All Time and after a book's stats (change them any time in Settings › Appearance)"
+msgstr ""
+
+msgid "Which library?"
+msgstr ""
+
+msgid "Wi-Fi is off. Turn it on to carry on."
+msgstr ""
+
+msgid "With Wi-Fi off, BookOrbit opens on its saved Home without turning Wi-Fi on. With Wi-Fi off, or the server not answering, its book lists open from the libraries saved offline, and with Wi-Fi off so do Authors, Series and Search. Books on this device open; the rest need a connection to download. Off by default."
+msgstr ""
+
+msgid "YOUR %1 SITTINGS"
+msgstr ""
+
+msgid "YOUR AVERAGE BOOK"
+msgstr ""
+
+msgid "YOUR DAY, HOUR BY HOUR"
+msgstr ""
+
+msgid "YOUR READING BASELINE"
+msgstr ""
+
+msgid "You as a reader: length, variety, rhythm, time and speed, from this Kobo"
+msgstr ""
+
+msgid "Your Average Book"
+msgstr ""
+
+msgid "Your Kobo stays awake with the light on while this is open (auto sleep is paused). Hide: keeps saving in the background and lets the Kobo sleep. Pause: stops for now."
+msgstr ""
+
+msgid "Your Library's book list comes with Wi-Fi, and Wi-Fi is off. Turn Wi-Fi on here to start now, or it starts by itself when Wi-Fi is back."
+msgstr ""
+
+msgid "Your Reading Baseline"
+msgstr ""
+
+msgid "Your Weeks"
+msgstr ""
+
+msgid "Your other saved libraries stay saved."
+msgstr ""
+
+msgid "Your pace (pages an hour) in the morning, afternoon, evening and night"
+msgstr ""
+
+msgid "Your time in each chapter · ♪ outline: listened · gold dot: where you are. Chapters are saved when you close the book."
+msgstr ""
+
+msgid "Your time in each chapter, and who comes up most in it (X-Ray) · ♪ outline: listened · gold dot: where you are."
+msgstr ""
+
+msgid "a reading day"
+msgstr ""
+
+msgid "a sitting ends after 10 min without a page turn"
+msgstr ""
+
+msgid "a slow finish"
+msgstr ""
+
+msgid "a sprint: %1× your pace"
+msgstr ""
+
+msgid "about %1 left"
+msgstr ""
+
+msgid "about %1 left in this chapter (%2)"
+msgstr ""
+
+msgid "about the same"
+msgstr ""
+
+msgid "after 8 books (%1 so far)"
+msgstr ""
+
+msgid "afternoons most"
+msgstr ""
+
+msgid "against the median of your last %1 finished books (dashed)"
+msgstr ""
+
+msgid "against the median of your last %1 finished books on this device"
+msgstr ""
+
+msgid "an hour · this book"
+msgstr ""
+
+msgid "average"
+msgstr ""
+
+msgid "average %1 · longest %2"
+msgstr ""
+
+msgid "avg %1 pages"
+msgstr ""
+
+msgid "avg %1 printed pages"
+msgstr ""
+
+msgid "bar: read · ♪ outline: listened · dotted: your usual week"
+msgstr ""
+
+msgid "bar: read · ♪ stripes: listened · red: last week"
+msgstr ""
+
+msgid "bar: read · ♪ stripes: listened · red: the week before"
+msgstr ""
+
+msgid "best day"
+msgstr ""
+
+msgid "best week %1 (%2)"
+msgstr ""
+
+msgid "best: %1 (%2)"
+msgstr ""
+
+msgid "bigger: more time that day · ✓ finished a book · today outlined"
+msgstr ""
+
+msgid "books with an hour or more read on this device"
+msgstr ""
+
+msgid "ch. %1"
+msgstr ""
+
+msgid "chapter %1 of %2"
+msgstr ""
+
+msgid "day 1 of %1"
+msgstr ""
+
+msgid "days read (%1%)"
+msgstr ""
+
+msgid "difference"
+msgstr ""
+
+msgid "each point: 10% of the book · dashed: this book's %1 pg/hr"
+msgstr ""
+
+msgid "evenings most"
+msgstr ""
+
+msgid "everything OrbitShelf"
+msgstr ""
+
+msgid "finish"
+msgstr ""
+
+msgid "finished · %1 reading · %2 listened"
+msgstr ""
+
+msgid "first quarter"
+msgstr ""
+
+msgid "flag: finished"
+msgstr ""
+
+msgid "from %1 books on this Kobo"
+msgstr ""
+
+msgid "from %1 books on this Kobo, since %2"
+msgstr ""
+
+msgid "from the %1 books you finished on this device · days: the middle one"
+msgstr ""
+
+msgid "gold line: you're here"
+msgstr ""
+
+msgid "gold: a sitting with a return"
+msgstr ""
+
+msgid "gold: a sitting with a return · longest away before one: %1"
+msgstr ""
+
+msgid "kept the pace through the middle"
+msgstr ""
+
+msgid "kept the pace to the end"
+msgstr ""
+
+msgid "last"
+msgstr ""
+
+msgid "last quarter"
+msgstr ""
+
+msgid "last read %1 · %2 in"
+msgstr ""
+
+msgid "last read: %1 by day %2"
+msgstr ""
+
+msgid "last read: from %1"
+msgstr ""
+
+msgid "last sitting: %1 · %2"
+msgstr ""
+
+msgid "listened"
+msgstr ""
+
+msgid "listened %1"
+msgstr ""
+
+msgid "listens afternoons"
+msgstr ""
+
+msgid "listens at night"
+msgstr ""
+
+msgid "listens evenings"
+msgstr ""
+
+msgid "listens mornings"
+msgstr ""
+
+msgid "loading…"
+msgstr ""
+
+msgid "longest run %1 days"
+msgstr ""
+
+msgid "longest run of days"
+msgstr ""
+
+msgid "median"
+msgstr ""
+
+msgid "mornings most"
+msgstr ""
+
+msgid "most %1"
+msgstr ""
+
+msgid "most %1 · %2"
+msgstr ""
+
+msgid "nights most"
+msgstr ""
+
+msgid "nothing yet today"
+msgstr ""
+
+msgid "of %1 sittings"
+msgstr ""
+
+msgid "on pace for about %1"
+msgstr ""
+
+msgid "p. %1 after a break · %2 times"
+msgstr ""
+
+msgid "p. 0"
+msgstr ""
+
+msgid "page 1 of 1"
+msgstr ""
+
+msgid "pages an hour reading · your usual: %1"
+msgstr ""
+
+msgid "pages an hour · this book"
+msgstr ""
+
+msgid "pages · %1 an hour"
+msgstr ""
+
+msgid "pp. %1–%2"
+msgstr ""
+
+msgid "quickest %1 · slowest %2"
+msgstr ""
+
+msgid "re-reads: both reads, day by day"
+msgstr ""
+
+msgid "read %1% of days"
+msgstr ""
+
+msgid "read %1% · listened %2%"
+msgstr ""
+
+msgid "read %1%, listened to %2%"
+msgstr ""
+
+msgid "read · %1 listened"
+msgstr ""
+
+msgid "red: last week"
+msgstr ""
+
+msgid "red: the week before"
+msgstr ""
+
+msgid "run %1 · %2 listening days"
+msgstr ""
+
+msgid "run %1 · 1 listening day"
+msgstr ""
+
+msgid "run %1 · break %2"
+msgstr ""
+
+msgid "same as last read"
+msgstr ""
+
+msgid "second quarter"
+msgstr ""
+
+msgid "shelves, look, gestures"
+msgstr ""
+
+msgid "shortest %1 · longest %2"
+msgstr ""
+
+msgid "slowed through the middle"
+msgstr ""
+
+msgid "slowed toward the end"
+msgstr ""
+
+msgid "slowest %1 · fastest %2"
+msgstr ""
+
+msgid "slowest: %1"
+msgstr ""
+
+msgid "so far, against the median of your last %1 finished books (dashed)"
+msgstr ""
+
+msgid "sped up through the middle"
+msgstr ""
+
+msgid "sped up toward the end"
+msgstr ""
+
+msgid "swipe a card for more"
+msgstr ""
+
+msgid "tap for chapters ›"
+msgstr ""
+
+msgid "tap for every chapter ›"
+msgstr ""
+
+msgid "the book in 10 equal parts, from the time on each page"
+msgstr ""
+
+msgid "the last 10% by day · dotted: your usual day"
+msgstr ""
+
+msgid "the length you finish quickest"
+msgstr ""
+
+msgid "the shelf"
+msgstr ""
+
+msgid "third quarter"
+msgstr ""
+
+msgid "this read: from %1"
+msgstr ""
+
+msgid "this week %1 so far"
+msgstr ""
+
+msgid "ticks: chapters"
+msgstr ""
+
+msgid "under 250 pages"
+msgstr ""
+
+msgid "under a minute so far"
+msgstr ""
+
+msgid "updating"
+msgstr ""
+
+msgid "vs %1 last week"
+msgstr ""
+
+msgid "vs %1 the week before"
+msgstr ""
+
+msgid "went back in %1 sittings"
+msgstr ""
+
+msgid "went back once"
+msgstr ""
+
+msgid "when you read most"
+msgstr ""
+
+msgid "where %1 beats your other %2 finished books"
+msgstr ""
+
+msgid "you read most then too"
+msgstr ""
+
+msgid "you read most: %1"
+msgstr ""
+
+msgid "your biggest month · mostly %1"
+msgstr ""
+
+msgid "your page"
+msgstr ""
+
+msgid "your usual"
+msgstr ""
+
+msgid "your usual pace to the end"
+msgstr ""
+
+msgid "• Shelves empty: check BookOrbit's sign-in and Wi-Fi, then Sync. Saved lists still show offline.\n• A book missing: Sync, or Offline Library › Library › Update.\n• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 1 hour after each start (off by itself after 3 days; the Debugging Menu patch can change both). Send crash.log.\n• Clean Up Cache frees cover space; covers come back when shown. It also clears the saved Reading Stats numbers, even with Offline Library on; they are worked out again when needed. With Offline Library on, its saved books and lists are not touched."
+msgstr ""
+
+msgid "• The top-left button goes back to the previous book, then to where this page was opened from. Close leaves straight away; a swipe down brings KOReader's top menu."
+msgstr ""
+
+msgid "≈ %1 a reading day"
+msgstr ""
+
+msgid "♪ almost all listening that day"
+msgstr ""
+
+msgid "♪ outline + stripes: listened"
 msgstr ""

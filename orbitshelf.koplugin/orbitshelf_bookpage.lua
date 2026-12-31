@@ -3,24 +3,79 @@
 -- it (Hold A Book Opens: Book Page) or from the quick menu's Book Page row.
 --
 -- Everything on it comes from what's already on the device (the saved lists and the
--- Offline Library), so it opens the same with Wi-Fi off; nothing is fetched to draw
--- it. Plain black and white, cover on the left, details on the right, two rows of
+-- Offline Library), so it opens the same with Wi-Fi off. test59 (TK Dec 30): with no
+-- Offline Library (or a partial saved list) the Series / More By / Similar strips
+-- came up empty even on Wi-Fi, so when the saved source is empty or partial and
+-- Wi-Fi is already on, those strips are fetched from BookOrbit in the background
+-- (catalog author/series query + the book's relatedSections records) and the page
+-- redraws when they land; Wi-Fi is never turned on for this. Plain black and
+-- white, cover on the left, details on the right, two rows of
 -- buttons (grey = doesn't apply to this book right now), the description, the series
 -- in order (5 at a time, swipe or the arrows for more) and more by the author.
--- Tapping a book in either strip shows that book here instead (no page stack); the X
--- closes back to the shelf. Opens and closes with a full refresh, so no ghosting.
+-- Tapping a book in either strip shows that book here instead (one widget, no
+-- page stack); test62 (TK): a small trail (previous books' ids and titles only,
+-- plus where the page was opened from) lets the top-left button walk back one
+-- book at a time, then to the origin. The X closes back to the origin from any
+-- depth. Opens and closes with a full refresh, so no ghosting.
 local O = require("orbitshelf_core")
 local T, TAG, UIManager, _, logger = O.T, O.TAG, O.UIManager, O._, O.logger
 
 local BookPage = {}
 O.BookPage = BookPage
 
+-- test66 (TK): placeholder descriptions for a book with none saved.
+-- Display only: the text is picked at draw time into a local below and
+-- never written to rec.description, so it cannot persist, sync or be
+-- searched. Loaded defensively: a missing file leaves the old one-line
+-- notice instead of taking the whole Book Page down.
+local ok_placeholder, Placeholder = pcall(require, "orbitshelf_placeholder")
+if not ok_placeholder or type(Placeholder) ~= "table" then Placeholder = nil end
+BookPage._placeholder = Placeholder -- test hook (nil = file missing)
+
 local page        -- the widget while it's up
 local page_id     -- its book's id
 local page_ctx    -- the shelf's ctx (Bulk needs the shelf widget)
+-- test62 (TK, trailing back): origin resolved once on a fresh open;
+-- trail holds the books left behind by strip taps (id + title only,
+-- no records, no widgets, so memory stays flat on the one widget)
+local page_origin -- "SimpleUI" / "Bookshelf" / "BookOrbit" / book title / "OrbitShelf"
+local page_title  -- the shown book's title, for the trail push
+local trail = {}  -- oldest first; the last entry is one step back
 local strip_from = {} -- series key -> first index shown in the strip
 local strip_owner = {} -- series key -> the book whose page set strip_from
 local strip_sim = {} -- 2.0.0: book id -> true while its page shows Similar books (not the series / More by)
+-- test59: strips fetched from BookOrbit when the saved source is empty/partial
+-- (no Offline Library): book id -> { t, series, author, similar, detail } records,
+-- kept for the session so reopening the page doesn't ask again
+local strip_cache, strip_busy, strip_failed = {}, {}, {}
+local STRIP_TTL = 1800 -- a fetched strip is trusted for half an hour
+local stripFetch -- below: the Wi-Fi fallback fetch (one worker, all three strips)
+local strip_diag_seen = {}
+local function sdiag(...)
+    if O.cfg and O.cfg.diagnostics then logger.info(TAG, "diag: bookpage strips:", ...) end
+end
+local function sdiagOnce(sig, ...)
+    if strip_diag_seen[sig] then return end
+    strip_diag_seen[sig] = true
+    sdiag(...)
+end
+-- a fetched detail fills what the saved record lacks (series/author/genres/
+-- description a trimmed shelf record never had); a copy, lists unchanged
+local function withFetchedDetail(rec, id)
+    local e = id and strip_cache[id]
+    local d = e and e.detail
+    if type(rec) ~= "table" or type(d) ~= "table" or rec == d then return rec end
+    local c
+    for _i, k in ipairs({ "title", "author", "authors", "series", "series_name", "series_index",
+            "genres", "description", "pages", "published", "lang", "files",
+            "bookorbit_status", "bookorbit_pct", "bookorbit_cv" }) do
+        if (rec[k] == nil or rec[k] == "") and d[k] ~= nil and d[k] ~= "" then
+            if not c then c = {} for kk, v in pairs(rec) do c[kk] = v end end
+            c[k] = d[k]
+        end
+    end
+    return c or rec
+end
 local stats_dirty = false -- 2.1.0: the book changed under the stats page: drawn again on the way back
 local stats_opener -- 2.1.28: the page's Stats / All Time opener (BookPage.openStats)
 
@@ -41,50 +96,124 @@ local function rid(r)
     return r.local_id or tonumber(r.bookorbit_id)
 end
 
+-- test 50: a device book's own id from its path alone (the same hash
+-- orbitshelf_library uses), so a finished book on the device with no BookOrbit id
+-- opens its local page even if O.Library never loaded; where it lives is remembered
+-- here too, for pathOf/recordFor below. Let go on reclaim (BookPage.forget).
+local local_paths = {} -- local id -> path
+local function localIdFor(path)
+    if type(path) ~= "string" or path == "" then return nil end
+    local h = 5381
+    for i = 1, #path do h = (h * 33 + path:byte(i)) % 2147483647 end
+    local id = -(h + 1)
+    local_paths[id] = path
+    return id
+end
+
 local function idOf(book)
     if type(book) ~= "table" then return nil end
-    if book.local_id then return book.local_id end
+    if book.local_id then
+        local p = book.filepath or book.file or book.path
+        if p then local_paths[book.local_id] = p end
+        return book.local_id
+    end
     if boOn() then
         local id = tonumber(book.bookorbit_id) or tonumber(book.id)
-            or (O.bookIdForPath and tonumber(O.bookIdForPath(book.filepath)))
+            or (O.bookIdForPath and tonumber(O.bookIdForPath(book.filepath or book.file or book.path)))
         if id then return id end
     end
     local path = book.filepath or book.file or book.path
     if not path and tonumber(book.bookorbit_id) and O.liveBookPath then path = O.liveBookPath(tonumber(book.bookorbit_id)) end
-    local rec = O.Library and path and O.Library.record(path, true)
-    return rec and rec.local_id or nil
+    if not path then return nil end
+    local rec = O.Library and O.Library.record(path, true)
+    if rec and rec.local_id then
+        local_paths[rec.local_id] = path
+        return rec.local_id
+    end
+    return localIdFor(path)
 end
 
 -- where a book's file is (nil: not on this device)
 local function pathOf(id)
     if not id then return nil end
     if id < 0 then
-        local p = O.Library and O.Library.pathOf(id)
+        local p = local_paths[id] or (O.Library and O.Library.pathOf(id))
         return (p and O.lfs.attributes(p, "mode") == "file") and p or nil
     end
     return O.liveBookPath and O.liveBookPath(id) or nil
 end
 
+-- 2.2.18 (TK): a book with no description in the lists shown (its library isn't the one
+-- picked, so its lists are set aside) gets the saved details (Offline Library), else the
+-- book's own (what KOReader read from the file when it was opened). A copy: lists unchanged.
+local function hasDesc(r) return type(r) == "table" and type(r.description) == "string" and r.description ~= "" end
+local function withDetails(r, id)
+    if type(r) ~= "table" or hasDesc(r) then return r end
+    local c = {}
+    for k, v in pairs(r) do c[k] = v end
+    if id and id > 0 and O.Offline and O.Offline.entry and O.Offline.entry(id) then
+        if c.bookorbit_id == nil then c.bookorbit_id = id end
+        pcall(O.Offline.fill, c)
+    end
+    if not hasDesc(c) then
+        local p = (type(c.filepath) == "string" and c.filepath) or pathOf(id)
+        if p then
+            local okD, ds = pcall(function() return require("docsettings"):open(p) end)
+            local props = okD and ds and ds.readSetting and ds:readSetting("doc_props")
+            if hasDesc(props) then c.description = props.description end
+        end
+    end
+    return c
+end
+
 -- the fullest saved copy of a book (Bookshelf may hand over a trimmed one)
 local function recordFor(id, fallback)
     if id and id < 0 then
-        local p = O.Library and O.Library.pathOf(id)
-        return (p and O.Library.record(p, true)) or fallback
+        local p = local_paths[id] or (O.Library and O.Library.pathOf(id))
+        local rec = (p and O.Library and O.Library.record(p, true)) or fallback
+        -- test 50: no Library record (it never loaded): the fallback at least knows
+        -- its file and title, so the local page opens instead of refusing
+        if type(rec) == "table" and p then
+            if not rec.filepath then rec.filepath = p end
+            if not rec.local_id then rec.local_id = id end
+            if not rec.title then rec.title = p:match("([^/]+)%.[^./]+$") or p:match("([^/]+)$") or p end
+        end
+        return withDetails(rec, id)
     end
     local best
     for _k, entry in pairs(O.page_cache or {}) do
         for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
             if type(r) == "table" and tonumber(r.bookorbit_id) == id then
                 if r.description or r.pages or not best then best = r end
-                if r.description and r.pages then return r end
+                if r.description and r.pages then return withFetchedDetail(r, id) end
             end
         end
     end
-    return best or fallback
+    -- test 29: lists on disk (one piece read)
+    if not best and O.Lists then best = O.Lists.find(id) end
+    local rec = withDetails(best or fallback, id)
+    -- test53: the caller's copy may carry offline detail (description/genres/files
+    -- from the saved lists) the fullest saved copy lacks: merge what's missing
+    -- into a copy, never mutating the shared list record
+    if type(rec) == "table" and type(fallback) == "table" and rec ~= fallback
+            and ((not rec.description and fallback.description)
+                or (not rec.genres and fallback.genres)
+                or (not rec.files and fallback.files)) then
+        local c = {}
+        for k, v in pairs(rec) do c[k] = v end
+        c.description = c.description or fallback.description
+        c.genres = c.genres or fallback.genres
+        c.files = c.files or fallback.files
+        return withFetchedDetail(c, id)
+    end
+    return withFetchedDetail(rec, id)
 end
 
 -- every saved book once (the library list first: it has them all)
 local cur_dev = false -- 2.2.7: the shown page is a device book's: its strips are the device's books
+-- 2.2.18 (TK): a book from a library that isn't shown: that library's set-aside list (read
+-- once per page, dropped on close), else the books on the Kobo
+local cur_other, other_for = nil, nil
 local function allBooks()
     local out, seen = {}, {}
     local function take(items)
@@ -99,10 +228,111 @@ local function allBooks()
         for _k, entry in pairs(O.page_cache or {}) do take(type(entry) == "table" and entry.items) end
     end
     if cur_dev and O.Library then take(O.Library.all()) end
+    if cur_other and not (O.Lists and O.Lists.isView(cur_other)) then take(cur_other) end
     return out
+end
+-- 2.2.18 test 29: the lists on disk (not in allBooks: they're read a piece at a time)
+local function bigViews()
+    local out = {}
+    if boOn() and O.Lists then out = O.Lists.views() end
+    if cur_other and O.Lists and O.Lists.isView(cur_other) then out[#out + 1] = cur_other end
+    return out
+end
+-- test59: can the saved source answer a whole strip? A list on disk can (its
+-- groups are searched whole); an in-memory list only when it holds its whole
+-- total. No Offline Library / a partial refreshing view: it cannot, so a strip
+-- built from it may be short even when it isn't empty.
+local function savedComplete()
+    if #bigViews() > 0 then return true end
+    local lib = O.page_cache and O.page_cache["sort=title"]
+    if type(lib) == "table" and tonumber(lib.total) and type(lib.items) == "table" then
+        return lib.total <= #lib.items
+    end
+    return false
+end
+-- records from a group of every list on disk (series / authors), not repeated
+-- test 40 (Board 99): limit: only that many of the group's books are read (an author with
+-- hundreds of books; the strip shows a few)
+local function fromGroups(mode, name, out, seen, limit)
+    local want = type(name) == "string" and name ~= "" and name:lower() or nil
+    if not want then return end
+    for _i, v in ipairs(bigViews()) do
+        local gs = v:groups(mode) or {}
+        for j = 1, #gs do
+            if gs[j].title:lower() == want then
+                local books
+                if limit and type(v.records) == "function" and O.Store and O.Store.uncsv then
+                    local places, sub = O.Store.uncsv(gs[j].places), {}
+                    for k = 1, math.min(limit, #places) do sub[k] = places[k] end
+                    books = v:records(sub, true)
+                else
+                    books = v:groupBooks(gs[j])
+                end
+                for _k, r in ipairs(books) do
+                    local id = rid(r)
+                    if id and not seen[id] then seen[id] = true out[#out + 1] = r end
+                end
+                break
+            end
+        end
+    end
+end
+local function inLists(id)
+    for _k, entry in pairs(O.page_cache or {}) do
+        for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
+            if type(r) == "table" and tonumber(r.bookorbit_id) == id then return true end
+        end
+    end
+    if O.Lists then
+        for _i, v in ipairs(O.Lists.views()) do if v:has(id) then return true end end
+    end
+    return false
+end
+local function otherBooksFor(id)
+    if other_for == id then return end
+    other_for, cur_other = id, nil
+    if not id or id < 0 or not boOn() or inLists(id) then return end
+    local okL, items = pcall(function() return O.otherLibraryBooks and O.otherLibraryBooks(id) end)
+    if okL and type(items) == "table" then cur_other = items
+    elseif O.Library then
+        -- fallback: the books on the Kobo (not this book's own file: it isn't "more by" itself)
+        local mine, list = pathOf(id), {}
+        for _i, r in ipairs(O.Library.all() or {}) do
+            if type(r) == "table" and r.filepath ~= mine then list[#list + 1] = r end
+        end
+        cur_other = list
+    end
 end
 
 local function lower(s) return type(s) == "string" and s ~= "" and s:lower() or nil end
+
+-- test59: fetched strip records over the saved ones (the fetched copy is the
+-- fresher status; what it lacks, the saved copy fills), no repeats. keep(rec)
+-- drops fetched books that don't belong in this strip.
+local function mergeFetched(saved, fetched, keep)
+    if type(fetched) ~= "table" or #fetched == 0 then return saved, 0 end
+    local by = {}
+    for i, r in ipairs(saved) do if rid(r) then by[rid(r)] = i end end
+    local added = 0
+    for _i, r in ipairs(fetched) do
+        local id = rid(r)
+        if id and (not keep or keep(r)) then
+            if by[id] then
+                local c = {}
+                for k, v in pairs(r) do c[k] = v end
+                for k, v in pairs(saved[by[id]]) do
+                    if c[k] == nil or c[k] == "" then c[k] = v end
+                end
+                saved[by[id]] = c
+            else
+                saved[#saved + 1] = r
+                by[id] = #saved
+                added = added + 1
+            end
+        end
+    end
+    return saved, added
+end
 
 local function onDevice(id)
     if id and id < 0 then return pathOf(id) ~= nil end
@@ -140,10 +370,22 @@ local function deviceStatus(id)
     if got then return got[1], got[2], got[3] end
 end
 
--- status + progress (0-1): KOReader's on this Kobo, else the queued one, else BookOrbit's
+-- status + progress (0-1). test58 (TK Dec 30): with Use BookOrbit on, a
+-- linked book's BookOrbit status matches everywhere -- it wins over the
+-- sidecar (Stranger Hold in BookOrbit showed Reading here); device percent
+-- stays the progress. Master off / local / no explicit BookOrbit status:
+-- KOReader's own status as before. Queued status is the intended one.
 local function statusOf(rec)
     local id = rid(rec)
     local ds, dp, dday = deviceStatus(id)
+    if not rec.local_id and boOn() then
+        local q = O.Queue and id and O.Queue.statusOf(id)
+        local patch = O.Store and O.Store.patches and id and O.Store.patches[id]
+        local s = q or (patch and patch.bookorbit_status) or rec.bookorbit_status
+        if type(s) == "string" and s ~= "" then
+            return s, dp or tonumber(rec.bookorbit_pct), s == "read" and dday or nil
+        end
+    end
     if ds then return ds, dp, dday end
     if rec.local_id then return nil end
     local q = O.Queue and id and O.Queue.statusOf(id)
@@ -190,9 +432,37 @@ local function seriesKey(rec) return lower(rec.series) end
 local function seriesOf(rec)
     local key = seriesKey(rec)
     if not key then return nil end
-    local list = {}
+    local list, seen = {}, {}
     for _i, r in ipairs(allBooks()) do
-        if lower(r.series) == key and tonumber(r.series_index) then list[#list + 1] = r end
+        if lower(r.series) == key and tonumber(r.series_index) then
+            list[#list + 1] = r
+            if rid(r) then seen[rid(r)] = true end
+        end
+    end
+    local more = {}
+    fromGroups("series", rec.series, more, seen)
+    for _i, r in ipairs(more) do
+        if tonumber(r.series_index) then list[#list + 1] = r end
+    end
+    -- test59: fetched series books over the saved ones; empty/partial saved
+    -- source on Wi-Fi asks BookOrbit (the page redraws when it lands)
+    local saved_n, id = #list, rid(rec)
+    local fetched = id and strip_cache[id] and strip_cache[id].series
+    if fetched then
+        mergeFetched(list, fetched, function(r)
+            return lower(r.series) == key and tonumber(r.series_index) ~= nil
+        end)
+    end
+    if not rec.local_id and id and id > 0 and boOn() then
+        local complete = savedComplete()
+        sdiagOnce(string.format("series-%d-%d-%d-%s", id, saved_n, #list, tostring(complete)),
+            string.format("series id=%d saved=%d fetched=%d shown=%d source=%s complete=%s wifi=%s",
+                id, saved_n, fetched and #fetched or 0, #list,
+                fetched and #fetched > 0 and (saved_n > 0 and "saved+wifi" or "wifi") or "saved",
+                tostring(complete), O.isWifiOn and O.isWifiOn() and "on" or "off"))
+        if (#list <= 1 or not complete) and stripFetch then
+            stripFetch(rec, #list <= 1 and "series-empty" or "series-partial")
+        end
     end
     table.sort(list, function(a, b)
         local x, y = tonumber(a.series_index), tonumber(b.series_index)
@@ -219,8 +489,15 @@ end
 -- other books by any of its authors (not the series strip's books when it has one)
 local function moreByAuthor(rec, max, skip_series)
     local mine = authorsOf(rec)
-    if next(mine) == nil then return {} end
     local id = rid(rec)
+    if next(mine) == nil then
+        -- test59: no author on the record itself (trimmed, no Offline Library):
+        -- the fetched detail can name one, then this strip can be built
+        if not rec.local_id and id and id > 0 and boOn() and stripFetch then
+            stripFetch(rec, "author-missing")
+        end
+        return {}
+    end
     local key = skip_series and seriesKey(rec) or nil
     local out = {}
     for _i, r in ipairs(allBooks()) do
@@ -234,19 +511,58 @@ local function moreByAuthor(rec, max, skip_series)
             if #out >= max then break end
         end
     end
+    -- test 29: and the authors' groups of the lists on disk
+    if #out < max then
+        local seen, more = { [id or -1] = true }, {}
+        for _i, r in ipairs(out) do if rid(r) then seen[rid(r)] = true end end
+        local names = {}
+        if type(rec.authors) == "table" then
+            for _i, a in ipairs(rec.authors) do names[#names + 1] = type(a) == "table" and a.name or a end
+        end
+        if #names == 0 and rec.author then names[1] = rec.author end
+        for _i, a in ipairs(names) do fromGroups("authors", a, more, seen, max * 3) end
+        for _i, r in ipairs(more) do
+            if #out >= max then break end
+            if not (key and lower(r.series) == key) then out[#out + 1] = r end
+        end
+    end
+    -- test59: fetched author books over the saved ones; short/partial saved
+    -- source on Wi-Fi asks BookOrbit (the page redraws when it lands)
+    local saved_n = #out
+    local fetched = id and strip_cache[id] and strip_cache[id].author
+    if fetched then
+        mergeFetched(out, fetched, function(r)
+            if rid(r) == id or (key and lower(r.series) == key) then return false end
+            for a in pairs(authorsOf(r)) do if mine[a] then return true end end
+            return false
+        end)
+        while #out > max do out[#out] = nil end
+    end
+    if not rec.local_id and id and id > 0 and boOn() then
+        local complete = savedComplete()
+        sdiagOnce(string.format("author-%d-%d-%d-%d-%s", id, saved_n, #out, max, tostring(complete)),
+            string.format("author id=%d saved=%d fetched=%d shown=%d max=%d source=%s complete=%s wifi=%s",
+                id, saved_n, fetched and #fetched or 0, #out, max,
+                fetched and #fetched > 0 and (saved_n > 0 and "saved+wifi" or "wifi") or "saved",
+                tostring(complete), O.isWifiOn and O.isWifiOn() and "on" or "off"))
+        -- a short strip from a complete saved source is genuine (the author
+        -- has few books): only empty, or a partial source, asks BookOrbit
+        if (#out == 0 or not complete) and stripFetch then
+            stripFetch(rec, #out == 0 and "author-empty" or "author-partial")
+        end
+    end
     return out
 end
 
 -- ---- Similar books (1.3.8) -----------------------------------------------------------
 -- BookOrbit's book page has "Similar books" (its own recommendations, up to 8, not the
--- series or the author's). Looked up once per book with Wi-Fi on, only for a book the
--- page has nothing else to show under, in the background; saved, so they show offline
--- too, and looked up again after 2 weeks. Until then (or offline): the saved library's
--- books sharing the most genres with it (general ones like Fiction don't count), same
--- language first.
+-- series or the author's). Looked up in the background with Wi-Fi on (test59: with
+-- the Series/More By strips in one fetch, relatedSections records kept, not just
+-- ids); the ids are saved, so they show offline too, and looked up again after
+-- 2 weeks. Until then (or offline): the saved library's books sharing the most
+-- genres with it (general ones like Fiction don't count), same language first.
 local SIMILAR_TTL = 14 * 86400
 local similar_store -- LuaSettings, opened on first use
-local similar_busy = {}
 
 local function similarFile()
     local ok, DataStorage = pcall(require, "datastorage")
@@ -289,6 +605,35 @@ local function localSimilar(rec, max)
             end
         end
     end
+    -- test 29: lists on disk by their catalog lines; only the best few read
+    local seen = { [id or -1] = true }
+    for _i, x in ipairs(scored) do if rid(x.r) then seen[rid(x.r)] = true end end
+    for _i, v in ipairs(bigViews()) do
+        local best = {}
+        v:lines(function(b)
+            if b.id and not seen[b.id] then
+                local score = 0
+                for _j, g in ipairs(b.genres) do
+                    local l = lower(g)
+                    if l and mine[l] and not GENERIC[l] then score = score + 1 end
+                end
+                if score > 0 then
+                    if rec.lang and b.lang and rec.lang == b.lang then score = score + 0.5 end
+                    best[#best + 1] = { pos = b.pos, s = score, t = b.title, id = b.id }
+                    -- kept small: the top few only
+                    if #best > max * 4 then
+                        table.sort(best, function(x, y) if x.s ~= y.s then return x.s > y.s end return x.t < y.t end)
+                        for k = #best, max + 1, -1 do best[k] = nil end
+                    end
+                end
+            end
+        end)
+        table.sort(best, function(x, y) if x.s ~= y.s then return x.s > y.s end return x.t < y.t end)
+        local places = {}
+        for k = 1, math.min(max, #best) do places[k] = best[k].pos seen[best[k].id] = true end
+        local recs = v:records(places, true)
+        for k = 1, #recs do scored[#scored + 1] = { r = recs[k], s = best[k] and best[k].s or 0 } end
+    end
     table.sort(scored, function(a, b)
         if a.s ~= b.s then return a.s > b.s end
         return tostring(a.r.title) < tostring(b.r.title)
@@ -300,57 +645,373 @@ end
 
 local again_for -- set below: redraw the page if it still shows this book
 
-local function fetchSimilar(id)
-    if similar_busy[id] or not O.isWifiOn() then return end
+-- test59: one background fetch for all three strips when the saved source is
+-- empty/partial and Wi-Fi is already on (never turned on for this): the book's
+-- detail (relatedSections records, not just ids: without a saved list the ids
+-- resolved to nothing), its series by catalog series query, its authors by
+-- catalog author query, every library (libraryId=""), bounded pages. The page
+-- redraws when it lands; a fresh fetch is trusted for STRIP_TTL, a failed one
+-- isn't retried for 5 minutes.
+stripFetch = function(rec, why)
+    local id = rec and (tonumber(rec.bookorbit_id) or rid(rec)) or nil
+    if not id or id <= 0 or rec.local_id or not boOn() then return false end
+    if strip_busy[id] then return false end
+    local have = strip_cache[id]
+    if have and os.time() - (have.t or 0) < STRIP_TTL then return false end
+    if strip_failed[id] and os.time() - strip_failed[id] < 300 then return false end
+    if not (O.isWifiOn and O.isWifiOn()) then
+        sdiagOnce("nowifi-" .. id, string.format("fetch skipped id=%d why=%s wifi=off", id, tostring(why)))
+        return false
+    end
     local client = O.boApiClient and O.boApiClient()
-    if not client or type(O.runWorker) ~= "function" then return end
-    similar_busy[id] = true
+    if not client or type(O.runWorker) ~= "function" then
+        sdiagOnce("noclient-" .. id, string.format("fetch skipped id=%d why=%s no client/worker", id, tostring(why)))
+        return false
+    end
+    local series_name = type(rec.series) == "string" and rec.series ~= "" and rec.series or nil
+    local author_names, seen_name = {}, {}
+    local function takeName(a)
+        local n = type(a) == "table" and a.name or a
+        if type(n) == "string" and n ~= "" and not seen_name[n:lower()] and #author_names < 3 then
+            seen_name[n:lower()] = true
+            author_names[#author_names + 1] = n
+        end
+    end
+    if type(rec.authors) == "table" then for _i, a in ipairs(rec.authors) do takeName(a) end end
+    takeName(rec.author)
+    strip_busy[id] = true
+    sdiag(string.format("fetch start id=%d why=%s series=%s authors=%d wifi=on",
+        id, tostring(why), series_name and "yes" or "no", #author_names))
     O.runWorker(client, function()
-        local d = client:catalogBook(id)
-        if type(d) ~= "table" then return nil end
-        local ids = {}
-        for _i, sec in ipairs(type(d.relatedSections) == "table" and d.relatedSections or {}) do
-            if type(sec) == "table" and sec.id == "similar" then
-                for _j, b in ipairs(type(sec.books) == "table" and sec.books or {}) do
-                    local bid = type(b) == "table" and tonumber(b.id)
-                    if bid then ids[#ids + 1] = bid end
+        -- in the worker: plain fields only come back (bounded, serializable)
+        local function stripItem(b)
+            if type(b) ~= "table" or not tonumber(b.id) then return nil end
+            local authors, genres, files = {}, {}, {}
+            if type(b.authors) == "table" then
+                for _i, a in ipairs(b.authors) do
+                    local n = type(a) == "table" and a.name or a
+                    if type(n) == "string" and n ~= "" then authors[#authors + 1] = n end
+                end
+            elseif type(b.authors) == "string" and b.authors ~= "" then
+                authors[1] = b.authors
+            end
+            if #authors == 0 and type(b.author) == "string" and b.author ~= "" then authors[1] = b.author end
+            if type(b.genres) == "table" then
+                for _i, g in ipairs(b.genres) do
+                    local n = type(g) == "table" and g.name or g
+                    if type(n) == "string" and n ~= "" then genres[#genres + 1] = n end
                 end
             end
+            if type(b.files) == "table" then
+                for _i, f in ipairs(b.files) do
+                    if type(f) == "table" and #files < 8 then
+                        files[#files + 1] = { id = tonumber(f.id), format = f.format, role = f.role,
+                            sizeBytes = tonumber(f.sizeBytes),
+                            mediaOverlayAvailable = f.mediaOverlayAvailable,
+                            sourceMediaOverlayAvailable = f.sourceMediaOverlayAvailable }
+                    end
+                end
+            end
+            return { id = tonumber(b.id), title = b.title or b.name, authors = authors,
+                author = authors[1],
+                seriesName = b.seriesName or (type(b.series) == "string" and b.series or nil)
+                    or (type(b.series) == "table" and b.series.name or nil),
+                seriesIndex = tonumber(b.seriesIndex) or tonumber(b.series_index),
+                seriesId = tonumber(b.seriesId)
+                    or (type(b.series) == "table" and tonumber(b.series.id) or nil),
+                readStatus = b.readStatus, progressPercentage = tonumber(b.progressPercentage),
+                updatedAt = b.updatedAt or b.coverUpdatedAt, hasCover = b.hasCover,
+                genres = #genres > 0 and genres or nil,
+                description = type(b.description) == "string" and b.description:sub(1, 6000) or nil,
+                pageCount = tonumber(b.pageCount) or tonumber(b.pages),
+                publishedDate = b.publishedDate, publishedYear = b.publishedYear,
+                published = b.published, language = b.language or b.lang,
+                addedAt = b.addedAt, lastReadAt = b.lastReadAt,
+                files = #files > 0 and files or nil }
         end
-        return { ids = ids }
+        local function itemsOf(body)
+            local out = {}
+            local items = type(body) == "table" and (body.items or body.books or body.entries) or {}
+            for _i, b in ipairs(type(items) == "table" and items or {}) do
+                local it = stripItem(b)
+                if it then out[#out + 1] = it end
+            end
+            return out
+        end
+        local errs, sections = {}, {}
+        local detail, similar, sec_series, sec_author = nil, {}, {}, {}
+        local okD, d = pcall(function() return client:catalogBook(id) end)
+        if okD and type(d) == "table" then
+            detail = stripItem(d)
+            for _i, sec in ipairs(type(d.relatedSections) == "table" and d.relatedSections or {}) do
+                if type(sec) == "table" then
+                    local books = type(sec.books) == "table" and sec.books or {}
+                    sections[#sections + 1] = tostring(sec.id or sec.title or "?") .. ":" .. #books
+                    local sid = tostring(sec.id or ""):lower()
+                    local dst = sid:find("similar", 1, true) and similar
+                        or sid:find("series", 1, true) and sec_series
+                        or (sid:find("author", 1, true) or sid:find("more", 1, true)) and sec_author or nil
+                    if dst then
+                        for _j, b in ipairs(books) do
+                            local it = stripItem(b)
+                            if it then
+                                -- a section's books may be trimmed: the section
+                                -- itself says whose they are
+                                if dst == sec_series and not it.seriesName then it.seriesName = series_name end
+                                if dst == sec_author and #(it.authors or {}) == 0 and author_names[1] then
+                                    it.authors, it.author = { author_names[1] }, author_names[1]
+                                end
+                                dst[#dst + 1] = it
+                            end
+                        end
+                    end
+                end
+            end
+        else
+            errs[#errs + 1] = "detail"
+        end
+        -- the series whole (bounded): by id when the detail names one, else by
+        -- name; an id query that answers nothing falls back to the name
+        local sname = series_name or (detail and detail.seriesName)
+        local sid = detail and detail.seriesId
+        local series_items, series_total = {}, nil
+        if sname or sid then
+            local function seriesQuery(use_id)
+                local items, total = {}, nil
+                for page = 1, 3 do
+                    local q = { libraryId = "", sort = "series", order = "asc", page = page, size = 100 }
+                    if use_id then q.seriesId = sid else q.series = sname end
+                    local okB, body = pcall(function() return client:catalogBooks(q) end)
+                    if not okB or type(body) ~= "table" then return nil end
+                    total = tonumber(body.total) or tonumber(body.totalCount) or total
+                    local got = itemsOf(body)
+                    for _i, it in ipairs(got) do items[#items + 1] = it end
+                    if body.hasNext ~= true or #got < 100 then break end
+                end
+                return items, total
+            end
+            if sid then series_items, series_total = seriesQuery(true) end
+            if (not series_items or #series_items == 0) and sname then
+                local items, total = seriesQuery(false)
+                if items and #items > #(series_items or {}) then series_items, series_total = items, total end
+            end
+            if not series_items then series_items, errs[#errs + 1] = {}, "series" end
+        end
+        if #series_items == 0 and #sec_series > 0 then series_items = sec_series end
+        -- more by each author (one bounded page each, merged)
+        local author_items, seen_id = {}, {}
+        local names = #author_names > 0 and author_names or (detail and detail.authors) or {}
+        for i = 1, math.min(3, #names) do
+            local okB, body = pcall(function()
+                return client:catalogBooks({ author = names[i], libraryId = "",
+                    sort = "title", order = "asc", page = 1, size = 100 })
+            end)
+            if okB and type(body) == "table" then
+                for _j, it in ipairs(itemsOf(body)) do
+                    if not seen_id[it.id] then seen_id[it.id] = true author_items[#author_items + 1] = it end
+                end
+            else
+                errs[#errs + 1] = "author"
+            end
+        end
+        if #author_items == 0 and #sec_author > 0 then author_items = sec_author end
+        return { detail = detail, series = series_items, series_total = series_total,
+            author = author_items, similar = similar,
+            sections = table.concat(sections, ","), errs = table.concat(errs, ",") }
     end, function(res)
-        similar_busy[id] = nil
-        if type(res) ~= "table" or type(res.ids) ~= "table" then return end
-        local st = similarStore()
-        if st then
-            st:saveSetting(tostring(id), { ids = res.ids, t = os.time() })
-            pcall(st.flush, st)
+        strip_busy[id] = nil
+        if type(res) ~= "table" then
+            strip_failed[id] = os.time()
+            sdiag(string.format("fetch failed id=%d why=%s (retry in 5 min)", id, tostring(why)))
+            return
         end
-        if again_for then again_for(id) end
-    end, 30)
+        local function toRec(item)
+            if type(item) ~= "table" or not tonumber(item.id) then return nil end
+            local r
+            if O.recordFromBo then
+                local okR, got = pcall(O.recordFromBo, item, true)
+                if okR and type(got) == "table" then r = got end
+            end
+            if not r then
+                local pct = tonumber(item.progressPercentage)
+                r = { filepath = (O.liveBookPath and O.liveBookPath(item.id))
+                        or ("bookorbit://" .. tostring(item.id)),
+                    title = item.title or _("Untitled"), authors = item.authors or {},
+                    author = item.author or "", series = item.seriesName or "",
+                    series_name = item.seriesName, series_index = item.seriesIndex,
+                    genres = item.genres, description = item.description,
+                    pages = item.pageCount, bookorbit_id = item.id,
+                    bookorbit_cv = tostring(item.updatedAt or ""):gsub("%D", ""),
+                    is_bookorbit = true,
+                    bookorbit_status = type(item.readStatus) == "string" and item.readStatus or "",
+                    bookorbit_pct = pct and math.max(0, math.min(1, pct / 100)) or nil,
+                    files = O.filesOf and O.filesOf(item) or nil }
+                if r.bookorbit_cv == "" then r.bookorbit_cv = "0" end
+            end
+            r.published = r.published or item.publishedDate
+                or (item.publishedYear and tostring(item.publishedYear)) or item.published
+            r.lang = r.lang or item.language
+            if (not r.series or r.series == "") and item.seriesName then
+                r.series, r.series_name = item.seriesName, item.seriesName
+            end
+            if r.series_index == nil then r.series_index = item.seriesIndex end
+            return r
+        end
+        local function toRecs(items, cap)
+            local out, seen = {}, {}
+            for _i, item in ipairs(type(items) == "table" and items or {}) do
+                local r = toRec(item)
+                if r and not seen[r.bookorbit_id] then
+                    seen[r.bookorbit_id] = true
+                    out[#out + 1] = r
+                    if #out >= cap then break end
+                end
+            end
+            return out
+        end
+        local function sigOf(e)
+            if not e then return "" end
+            local parts = {}
+            for _i, list in ipairs({ e.series or {}, e.author or {}, e.similar or {} }) do
+                for _j, r in ipairs(list) do parts[#parts + 1] = tostring(r.bookorbit_id) end
+                parts[#parts + 1] = "|"
+            end
+            local d = e.detail
+            parts[#parts + 1] = d and (tostring(d.series or "") .. "/" .. tostring(d.author or "")) or ""
+            return table.concat(parts, ",")
+        end
+        local entry = { t = os.time(), series = toRecs(res.series, 200),
+            author = toRecs(res.author, 100), similar = toRecs(res.similar, 12),
+            detail = toRec(res.detail), series_total = tonumber(res.series_total) }
+        -- a partial answer (one query failed) is retried sooner than a whole one
+        if type(res.errs) == "string" and res.errs ~= "" then
+            entry.t = os.time() - STRIP_TTL + 300
+        end
+        local changed = sigOf(entry) ~= sigOf(strip_cache[id])
+        strip_cache[id] = entry
+        strip_failed[id] = nil
+        -- bounded: the last few books' strips only
+        local n, oldest_id, oldest_t = 0, nil, nil
+        for bid, e in pairs(strip_cache) do
+            n = n + 1
+            if bid ~= id and (not oldest_t or (e.t or 0) < oldest_t) then oldest_id, oldest_t = bid, e.t or 0 end
+        end
+        if n > 8 and oldest_id then strip_cache[oldest_id] = nil end
+        -- Similar ids saved as before (offline resolution), only when the detail
+        -- actually answered: a failed detail must not wipe the saved picks
+        local sim_changed = false
+        if res.detail then
+            local ids = {}
+            for _i, r in ipairs(entry.similar) do ids[#ids + 1] = r.bookorbit_id end
+            local st = similarStore()
+            local before = st and st:readSetting(tostring(id))
+            sim_changed = not (type(before) == "table" and type(before.ids) == "table"
+                and table.concat(before.ids, ",") == table.concat(ids, ","))
+            if st then
+                st:saveSetting(tostring(id), { ids = ids, t = os.time() })
+                pcall(st.flush, st)
+            end
+        end
+        sdiag(string.format("fetch landed id=%d why=%s series=%d/%s author=%d similar=%d sections=%s errs=%s source=wifi",
+            id, tostring(why), #entry.series, tostring(entry.series_total or #entry.series),
+            #entry.author, #entry.similar,
+            type(res.sections) == "string" and res.sections ~= "" and res.sections or "-",
+            type(res.errs) == "string" and res.errs ~= "" and res.errs or "-"))
+        -- covers for the books the strips will show (without an Offline Library
+        -- they may not be cached yet): asked for now, the page redraws once when
+        -- they land instead of keeping title tiles
+        if O.BoCovers and O.BoCovers.wantNow and O.isWifiOn and O.isWifiOn() then
+            local want, missing = {}, {}
+            local function take(r)
+                if r and #want < 32 then
+                    want[#want + 1] = r
+                    local p = r.cover_image_path
+                    if not fileExists(p) and O.coverPathFor then p = O.coverPathFor(r.bookorbit_id, r.bookorbit_cv) end
+                    if not fileExists(p) then missing[r.bookorbit_id] = r.bookorbit_cv end
+                end
+            end
+            for _i, r in ipairs(entry.similar) do take(r) end
+            for i = 1, math.min(8, #entry.author) do take(entry.author[i]) end
+            local mine = 1
+            for i, r in ipairs(entry.series) do if r.bookorbit_id == id then mine = i end end
+            for i = math.max(1, mine - 8), math.min(#entry.series, mine + 8) do take(entry.series[i]) end
+            if next(missing) then
+                pcall(O.BoCovers.wantNow, want)
+                local function coverCheck(tries)
+                    UIManager:scheduleIn(tries == 0 and 4 or 8, function()
+                        for bid, cv in pairs(missing) do
+                            if O.coverPathFor and fileExists(O.coverPathFor(bid, cv)) then
+                                if again_for then again_for(id) end
+                                return
+                            end
+                        end
+                        if tries == 0 then coverCheck(1) end
+                    end)
+                end
+                coverCheck(0)
+            end
+        end
+        if again_for and (changed or sim_changed) then again_for(id) end
+    end, 60)
+    return true
 end
-
 similarBooks = function(rec, max)
     if rec.local_id then return localSimilar(rec, max) end
     local id = tonumber(rec.bookorbit_id)
-    local st = similarStore()
-    local saved = st and id and st:readSetting(tostring(id))
-    if id and (type(saved) ~= "table" or os.time() - (tonumber(saved.t) or 0) > SIMILAR_TTL) then
-        fetchSimilar(id)
-    end
-    if type(saved) == "table" and type(saved.ids) == "table" and #saved.ids > 0 then
-        local by = {}
-        for _i, r in ipairs(allBooks()) do by[tonumber(r.bookorbit_id) or -1] = r end
+    -- test59: fetched relatedSections records first: without a saved list the
+    -- saved ids below resolved to nothing and the strip stayed empty on Wi-Fi
+    local fetched = id and strip_cache[id] and strip_cache[id].similar
+    if fetched and #fetched > 0 then
         local out = {}
-        for _i, bid in ipairs(saved.ids) do
-            if by[bid] and bid ~= id then out[#out + 1] = by[bid] end
+        for _i, r in ipairs(fetched) do
+            if rid(r) ~= id then out[#out + 1] = r end
             if #out >= max then break end
+        end
+        sdiagOnce(string.format("similar-%d-wifi-%d-%d", id, #fetched, #out),
+            string.format("similar id=%d saved=0 fetched=%d shown=%d source=wifi wifi=%s",
+                id, #fetched, #out, O.isWifiOn and O.isWifiOn() and "on" or "off"))
+        if os.time() - (strip_cache[id].t or 0) > STRIP_TTL and stripFetch then
+            stripFetch(rec, "similar-stale")
         end
         if #out > 0 then return out end
     end
+    local st = similarStore()
+    local saved = st and id and st:readSetting(tostring(id))
+    local stale = type(saved) ~= "table" or os.time() - (tonumber(saved.t) or 0) > SIMILAR_TTL
+    local out, saved_ids = {}, 0
+    if type(saved) == "table" and type(saved.ids) == "table" and #saved.ids > 0 then
+        saved_ids = #saved.ids
+        local by = {}
+        for _i, r in ipairs(allBooks()) do by[tonumber(r.bookorbit_id) or -1] = r end
+        for _i, bid in ipairs(saved.ids) do
+            -- test 29: or from a list on disk
+            local r = by[bid]
+            if not r and bid ~= id then
+                for _j, v in ipairs(bigViews()) do
+                    r = v:find(bid)
+                    if r then break end
+                end
+            end
+            if r and bid ~= id then out[#out + 1] = r end
+            if #out >= max then break end
+        end
+    end
+    if id and boOn() then
+        -- stale picks, picks the saved source can't resolve (partial/no list),
+        -- or a short strip from a partial source: ask BookOrbit on Wi-Fi
+        local partial = #out < math.min(saved_ids, max)
+        local complete = savedComplete()
+        sdiagOnce(string.format("similar-%d-%d-%d-%s", id, saved_ids, #out, tostring(complete)),
+            string.format("similar id=%d saved=%d fetched=0 shown=%d source=saved complete=%s wifi=%s",
+                id, saved_ids, #out, tostring(complete),
+                O.isWifiOn and O.isWifiOn() and "on" or "off"))
+        if (stale or partial or (not complete and #out < max)) and stripFetch then
+            stripFetch(rec, stale and "similar-stale" or "similar-partial")
+        end
+    end
+    if #out > 0 then return out end
     return localSimilar(rec, max)
 end
-
 -- ---- Building blocks ----------------------------------------------------------------
 
 local function W(name) return require("ui/widget/" .. name) end
@@ -484,15 +1145,24 @@ local function close(refresh)
     if not page then return end
     local p = page
     page, page_id = nil, nil
+    trail, page_origin, page_title = {}, nil, nil -- test62: X/sleep exits all
     device_state = {}
     strip_sim = {} -- opened again, the strip starts on the series
     strip_owner = {} -- ... around the book
+    cur_other, other_for = nil, nil -- 2.2.18: another library's list, only while the page is open
     stats_dirty = false
     if O.Stats then
         if O.Stats.isShown() then O.Stats.close(false) end
         O.Stats.reset()
     end
     UIManager:close(p, refresh ~= false and (O.flash and O.flash("bookpage") or "full") or nil)
+    -- test62: consume a pending SimpleUI status refresh explicitly
+    -- from here too, not only through the UIManager close hook (a
+    -- later wrapper over that hook must not lose it). Coalesced
+    -- inside _statusLive, so the hook firing as well is harmless.
+    if O._statusLive and O._statusLive.consume then
+        pcall(O._statusLive.consume, "bookpage-close")
+    end
 end
 
 local function again()
@@ -507,6 +1177,156 @@ again_for = function(id)
         if O.Stats and O.Stats.isShown() then stats_dirty = true return end
         pcall(again)
     end
+end
+
+-- test62 (TK): where a fresh Book Page was opened from, resolved
+-- once: an explicit back_title from the caller wins (BookOrbit's
+-- catalog, Bookshelf's source/hero); else a SimpleUI home in the
+-- window stack; else the open book's title; else OrbitShelf.
+local function resolveOrigin(ctx)
+    if type(ctx) == "table" and type(ctx.back_title) == "string"
+            and ctx.back_title ~= "" then
+        return ctx.back_title
+    end
+    -- Bear test62 audit: a homescreen buried under the reader or a
+    -- browser is not where Close lands; only a home with no
+    -- full-screen window above it counts as the origin
+    local found = false
+    pcall(function()
+        local stack = UIManager._window_stack or {}
+        for i = #stack, 1, -1 do
+            local w = stack[i] and stack[i].widget
+            if type(w) == "table" then
+                if w.name == "homescreen" or w.name == "simpleui" then
+                    found = true
+                    return
+                end
+                if w.covers_fullscreen and not w._parked then return end
+            end
+        end
+    end)
+    if found then return "SimpleUI" end
+    local in_book = O.inBookTitle and O.inBookTitle() or nil
+    if in_book then return in_book end
+    return "OrbitShelf"
+end
+
+-- one step back only: the previous book, else the origin. The
+-- trail label wins over the in-book check in O.backLabel, or an
+-- in-book origin would override "‹ The Stranger" on the next book.
+local function trailLabel()
+    local prev = trail[#trail]
+    local t = O.shortTitle and O.shortTitle(prev and prev.title or page_origin)
+    return "‹ " .. (t or _("OrbitShelf"))
+end
+
+-- a strip tap's trail move, without the render (env-checked):
+-- tapping a book already in the trail pops back to it instead of
+-- growing a loop; otherwise the book being left is pushed, capped
+-- at about 12 (oldest book dropped, never the origin).
+local function trailTap(current_id, current_title, target_id)
+    if target_id == nil or target_id == current_id then return "same" end
+    for i = #trail, 1, -1 do
+        if trail[i].id == target_id then
+            for _j = #trail, i, -1 do trail[_j] = nil end
+            return "truncate"
+        end
+    end
+    trail[#trail + 1] = { id = current_id, title = current_title }
+    while #trail > 12 do table.remove(trail, 1) end
+    return "push"
+end
+
+local function stripTap(r_id, r)
+    if r_id == nil or r_id == page_id then return end
+    local saved_trail = {}
+    for i = 1, #trail do saved_trail[i] = trail[i] end
+    -- Bear revised audit: a throwing render may have mutated the
+    -- page globals too; restore them with the trail
+    local saved_page, saved_id, saved_ctx = page, page_id, page_ctx
+    local saved_origin, saved_title = page_origin, page_title
+    local move = trailTap(page_id, page_title, r_id)
+    if O.cfg and O.cfg.diagnostics then
+        logger.info(TAG, string.format(
+            "diag: bookpage trail: %s to id=%s origin=%s trail_depth=%d",
+            tostring(move), tostring(r_id), tostring(page_origin), #trail))
+    end
+    -- a throw mid-render must not desync the trail from the page shown
+    local okR, errR = pcall(render, recordFor(r_id, r), page_ctx, true)
+    if not okR then
+        trail = saved_trail
+        page, page_id, page_ctx = saved_page, saved_id, saved_ctx
+        page_origin, page_title = saved_origin, saved_title
+        logger.warn(TAG, "Book Page trail tap failed, trail restored:", tostring(errR))
+    end
+end
+
+-- top-left button and hardware Back: one step back, rendering
+-- that book fresh so its status and strips are current; only an
+-- empty trail closes the page to the origin.
+local function backStep()
+    local prev = trail[#trail]
+    if O.cfg and O.cfg.diagnostics then
+        logger.info(TAG, string.format(
+            "diag: bookpage trail: back origin=%s trail_depth=%d",
+            tostring(page_origin), #trail))
+    end
+    if not prev then close() return end
+    trail[#trail] = nil
+    local saved_page, saved_id, saved_ctx = page, page_id, page_ctx
+    local saved_origin, saved_title = page_origin, page_title
+    local okR, errR = pcall(render, recordFor(prev.id,
+        prev.id < 0 and { local_id = prev.id } or { bookorbit_id = prev.id }),
+        page_ctx, true)
+    if not okR then
+        trail[#trail + 1] = prev
+        page, page_id, page_ctx = saved_page, saved_id, saved_ctx
+        page_origin, page_title = saved_origin, saved_title
+        logger.warn(TAG, "Book Page trail back failed, trail restored:", tostring(errR))
+    end
+end
+
+-- test63 (TK Dec 30): holding the back label jumps straight to the
+-- first book in the trail; the label then shows the origin again
+-- (SimpleUI / BookOrbit / Bookshelf / OrbitShelf). Tap still goes
+-- one step back, Close still exits all, hardware Back one step.
+local function backFirst()
+    local first = trail[1]
+    if O.cfg and O.cfg.diagnostics then
+        logger.info(TAG, string.format(
+            "diag: bookpage trail: hold-back to first origin=%s trail_depth=%d",
+            tostring(page_origin), #trail))
+    end
+    if not first then return end
+    if #trail == 1 then backStep() return end
+    local saved_trail = {}
+    for i = 1, #trail do saved_trail[i] = trail[i] end
+    local saved_page, saved_id, saved_ctx = page, page_id, page_ctx
+    local saved_origin, saved_title = page_origin, page_title
+    trail = {}
+    local okR, errR = pcall(render, recordFor(first.id,
+        first.id < 0 and { local_id = first.id } or { bookorbit_id = first.id }),
+        page_ctx, true)
+    if not okR then
+        trail = saved_trail
+        page, page_id, page_ctx = saved_page, saved_id, saved_ctx
+        page_origin, page_title = saved_origin, saved_title
+        logger.warn(TAG, "Book Page hold-back failed, trail restored:", tostring(errR))
+    end
+end
+BookPage._backFirst = backFirst
+
+-- test env + diagnostics proof of the trail state (ids/titles only)
+function BookPage.trailState()
+    local out = {}
+    for i, e in ipairs(trail) do out[i] = { id = e.id, title = e.title } end
+    return { origin = page_origin, trail = out, label = trailLabel(),
+        page_id = page_id }
+end
+BookPage._resolveOrigin = resolveOrigin
+BookPage._trailTap = trailTap
+BookPage._trailReset = function(origin)
+    trail, page_origin = {}, origin
 end
 
 -- 2.1.0: Reading Stats for this book (Books > Book Page: Reading Stats), or nil
@@ -539,7 +1359,7 @@ local function legend()
             .. _("On this page") .. "\n"
             .. _("• Grey buttons don't apply to this book right now (Open and Remove need it on the device).") .. "\n"
             .. _("• Tap a book in a strip to see it here; swipe the series strip (or the arrows) for more.") .. "\n"
-            .. _("• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."),
+            .. _("• The top-left button goes back to the previous book, then to where this page was opened from. Close leaves straight away; a swipe down brings KOReader's top menu."),
     })
 end
 
@@ -566,6 +1386,7 @@ render = function(rec, ctx, replace)
     local id = rid(rec)
     local dev = rec.local_id ~= nil -- 2.2.7: a device book (not BookOrbit's, or BookOrbit is off)
     cur_dev = dev
+    otherBooksFor(not dev and id or nil)
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local pad = Screen:scaleBySize(14)
     local gap = Screen:scaleBySize(10)
@@ -574,9 +1395,26 @@ render = function(rec, ctx, replace)
     local widget = W("container/inputcontainer"):new{
         dimen = Geom:new{ x = 0, y = 0, w = sw, h = sh },
         covers_fullscreen = true,
+        -- test58 (TK cause): unnamed fullscreen window made SimpleUI close
+        -- its home under BookPage; closing landed stock library. Name it and
+        -- keep the home (SimpleUI's own flag) when home is in the stack.
+        name = "orbitshelf_bookpage",
         orbitshelf_perf = "book page", -- 2.1.15: diagnostics times its first draw
     }
+    widget._orbitshelf_bookpage = true
+    pcall(function()
+        for _i, e in ipairs(UIManager._window_stack or {}) do
+            local w = e and e.widget
+            if type(w) == "table" and (w.name == "homescreen" or w.name == "simpleui") then
+                widget._sui_keep_homescreen = true
+            end
+        end
+    end)
     page, page_id, page_ctx = widget, id, ctx or page_ctx
+    -- test62: origin is resolved on the fresh open (BookPage.show);
+    -- a render reached any other way resolves it here, once
+    if not page_origin then page_origin = resolveOrigin(ctx or page_ctx) end
+    page_title = rec.display_title or rec.title
 
     -- ---- 2.1.15 (TK): the redesign. Colour from the sheets' palette (the Colour Theme),
     -- grey on a grey screen. Top: ‹ · Book | Stats · More ▾ · ✕. The cover with the
@@ -669,15 +1507,14 @@ render = function(rec, ctx, replace)
     local Q = O.Queue
     local queued = Q and Q.has(id)
     local wifi = O.isWifiOn()
+    -- 2.2.18: diagnostics times the build in parts (stats, cover, text fit), to find the slow one
+    local t_stats = O.perfNow and O.perfNow()
     local sdata = statsFor(rec)
+    if O.perf and t_stats then O.perf("book page: stats", t_stats) end
 
     -- top bar: ‹ · Book | Stats · More ▾ · ✕
     -- 2.1.17 (TK): "‹ OrbitShelf", a bigger target than the bare arrow
     -- 2.2.17 (TK): opened from inside a book, it says the book (‹ Verity)
-    local back_t = tw(O.backLabel(), 15, true)
-    local back_b = tapBox(canvas(back_t:getSize().w + px(12), px(40), function(bb, x, y)
-        back_t:paintTo(bb, x + px(2), y + math.floor((px(40) - back_t:getSize().h) / 2))
-    end), function() close() end)
     -- 2.1.17 (TK): a book not read on this Kobo (not downloaded) still has BookOrbit's stats
     local bo_stats = not dev and not sdata and O.cfg and O.cfg.bookpage_stats and O.Stats and O.Stats.hasBookOrbit
         and not (O.Stats.mode and O.Stats.mode() == "device") -- 2.2.1: only this device's, if picked
@@ -707,7 +1544,7 @@ render = function(rec, ctx, replace)
     local function openStats(view)
         -- 2.1.35 (a Kobo crashed here): with Reading Stats off the stats page isn't loaded
         if not (O.cfg and O.cfg.bookpage_stats and O.Stats) then
-            UIManager:show(W("infomessage"):new{ text = _("Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Books › Book Page: Reading Stats."), timeout = 4 })
+            UIManager:show(W("infomessage"):new{ text = _("Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Stats › Book Page: Reading Stats."), timeout = 4 })
             return
         end
         if view ~= "all" and not sdata and not bo_stats then
@@ -741,9 +1578,13 @@ render = function(rec, ctx, replace)
     end)
     seg_box = seg
     local more_b = tapBox(pillW(_("More ▾"), "gold", false, nil, px(34), 13), openMore)
-    local x_t = tw("\u{2715}", 20, true)
-    local bx = tapBox(canvas(x_t:getSize().w + px(16), px(40), function(bb, x, y)
-        x_t:paintTo(bb, x + px(8), y + math.floor((px(40) - x_t:getSize().h) / 2))
+    -- 2.2.18 (TK, m81): Close, a pill like More ▾ (was ✕, thin on the Kobo's font)
+    -- test 39 (TK, m108 A): a line X like Bookshelf's icons (was the Close pill)
+    local xw, xh = px(44), px(34)
+    local bx = tapBox(canvas(xw, xh, function(bb, x, y)
+        local art = px(24)
+        O.drawIcon("x", function(a, b, w, h) bb:paintRect(a, b, w, h, INK) end,
+            x + math.floor((xw - art) / 2), y + math.floor((xh - art) / 2), art, math.max(2, px(3)))
     end), function() close() end)
     -- 2.2.7 (TK): opened in place of a home screen's book menu (Hold opens the Book Page) or
     -- from Aleph's book page: a pill back to that (Book menu… / Aleph ⇄), beside More ▾
@@ -755,6 +1596,16 @@ render = function(rec, ctx, replace)
         UIManager:nextTick(fn)
     end) or nil
     local right_w = more_b:getSize().w + px(8) + bx:getSize().w + (xp_b and (xp_b:getSize().w + px(8)) or 0)
+    -- 2.2.18 (TK): the back button gets only the room the row leaves (… to fit), so More ▾
+    -- and Close never get pushed off the screen by a long title
+    local back_t = tw(trailLabel(), 15, true, nil, math.max(px(60), inner_w - seg_w - right_w - px(28)))
+    local back_b = tapBox(canvas(back_t:getSize().w + px(12), px(40), function(bb, x, y)
+        back_t:paintTo(bb, x + px(2), y + math.floor((px(40) - back_t:getSize().h) / 2))
+    end), function() backStep() end)
+    -- test63: hold the back label to jump to the first book
+    back_b.ges_events.Hold = { GestureRange:new{ ges = "hold",
+        range = function() return back_b.dimen end } }
+    back_b.onHold = function() backFirst() return true end
     local mid_l = math.floor((inner_w - seg_w) / 2) - back_b:getSize().w
     -- the segment moves left when the right side needs the room
     mid_l = math.max(px(4), math.min(mid_l, inner_w - back_b:getSize().w - seg_w - right_w - px(4)))
@@ -1150,7 +2001,9 @@ render = function(rec, ctx, replace)
         local g2 = VerticalGroup:new{ align = "left", tagHead(_("Files"), "blue", fw, right) }
         g2[#g2 + 1] = VerticalSpan:new{ width = px(6) }
         if #file_chips == 0 then
-            g2[#g2 + 1] = tw(_("BookOrbit's list of files shows here after the shelf next refreshes."), 12, false, SUB, fw)
+            -- test 40 (Board 88): offline the list can't come; say what brings it
+            g2[#g2 + 1] = tw(O.isWifiOn and not O.isWifiOn() and _("Files show when Wi-Fi is on.")
+                or _("BookOrbit's list of files shows here after the shelf next refreshes."), 12, false, SUB, fw)
         else
             local row = HorizontalGroup:new{ align = "center" }
             local used = 0
@@ -1178,7 +2031,9 @@ render = function(rec, ctx, replace)
     end
     local buttons = VerticalGroup:new{ align = "left", acts, VerticalSpan:new{ width = px(8) }, files_box }
 
+    local t_cover = O.perfNow and O.perfNow()
     local cover = coverWidget(rec, cover_w, cover_h, false, nil, 15)
+    if O.perf and t_cover then O.perf("book page: cover", t_cover) end
     local hero = HorizontalGroup:new{ align = "top",
         cover, HorizontalSpan:new{ width = gap }, info }
 
@@ -1260,7 +2115,7 @@ render = function(rec, ctx, replace)
             local label = "#" .. tostring(tonumber(r.series_index))
             if i > from then row[#row + 1] = HorizontalSpan:new{ width = gap } end
             row[#row + 1] = miniBook(r, mw, mh, label, r_id == id, function()
-                if r_id ~= id then render(recordFor(r_id, r), page_ctx, true) end
+                stripTap(r_id, r) -- test62: pushes/truncates the trail
             end)
         end
         if many then
@@ -1294,6 +2149,27 @@ render = function(rec, ctx, replace)
     local desc_head
     desc_head = tagHead(_("Description"), "gold", inner_w)
     local desc_room = sh - fixed - pad - h(desc_head) - s4 - 1 - s8
+    -- test66 (TK): no description (missing, empty, or markup/whitespace
+    -- only) gets a placeholder instead of a one-line notice, and the
+    -- section keeps its normal height: More by / Similar stay their
+    -- normal size (the test64 larger-covers layout is gone). The
+    -- placeholder lives only in this local -- rec.description is never
+    -- written, so nothing persists, syncs or becomes searchable, and
+    -- tapping it still runs the real lookup below.
+    local desc = rec.description
+    if type(desc) ~= "string" or desc == "" then desc = nil end
+    local desc_text
+    if desc then
+        desc_text = desc:gsub("\r", ""):gsub("<[Bb][Rr]%s*/?>", "\n"):gsub("</[Pp]>", "\n"):gsub("<[^>]+>", "")
+            :gsub("&nbsp;", " "):gsub("&quot;", '"'):gsub("&#0*39;", "'"):gsub("&amp;", "&")
+            :gsub("\n\n+", "\n"):gsub("^%s+", ""):gsub("%s+$", "")
+        if desc_text == "" then desc, desc_text = nil, nil end
+    end
+    local placeholder_text
+    if not desc and Placeholder then
+        local ok_ph, text = pcall(Placeholder.textFor, rec)
+        if ok_ph and type(text) == "string" and text ~= "" then placeholder_text = text end
+    end
 
     -- more by the author. With the series strip: one row of 4 when there's still room
     -- for 4 lines of description. Without one (1.3.4): it takes the strip's place,
@@ -1324,8 +2200,9 @@ render = function(rec, ctx, replace)
         end
     end
     if #more_books > 0 then
+        local aspect = no_strip and 1.05 or 0.85
         local mw = math.floor((inner_w - 3 * gap) / 4)
-        local mh = math.floor(mw * (no_strip and 1.05 or 0.85))
+        local mh = math.floor(mw * aspect)
         local function rowOf(a, b)
             local row = HorizontalGroup:new{ align = "top" }
             for i = a, math.min(b, #more_books) do
@@ -1333,13 +2210,15 @@ render = function(rec, ctx, replace)
                 if i > a then row[#row + 1] = HorizontalSpan:new{ width = gap } end
                 local r_id = rid(r)
                 row[#row + 1] = miniBook(r, mw, mh, tostring(r.title or ""), false, function()
-                    render(recordFor(r_id, r), page_ctx, true)
+                    stripTap(r_id, r) -- test62: pushes/truncates the trail
                 end)
             end
             return row
         end
         more_head = headRow(more_title, more_btn and more_btn[1], more_btn and more_btn[2])
         -- 2.1.15b: the description keeps 2 lines (was 3 or 4): the page's top is taller now
+        -- test66: a placeholder description keeps the same 2 lines, so
+        -- More by / Similar never grows into the description's room
         local keep = 2 * line_h
         local head_need = h(more_head) + s4 + 1 + s8 + s12
         -- 2.0.0: a swipe on the section switches More by <-> Similar books
@@ -1369,30 +2248,33 @@ render = function(rec, ctx, replace)
         end
     end
 
-    local desc = rec.description
-    if type(desc) ~= "string" or desc == "" then desc = nil end
     local body, body_text, body_lines
     local function makeBody(lines)
         return TextBoxWidget:new{ text = body_text, face = desc_face, width = inner_w,
             height = lines * line_h, height_overflow_show_ellipsis = true }
     end
-    if desc and desc_room >= line_h then
-        local text = desc:gsub("\r", ""):gsub("<[Bb][Rr]%s*/?>", "\n"):gsub("</[Pp]>", "\n"):gsub("<[^>]+>", "")
-            :gsub("&nbsp;", " "):gsub("&quot;", '"'):gsub("&#0*39;", "'"):gsub("&amp;", "&")
-            :gsub("\n\n+", "\n"):gsub("^%s+", ""):gsub("%s+$", "")
+    if (desc_text or placeholder_text) and desc_room >= line_h then
+        -- a placeholder fills the same box, at the same size, as a real
+        -- description; fit() below measures it exactly the same way
         local lines = math.max(1, math.floor(desc_room / line_h))
-        body_text, body_lines = text, lines
-        body = TextBoxWidget:new{ text = text, face = desc_face, width = inner_w, height = lines * line_h,
+        body_text, body_lines = desc_text or placeholder_text, lines
+        body = TextBoxWidget:new{ text = body_text, face = desc_face, width = inner_w, height = lines * line_h,
             height_overflow_show_ellipsis = true }
     else
+        -- no room even for one line, or the placeholder file is missing:
+        -- the old one-line notice (its tap still looks the description up)
         body = TextWidget:new{ text = dev and _("No description in this book's details.")
             or (O.isWifiOn() and _("Tap here to look up the description in BookOrbit.")
             or _("No description saved (Offline Library keeps them).")), face = Font:getFace("cfont", 14),
             fgcolor = Blitbuffer.Color8(0x33), max_width = inner_w }
     end
 
-    -- 1.3.7: tapping the description opens all of it (Book Description); 2.1.0:
-    -- on the stats side, the stats page. A swipe turns the box over.
+    -- 1.3.7: tapping the description opens all of it (Book Description).
+    -- test66: tapping a placeholder does the same call, and because
+    -- rec.description was never written, showDescription still treats the
+    -- book as having none: with Wi-Fi on it looks the real description up
+    -- in BookOrbit, with Wi-Fi off (or a device book) it says so. The
+    -- placeholder itself is never shown in that popup.
     local function tappable(w)
         local sz = w:getSize()
         local box = W("container/inputcontainer"):new{ dimen = Geom:new{ w = inner_w, h = sz.h }, w }
@@ -1456,6 +2338,7 @@ render = function(rec, ctx, replace)
             if col.resetLayout then col:resetLayout() end
         end
     end
+    local t_fit = O.perfNow and O.perfNow()
     fit()
     if more and col:getSize().h > room then
         for _i = 1, 5 do table.remove(col) end
@@ -1463,6 +2346,7 @@ render = function(rec, ctx, replace)
         if col.resetLayout then col:resetLayout() end
         fit()
     end
+    if O.perf and t_fit then O.perf("book page: text fit", t_fit) end
     widget[1] = FrameContainer:new{
         dimen = Geom:new{ w = sw, h = sh },
         width = sw, height = sh,
@@ -1471,7 +2355,7 @@ render = function(rec, ctx, replace)
         col,
     }
     widget.key_events = { Close = { { Device.input and Device.input.group and Device.input.group.Back or "Back" } } }
-    function widget:onClose() close() return true end
+    function widget:onClose() backStep() return true end -- test62: hardware Back, one step
     -- a swipe down: KOReader's top menu over the page (2.1.23, TK; it used to close the page)
     widget.ges_events = { SwipeClose = { GestureRange:new{ ges = "swipe", range = widget.dimen } } }
     function widget:onSwipeClose(_arg, ges)
@@ -1500,18 +2384,30 @@ BookPage.coverWidget = coverWidget
 
 function BookPage.show(book, ctx)
     local id = idOf(book)
-    if not id then return false end
+    if not id then
+        logger.warn(TAG, "Book Page: no id for", tostring(book and (book.filepath or book.title)))
+        return false
+    end
     -- 2.2.7: a page opened fresh starts with its own ctx (not the last one's pills)
-    if not page then page_ctx = nil end
+    -- test62: and its own origin/trail, resolved once here
+    if not page then
+        page_ctx = nil
+        trail, page_title = {}, nil
+        page_origin = resolveOrigin(ctx)
+    end
     -- 2.2.12: with Diagnostics on, each open is logged before and after (TK's freeze, Nov 27)
     local diag = O.cfg and O.cfg.diagnostics
     local t0 = diag and os.clock()
-    if diag then logger.info(TAG, "diag: bookpage: opening", tostring(id), book and book.filepath and "file" or "bookorbit") end
+    if diag then logger.info(TAG, string.format(
+        "diag: bookpage: opening id=%s origin=%s trail_depth=%d source=%s",
+        tostring(id), tostring(page_origin), #trail,
+        book and book.filepath and "file" or "bookorbit")) end
     local ok, err = pcall(render, recordFor(id, book), ctx, page ~= nil)
     if diag then logger.info(TAG, string.format("diag: bookpage: %s in %d ms", ok and "shown" or "failed", math.floor((os.clock() - t0) * 1000))) end
     if not ok then
         logger.warn(TAG, "Book Page:", tostring(err))
         page, page_id = nil, nil
+        trail, page_origin, page_title = {}, nil, nil
         if O.showNotOnDevice then O.showNotOnDevice(book, ctx) end
         return false
     end
@@ -1526,7 +2422,7 @@ function BookPage.statsForPath(path, view, src, props, quiet)
     if O.cfg and O.cfg.bookpage_stats and not O.Stats then pcall(require, "orbitshelf_stats") end
     if not (O.cfg and O.cfg.bookpage_stats and O.Stats) then
         if quiet then return false end -- quiet (Quick Shelf's hold): the caller opens the Book Page instead
-        UIManager:show(W("infomessage"):new{ text = _("Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Books › Book Page: Reading Stats."), timeout = 4 })
+        UIManager:show(W("infomessage"):new{ text = _("Reading Stats is off.\n\nTurn it on in OrbitShelf's Settings › Stats › Book Page: Reading Stats."), timeout = 4 })
         return false
     end
     local rec, sdata = {}, nil
@@ -1563,6 +2459,18 @@ function BookPage.changed(id)
 end
 
 function BookPage.isShown() return page ~= nil end
+
+-- test 50 (memory): the page's resident state, let go on reclaim/suspend (main.lua
+-- skips it while the page is shown): strip places, device statuses, another
+-- library's list and the local id/path answers, all worked out again on next open
+function BookPage.forget()
+    trail, page_origin, page_title = {}, nil, nil -- test62: sleep/reclaim clears the trail
+    strip_from, strip_owner, strip_sim = {}, {}, {}
+    strip_cache, strip_failed, strip_diag_seen = {}, {}, {} -- test59: fetched strips let go too
+    device_state = {}
+    cur_other, other_for = nil, nil
+    local_paths = {}
+end
 
 -- 2.1.28: the shown page's Stats (Your Year's book popup: Stats)
 function BookPage.openStats(view)

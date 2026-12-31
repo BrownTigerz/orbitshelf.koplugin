@@ -2601,8 +2601,8 @@ msgid "• Tap a book in a strip to see it here; swipe the series strip (or the 
 msgstr "• இங்கே காண ஒரு பட்டையில் உள்ள புத்தகத்தைத் தட்டவும்; மேலும் காண தொடர்ப் பட்டையை (அல்லது அம்புக்குறிகளை) நகர்த்தவும்."
 
 #: orbitshelf_bookpage.lua:542
-msgid "• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
-msgstr "• ✕ அல்லது ‹ OrbitShelf அலமாரிக்குத் திரும்பும்; கீழே இழுத்தால் KOReader-இன் மேல் பட்டியல் வரும்."
+msgid "• Close or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
+msgstr "• மூடு அல்லது ‹ OrbitShelf அலமாரிக்குத் திரும்பும்; கீழே இழுத்தால் KOReader-இன் மேல் பட்டியல் வரும்."
 
 #: orbitshelf_bookpage.lua:681 orbitshelf_glimpse.lua:481 orbitshelf_rings.lua:1561 orbitshelf_stats.lua:3166
 msgid "Stats"
@@ -4416,12 +4416,12 @@ msgstr "ஏதோ சரியில்லை"
 msgid ""
 "• Shelves empty: check BookOrbit's sign-in and Wi-Fi, then Sync. Saved lists still show offline.\n"
 "• A book missing: Sync, or Offline › Update Now.\n"
-"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 30 minutes after each start (off by itself after 3 days). Send crash.log.\n"
+"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 1 hour after each start (off by itself after 3 days; the Debugging Menu patch can change both). Send crash.log.\n"
 "• Clean Up Cache frees cover space; covers come back when shown."
 msgstr ""
 "• அலமாரிகள் காலி: BookOrbit உள்நுழைவையும் Wi-Fi-ஐயும் சரிபார்த்து, பின் ஒத்திசை. சேமித்த பட்டியல்கள் இணையமில்லாமலும் தெரியும்.\n"
 "• ஒரு புத்தகம் இல்லை: ஒத்திசை, அல்லது இணையமில்லா › இப்போது புதுப்பி.\n"
-"• மெதுவாக அல்லது விசித்திரமாக: மேம்பட்டவை › கண்டறிதல் ஒவ்வொரு தொடக்கத்துக்குப் பின் 30 நிமிடங்கள் OrbitShelf செய்வதை crash.log-இல் எழுதும் (3 நாட்களுக்குப் பின் தானாக அணையும்). crash.log-ஐ அனுப்பவும்.\n"
+"• மெதுவாக அல்லது விசித்திரமாக: மேம்பட்டவை › கண்டறிதல் ஒவ்வொரு தொடக்கத்துக்குப் பின் 1 மணி நேரம் OrbitShelf செய்வதை crash.log-இல் எழுதும் (3 நாட்களுக்குப் பின் தானாக அணையும்; Debugging Menu பேட்ச் இரண்டையும் மாற்றலாம்). crash.log-ஐ அனுப்பவும்.\n"
 "• தற்காலிக நினைவகத்தைச் சுத்தம் செய் அட்டை இடத்தை விடுவிக்கும்; காட்டும்போது அட்டைகள் திரும்ப வரும்."
 
 #: orbitshelf_menu.lua:467
@@ -5083,8 +5083,8 @@ msgid "Diagnostics"
 msgstr "கண்டறிதல்"
 
 #: orbitshelf_menu.lua:1184
-msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
-msgstr "சிக்கல் தீர்க்க: OrbitShelf செய்வதை (அலமாரி ஏற்றங்கள், அட்டைகள், பதிவிறக்கங்கள், ஹீரோ, நேரங்கள், ஒவ்வொரு பக்கமும் எடுக்கும் நேரம்) crash.log-இல் \"orbitshelf diag\" என்ற குறியுடன் எழுதும், ஒவ்வொரு தொடக்கத்துக்கும் அல்லது இயக்கியதற்கும் பின் 30 நிமிடங்கள். 3 நாட்களுக்குப் பின் தானாக அணையும். பிழைகள் எப்படியும் crash.log-க்குச் செல்லும். வாசிப்புப் புள்ளிவிவரத்துக்கான ஒவ்வொரு BookOrbit தேடலையும் (என்ன கேட்கப்பட்டது, எவ்வளவு வந்தது) மற்றும் உங்கள் ஆண்டு அலமாரித் தட்டல்களையும் பதிவு செய்யும். இயல்பாக அணைப்பில்."
+msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 1 hour after each start or after turning it on. Turns itself off after 3 days. With the Debugging Menu patch, its Logging Time and Stop After change both (for a full-day test). Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
+msgstr "சிக்கல் தீர்க்க: OrbitShelf செய்வதை (அலமாரி ஏற்றங்கள், அட்டைகள், பதிவிறக்கங்கள், ஹீரோ, நேரங்கள், ஒவ்வொரு பக்கமும் எடுக்கும் நேரம்) crash.log-இல் \"orbitshelf diag\" என்ற குறியுடன் எழுதும், ஒவ்வொரு தொடக்கத்துக்கும் அல்லது இயக்கியதற்கும் பின் 1 மணி நேரம். 3 நாட்களுக்குப் பின் தானாக அணையும். Debugging Menu பேட்ச் இருந்தால், அதன் Logging Time, Stop After இரண்டையும் மாற்றும் (முழு நாள் சோதனைக்கு). பிழைகள் எப்படியும் crash.log-க்குச் செல்லும். வாசிப்புப் புள்ளிவிவரத்துக்கான ஒவ்வொரு BookOrbit தேடலையும் (என்ன கேட்கப்பட்டது, எவ்வளவு வந்தது) மற்றும் உங்கள் ஆண்டு அலமாரித் தட்டல்களையும் பதிவு செய்யும். இயல்பாக அணைப்பில்."
 
 #: orbitshelf_menu.lua:1190
 msgid "Get Setup"
@@ -7538,3 +7538,10 @@ msgstr "மேலே முழு அகலத்தில்"
 #: orbitshelf_menu.lua
 msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
 msgstr "ஒரு புத்தகத்தின் பாப்அப்பில் உள்ள அட்டை (ஒரு அலமாரியிலிருந்து, பக்கப் பலகையிலிருந்து, தொடரில் அடுத்தது). சிறியது: தலைப்புக்கு அருகில், முன்பு போல. மேலே முழு அகலத்தில்: பாப்அப்பின் மேற்பகுதி முழுவதும் அட்டை, கீழ்நோக்கி மங்கியபடி, அதன் மேல் தலைப்பு (சாம்பல் திரைகள்: மங்கலுக்குப் பதிலாக சொற்களின் கீழ் ஒரு வெற்றுப் பட்டை). இயல்பாக சிறியது."
+
+#: main.lua
+msgid "Restarting…"
+msgstr "மறுதொடக்கம் செய்கிறது…"
+
+msgid "Close"
+msgstr "மூடு"

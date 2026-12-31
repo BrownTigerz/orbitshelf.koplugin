@@ -1,5 +1,33 @@
 # OrbitShelf Changelog
 
+## 2.2.18 (2026-12-31)
+
+**Library picker** (Settings › Library): All Libraries, or Choose one library — or several with the **Multi Library** switch. The shelves, counts and Offline Library follow the pick, and switching libraries changes the books shown straight away.
+
+**Offline Library, per picked library:**
+- **Save In Background** or **Save And Watch**. Watch keeps the Kobo awake with the light on (best plugged in for big libraries) and shows the count, time elapsed and about how long is left. **Pause** stops for now, **Resume** picks up where it stopped, **Hide** lets it carry on in the background and lets the Kobo sleep; the window is restored on wake where the device allows it. A save that stops early says so and how much was kept — starting again carries on from there.
+- **Check For New Books**: On Wi-Fi Connect (the default), On Refresh / Sync, Both, or Off (Update only).
+- **Delete All Offline** removes every saved library's covers and details, one library after another, and says so if removal is incomplete. Downloaded books and BookOrbit aren't touched.
+- Rows grey out when they don't apply — nothing saved, already building, genres already saved with Offline Library — and the row says why.
+
+**What Counts As A Genre** (Settings › Offline): Genres Only, Tags Only or Both (the default) for the genre chips, the Genres shelf and the genre lists. Changing it rewrites the lists behind a progress popup with time elapsed; **Continue In Background** sends it behind you while it finishes, and Cancel puts the old setting back.
+
+**Offline Library In BookOrbit** (off by default): with Wi-Fi off, BookOrbit opens on its saved Home without turning Wi-Fi on, and its book lists, Authors, Series and Search open from the libraries saved offline.
+
+**BookOrbit Catch-Up** (Settings › Books, on by default): a book read with no Wi-Fi — 5 page turns or 2 minutes; marking it Finished always counts — is remembered and sent to BookOrbit later, quietly. No network: it waits, and each book is kept until BookOrbit has it.
+
+**Taps in Bookshelf** (BookOrbit Offline Use, both off by default): **Cover Opens Book Page** — a tap on a BookOrbit book opens its Book Page instead of the book. **Open Book Only From Buttons** — a tap does not open a book by accident; only its buttons do. With both on, a tap still opens the Book Page. If you set these in BookOrbit Tweaks, OrbitShelf picks them up once and keeps the two in step.
+
+**Look and footer:** **Look › Tile Icons** (off by default) puts a small icon beside each stats tile's title. **Footer › Hold Home Menu**: Pills (one row, the default) or List (three bigger rows). Holding the footer critter gains **Go To Page**.
+
+**Downloads and the Book Page:** Manage Downloads gains **Re-download** beside Remove (greyed with Wi-Fi off). The Book Page names where you opened it from (‹ SimpleUI, ‹ Bookshelf, ‹ BookOrbit, or the book you came from) and tapping through Series / More By / Similar trails back one book at a time. Books with no cover or description saved show a clean placeholder instead of a blank. With Use BookOrbit on, reading status matches BookOrbit on the Book Page, the shelf and SimpleUI's Continue Reading, with no polling.
+
+**Very large libraries:** saved lists are kept on disk and read a piece at a time, so a 15,000+ book library browses without holding it all in memory. Saved lists are checked before they replace the old one, so a partial refresh or an interrupted save is meant to leave the saved list in place. Search with Wi-Fi off is meant to stay offline and not turn Wi-Fi on by itself. Expect a first Offline Library save of a huge library to take a while; it can pause, sleep and carry on.
+
+**Translations:** lines added in 2.2.18 aren't translated yet and show in English; `locale/orbitshelf.pot` carries every line for translators.
+
+Nothing you set is changed by the update, except BookOrbit Catch-Up, which is on.
+
 ## 2.2.17 (2026-12-05)
 
 **Bookshelf 6.7:** Bookshelf now draws its own cloud on a BookOrbit book that isn't on the device, so OrbitShelf's not-on-device mark stays off on Bookshelf's covers (no more two download marks). Mark Books Not On Device stays in Look › Cover Marks for other home screens, and queued books still show the clock.
@@ -213,7 +241,7 @@ The big one since 2.0.2, tested on the Kobo as 2.1.7 to 2.1.37 (their notes are 
   - **This Kobo | BookOrbit:** your KOReader statistics, or BookOrbit's reading sessions with the API key (every device and listening). A book never read on this Kobo opens on BookOrbit.
   - **All Time:** all your reading: total time (tap: the calendar in time), days (tap: in pages), books finished, the months ring, this week, authors, genres, habits, moments; marked-finished books count.
   - **Your Year:** a ring of the year coloured by book, the books finished, and the year's shelf (Bookshelf's spines; tap one for that book).
-  - **Moments and rewards:** ReadMastery's achievements, levels and tiers for the book (with the page and chapter from now on), X-Ray (or KOAssistant's X-Ray) and Glimpse's pictures, all spoiler-free (only up to where you are).
+  - **Moments and rewards:** ReadMastery's achievements, levels and tiers for the book (with the page and chapter from now on), X-Ray (or KOAssistant's X-Ray) and Glimpse's pictures, gated to where you are where the source data supports it.
   - **Offline:** everything you've opened is saved; **BookOrbit Account › Save All Stats For Offline** saves all your BookOrbit stats at once (Wi-Fi on, only when you tap it).
 - **The Book Page, redesigned:** ‹ OrbitShelf · Book | Stats | All Time · More ▾ · ✕; one main button beside the cover, the book's files as chips (tap to pick what Download gets for this book), the description, the series strip and More by / Similar books. **More ▾**: Sync (ShelfSync, BookOrbit), Link, Highlights / Bookmarks / X-Ray, Manage Downloads, Settings.
 - **Settings is a window:** groups on the left, their settings on the right, each in its own box; open until ✕ or Back; hold one for what it does. Advanced sits above Help. **Help › Quick Setup** (also shown once after this update): Hold A Book Opens, Reading Stats, Colour, Popup Style, Cover Marks, Hero Buttons, Footer Critter in one popup.
@@ -294,7 +322,7 @@ The big one since 2.0.2, tested on the Kobo as 2.1.7 to 2.1.37 (their notes are 
 
 ## 2.1.26 (2026-11-22)
 
-- **Glimpse in the stats** (TK picked the design): the Glimpse chip opens a popup of the book's pictures (maps, family trees, the rest) and a full screen view: the picture big, then where each one is in the book along a line, with SimpleUI's critter where you are (a marker without SimpleUI). The book stays closed: OrbitShelf reads Glimpse's saved list, or runs Glimpse's own scanner over the EPUB (once a book, at close) and keeps it. Spoiler-free: Glimpse's Mode is followed (up to your chapter / whole book), with its filter and the pictures you hid or added; a picture past your chapter is never opened, just a "?". Open In Glimpse opens the book and Glimpse.
+- **Glimpse in the stats** (TK picked the design): the Glimpse chip opens a popup of the book's pictures (maps, family trees, the rest) and a full screen view: the picture big, then where each one is in the book along a line, with SimpleUI's critter where you are (a marker without SimpleUI). The book stays closed: OrbitShelf reads Glimpse's saved list, or runs Glimpse's own scanner over the EPUB (once a book, at close) and keeps it. Gated: Glimpse's Mode is followed (up to your chapter / whole book), with its filter and the pictures you hid or added; a picture past your chapter is never opened, just a "?". Open In Glimpse opens the book and Glimpse.
 - **Tap a day** (TK): on the calendar (DAYS) or a day's wedge on the ring: that day's time, pages, sittings and streak, the sittings on a 6 AM – 12 AM line with their pages, other books, highlights and ReadMastery rewards that day; ‹ › to the next day; Day View opens KOReader's own day view, Reading Insights opens Reading Insights.
 - **Moments: every ReadMastery reward** (TK): the newest five in Moments, then All N Rewards › for every one from the book, a page at a time, with Open ReadMastery (its Achievements).
 - **Records and where you read it** (TK, like BookOrbit's web Reading Log): This read (TIME / LEFT) shows longest sitting, best day, longest streak and pace; on BookOrbit also how much was read where (each device or app).

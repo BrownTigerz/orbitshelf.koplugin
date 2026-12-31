@@ -1,5 +1,5 @@
 -- Part of the OrbitShelf plugin (orbitshelf.koplugin); see main.lua.
-local VERSION = "2.2.17"
+local VERSION = "2.2.18"
 local TAG = "orbitshelf " .. VERSION .. ":"
 local SETTINGS_KEY = "orbitshelf_tweaks"
 local MENU_ID = "orbitshelf_tweaks"
@@ -16,6 +16,10 @@ local lfs = require("libs/libkoreader-lfs")
 
 -- One table the plugin's files share.
 local O = { plugin = true, VERSION = VERSION, TAG = TAG, SOURCE_ID = SOURCE_ID }
+-- Final build: no test marker beside the version.
+O.BUILD = nil
+O.BUILD_ID = nil
+O.VERSION_SHOWN = VERSION
 package.loaded["orbitshelf_core"] = O
 
 -- The old patch (2-orbitshelf-tweaks.lua 1.6.1 or older) loads before plugins and sets
@@ -279,6 +283,36 @@ function Libs.of(id)
     return loadWhere()[tostring(id)]
 end
 
+-- test62 (Bear HIGH, counts csig): Libs.gen is session-local and
+-- resets on restart, so a persisted counts signature carrying only
+-- |g<gen> could collide with a different mapping correction after
+-- a restart and serve stale counts. The mapping's own signature
+-- (order-independent hash + count, cached per generation/table)
+-- is part of the counts signature instead of relying on gen alone.
+function Libs.mappingSig()
+    local w = loadWhere()
+    if Libs._sig_where == w and Libs._sig_gen == Libs.gen
+            and Libs._sig then
+        return Libs._sig
+    end
+    -- Bear test62 audit: a plain additive hash cannot see two books
+    -- swapping libraries. Each term mixes id and library
+    -- nonlinearly, so a swap changes the signature.
+    local h, n = 0, 0
+    for id, lib in pairs(w) do
+        local idn = tonumber(id) or 0
+        local libn = tonumber(lib) or 0
+        local a, b = idn % 100000, math.floor(idn / 100000) % 100000
+        local term = ((a * 31 + libn) * 1000003 + b * 97
+            + libn * libn * 131 + a * libn * 17) % 2147483647
+        h = (h + term) % 2147483647
+        n = n + 1
+    end
+    Libs._sig = string.format("%d-%d", n, h)
+    Libs._sig_where, Libs._sig_gen = w, Libs.gen
+    return Libs._sig
+end
+
 -- books seen in a library's list (complete: the whole library, so books no longer in it
 -- are taken off). Returns true when something changed.
 function Libs.note(lib, ids, complete)
@@ -334,6 +368,14 @@ function Libs.save()
     if O.perf then O.perf("save: library books", t0) end
 end
 
+-- test 50 (memory): which library every book is in (the whole map) is read back from
+-- books.txt when next asked; unsaved changes are written first, so nothing noted is lost
+function Libs.forget()
+    if next(Libs.dirty) ~= nil then pcall(Libs.save) end
+    if next(Libs.dirty) == nil then Libs.where = nil end
+    Libs.titles, Libs.dirs = nil, {}
+end
+
 -- every library folder (and other/), for reading back what's in them
 function Libs.folders()
     local out = {}
@@ -354,6 +396,15 @@ end
 -- up or books changed library.
 local LibLines = {}
 LibLines.__index = LibLines
+-- 2.2.18 (TK Dec 11: a forced reset mid-save lost the Offline Library's file): written
+-- lines are pushed to the storage before going on (as KOReader does for its settings)
+local function fsyncFile(f)
+    f:flush()
+    local ok, ffiutil = pcall(require, "ffi/util")
+    if ok and type(ffiutil.fsyncOpenedFile) == "function" then pcall(ffiutil.fsyncOpenedFile, f) end
+end
+O.fsyncFile = fsyncFile
+
 function O.libLines(name) return setmetatable({ name = name, lines = 0, from = {}, gen = -1 }, LibLines) end
 
 function LibLines:path(lib) return Libs.dir(lib) .. "/" .. self.name end
@@ -399,6 +450,7 @@ function LibLines:append(list)
         local f = io.open(self:path(lib or nil), "a")
         if f then
             f:write(table.concat(lines, "\n"), "\n")
+            fsyncFile(f)
             f:close()
             self.lines = self.lines + #lines
         end
@@ -430,6 +482,7 @@ function LibLines:rewrite(store, line)
         local f = io.open(path .. ".tmp", "w")
         if f then
             f:write(table.concat(lines, "\n"), "\n")
+            fsyncFile(f)
             f:close()
             if not os.rename(path .. ".tmp", path) then os.remove(path .. ".tmp") ok = false end
         else
@@ -459,13 +512,17 @@ local DEFAULTS = {
     auto_rewrite_stock = false,    -- Series / Authors / Genres / Recent use BO data
     close_only_menu = false,       -- footer hamburger becomes a one-tap close X
     close_menu_side = "bottom",    -- "left" | "right" | "bottom" (= Bookshelf's own side)
-    cache_ttl = 30 * 60,           -- soft refresh window (seconds)
-    offline_ttl = 6 * 3600,        -- keep offline lists this long
+    cache_ttl = 4 * 3600,          -- test59 (TK): list/detail metadata held 4 h (was 30 min); Sync/manual refresh still forces, status patches win
+    offline_ttl = 6 * 3600,        -- unused since 2.2.18 test 19 (O.LIST_TTL, 4 h); kept so saved settings stay as they are
     hero_pills = false,            -- Download / Remove / Open In BookOrbit on hero
     hero_sync = false,             -- Sync icon at the hero's bottom right
     hero_open = "bookorbit",       -- 2.2.14 (TK): a book on the device: the middle icon opens "bookorbit" | "bookpage"
     hero_button_size = "small",    -- hero buttons and icons: "small" | "medium" | "large"
     footer_critter = false,        -- replace bottom page nav with a critter
+    page_picker = "slider",        -- test 40 (m111): tap the critter: "slider" | "numbers" in the footer
+    bookorbit_offline = false,     -- BookOrbit's own lists from the Offline Library
+    bookorbit_catchup = true,      -- test 40 (TK, Board 97): BookOrbit catch-up after reading offline (on: a fix)
+    home_menu = "pills",           -- test 40 (m112): hold Home: a quick menu as "pills" | "list"
     critter_say_page = true,       -- critter says which page / books you're on
     critter_say_witty = true,      -- witty remarks
     critter_say_recs = true,       -- picks from the books on this page
@@ -486,12 +543,24 @@ local DEFAULTS = {
     bulk_remove = false,           -- Bulk Remove… row in the hold / book menus (books on the device)
     read_status = false,           -- Reading Status… row in the hold / Not On Device / book menus
     next_in_series = false,        -- after finishing a book, back home: offer the next in its series
-    offline_library = false,       -- keep every book's details and cover on the device
+    offline_library = false,
+    offline_optout = false, -- test 51: Delete All sticks until manual save       -- keep every book's details and cover on the device
+    library_mode = false,          -- 2.2.18 (TK, m76): Library: false (not picked: BookOrbit Tweaks' filter or every library) | "all" | "custom"
+    library_ids = false,           -- 2.2.18: the picked libraries when Library is Choose (kept while All Libraries)
     diagnostics = false,           -- write what OrbitShelf does to crash.log
     language = "auto",             -- 2.2.11 (TK): Settings › Advanced › Language: "auto" (KOReader's) or a locale ("pt_BR", "ta", "en")
     lang_diag = false,             -- 2.2.11 (TK): Translation Diagnostics (koreader/settings/orbitshelf/logs/translations.log), off by itself after 3 days
     lang_diag_since = false,       -- when it was turned on
     search_bookorbit = false,      -- Bookshelf's search looks in BookOrbit instead of the device
+    -- test63 (TK Dec 30): tap options (test64a: in the BookOrbit
+    -- Offline Use submenu), copied in concept from BookOrbit
+    -- Tweaks; both off by default, current
+    -- behaviour exact while off. OrbitShelf is main when installed:
+    -- the Tweaks setting is copied once, then these decide, and a
+    -- change here is written back so Tweaks' dashboard side agrees.
+    bs_cover_bookpage = false,     -- Bookshelf: cover tap opens the Book Page
+    bs_buttons_only = false,       -- Bookshelf: only buttons open the book
+    bs_taps_copied = false,        -- one-time Tweaks copy done, or the tap options were chosen in OrbitShelf (0.2d)
     finished_days = 30,            -- Remove Finished Books: not opened here for this many days (0 = any time)
     readalong_download = "text",   -- a read-along EPUB: "text" | "narration" | "both" | "bookorbit"
     offline_update = "wifi",       -- Offline Library checks for new books: "wifi" | "refresh" | "both" | "manual"
@@ -523,11 +592,14 @@ local DEFAULTS = {
     book_cards = false,            -- 2.2.3: the stats page's cards, the same way
     stats_rows = false,            -- 2.2.9: the stats page's own rows: { order = { id }, off = { [id] = true } } (false: as always)
     pill_colours = false,          -- 2.1.36 (TK): Look › Pill Colours (off: plain pills, "standard")
+    tile_icons = false,            -- 2.2.18 (TK, m86b): Look › Tile Icons (icons from KOReader's symbols font in the stats tiles' titles)
     flash_popup = "flashui",       -- 2.1.17: Look › Screen Flashes, each kind: "ui" | "flashui" | "full"
-    flash_bookpage = "full",
+    -- test 47 (TK, Dec 19: "whatever you think is right"): the window only, not the whole
+    -- screen, for new installs (a saved choice stays)
+    flash_bookpage = "flashui",
     flash_bookpage_change = "flashui",
-    flash_stats = "full",
-    flash_stats_change = "full",
+    flash_stats = "flashui",
+    flash_stats_change = "flashui",
 }
 
 -- What the patch (up to 1.6.1) had on by default. Someone who used the patch but never
@@ -571,6 +643,64 @@ do
         for k, v in pairs(saved) do
             if DEFAULTS[k] ~= nil then cfg[k] = v end
         end
+    end
+    -- test59 migration: saveConfig writes every DEFAULTS key, so existing
+    -- installs have the old 30 min cache_ttl stored and a raised default
+    -- alone would never reach them. cache_ttl was never a menu setting,
+    -- so a stored 1800 (or a non-number) is the old default, not a choice:
+    -- move it to 4 h. Any other stored value is left alone. In memory
+    -- here; the next saveConfig persists it.
+    if type(cfg.cache_ttl) ~= "number" or cfg.cache_ttl == 30 * 60 then
+        cfg.cache_ttl = DEFAULTS.cache_ttl
+        logger.info(TAG, "diag: cache_ttl migrated to", cfg.cache_ttl, "s (4 h metadata cache)")
+    end
+    -- test63: copy the BookOrbit Tweaks tap settings once. Only when
+    -- Tweaks settings exist; a later Tweaks install still copies.
+    -- 0.2d: touching either option in OrbitShelf sets bs_taps_copied
+    -- (menu), so an explicit both-off choice is recorded as a choice
+    -- and this copy never overwrites it when Tweaks appears later.
+    -- Both-off with the flag still false is never-chosen, as before.
+    if not cfg.bs_taps_copied and G_reader_settings then
+        local tw = G_reader_settings:readSetting("bookorbit_tweaks")
+        if type(tw) == "table" then
+            -- Bear test63 audit: never overwrite a choice already
+            -- made in OrbitShelf; that choice wins and is written back
+            if cfg.bs_cover_bookpage or cfg.bs_buttons_only then
+                cfg.bs_taps_copied = true
+                -- test64a: actually write it back, so the greyed
+                -- Tweaks rows show the matching setting
+                tw.cover_opens_detail = cfg.bs_cover_bookpage == true
+                tw.buttons_only_open = cfg.bs_buttons_only == true
+                pcall(G_reader_settings.saveSetting, G_reader_settings, "bookorbit_tweaks", tw)
+                if G_reader_settings.flush then pcall(G_reader_settings.flush, G_reader_settings) end
+            else
+            cfg.bs_cover_bookpage = tw.cover_opens_detail == true
+            cfg.bs_buttons_only = tw.buttons_only_open == true
+            cfg.bs_taps_copied = true
+            end
+        end
+    end
+end
+-- test63: BookOrbit Tweaks checks this and steps aside (its two rows
+-- grey out as Set In OrbitShelf); OrbitShelf owns the setting
+package.loaded.orbitshelf_bookshelf_taps = true
+-- write a change back to the Tweaks settings table, so its dashboard
+-- side reads the same values after a restart
+function O.bsTapsWriteBack()
+    if not G_reader_settings then return end
+    local tw = G_reader_settings:readSetting("bookorbit_tweaks")
+    -- test64a: no Tweaks table saved yet (never set anything there):
+    -- make one with just these two, so the greyed Tweaks rows and a
+    -- later Tweaks install read the matching setting
+    if type(tw) ~= "table" then tw = {} end
+    tw.cover_opens_detail = cfg.bs_cover_bookpage == true
+    tw.buttons_only_open = cfg.bs_buttons_only == true
+    pcall(G_reader_settings.saveSetting, G_reader_settings, "bookorbit_tweaks", tw)
+    if G_reader_settings.flush then pcall(G_reader_settings.flush, G_reader_settings) end
+    if cfg.diagnostics then
+        logger.info(TAG, string.format(
+            "tracer: Bookshelf tap options written back to BookOrbit Tweaks: cover=%s buttons-only=%s",
+            tostring(cfg.bs_cover_bookpage), tostring(cfg.bs_buttons_only)))
     end
 end
 
@@ -926,6 +1056,7 @@ O.T = T
 O.TAG = TAG
 O.UIManager = UIManager
 O._ = _
+cfg.bookpage_stats = true -- no switch any more
 O.cfg = cfg
 O.lfs = lfs
 
@@ -978,24 +1109,37 @@ function O.inBook()
 end
 
 -- the top-left back button: "‹ OrbitShelf", or from inside a book that book's title (it goes back to it)
-function O.backLabel()
-    if O.inBook() then
-        local ui = package.loaded["apps/reader/readerui"].instance
-        local props = ui.doc_props or {}
-        local t = props.display_title or props.title
-        if type(t) ~= "string" or t == "" then
-            local f = ui.document and ui.document.file
-            local base = type(f) == "string" and f:match("([^/]+)$") or nil
-            t = base and (base:gsub("%.[^.]+$", "")) or nil
-        end
-        if type(t) == "string" and t ~= "" then
-            t = t:gsub("%s*[:(].*$", "") -- the title before a subtitle
-            if #t > 18 then
-                t = t:sub(1, 17):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", ""):gsub("%s+$", "") .. "…"
-            end
-            return "‹ " .. t
-        end
+-- a title for the back button: before a subtitle, at most 18 letters (…)
+local function shortTitle(t)
+    if type(t) ~= "string" or t == "" then return nil end
+    t = t:gsub("%s*[:(].*$", "") -- the title before a subtitle
+    if #t > 18 then
+        t = t:sub(1, 17):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", ""):gsub("%s+$", "") .. "…"
     end
+    return t ~= "" and t or nil
+end
+O.shortTitle = shortTitle
+-- 2.2.18 (TK, m82a): opened over a Book Page, Reading Stats' back button says the book
+-- (title given); inside a book it says that book; else OrbitShelf
+-- test62: the open book's title on its own, so the Book Page can
+-- resolve its origin once (trail label wins over this afterwards)
+function O.inBookTitle()
+    if not O.inBook() then return nil end
+    local ui = package.loaded["apps/reader/readerui"].instance
+    local props = ui.doc_props or {}
+    local t = props.display_title or props.title
+    if type(t) ~= "string" or t == "" then
+        local f = ui.document and ui.document.file
+        local base = type(f) == "string" and f:match("([^/]+)$") or nil
+        t = base and (base:gsub("%.[^.]+$", "")) or nil
+    end
+    return shortTitle(t)
+end
+function O.backLabel(title)
+    local in_book = O.inBookTitle()
+    if in_book then return "‹ " .. in_book end
+    local t = shortTitle(title)
+    if t then return "‹ " .. t end
     return "‹ " .. O._("OrbitShelf")
 end
 
@@ -1013,6 +1157,7 @@ function O.reloadData()
                 local saved = f.data[k]
                 if saved == nil then cfg[k] = v else cfg[k] = saved end
             end
+            cfg.bookpage_stats = true
         end
     end)
     local mods = { O.History, O.Stats, O.XRay }
@@ -1021,6 +1166,78 @@ function O.reloadData()
         if type(m) == "table" and type(m.forget) == "function" then pcall(m.forget) end
     end
     logger.info(TAG, "data read again (Test Mode put things back)")
+end
+
+-- test 33: a step timed into Diagnostics' speed list (label: min / average / max, and a line when
+-- it took 250 ms or more); nothing changes when Diagnostics is off
+function O.timed(label, fn, ...)
+    local t0 = O.perfNow and O.perfNow()
+    local function finish(...)
+        if t0 and O.perf then O.perf(label, t0) end
+        return ...
+    end
+    return finish(fn(...))
+end
+
+-- test 39 (TK, m108 A: "the look is ugly, same with the X"): line icons drawn the way
+-- Bookshelf's own footer icons look: rounded strokes on a 24-unit grid. paint(x, y, w, h)
+-- fills a box (the caller's colour); size is the icon's side in pixels; stroke in pixels.
+local ICON_PATHS = {
+    x = { { 6, 6, 18, 18 }, { 18, 6, 6, 18 } },
+    home = { { 3, 10.5, 12, 3, 21, 10.5 }, { 5.5, 9, 5.5, 20, 18.5, 20, 18.5, 9 }, { 10, 20, 10, 14, 14, 14, 14, 20 } },
+    -- Wi-Fi: two arcs drawn as short segments, and a dot
+    wifi = { { 2, 9, 6, 6, 12, 4.5, 18, 6, 22, 9 }, { 6, 13, 9, 11, 12, 10.2, 15, 11, 18, 13 } },
+}
+O.ICON_PATHS = ICON_PATHS
+local function dot(paint, cx, cy, d)
+    -- a round dot d pixels across, from horizontal runs (caps and joins come out round)
+    local n = math.max(1, math.floor(d + 0.5))
+    local rr = (d / 2) ^ 2
+    for i = 0, n - 1 do
+        local dy = i - (n - 1) / 2
+        local half = math.sqrt(math.max(0, rr - dy * dy))
+        local w = math.max(1, math.floor(2 * half + 0.5))
+        paint(math.floor(cx - w / 2 + 0.5), math.floor(cy + dy + 0.5), w, 1)
+    end
+end
+function O.drawIcon(name, paint, x, y, size, stroke)
+    local paths = ICON_PATHS[name]
+    if not paths then return end
+    local k = size / 24
+    local d = stroke or math.max(2, size / 12)
+    for _i, pts in ipairs(paths) do
+        for j = 1, #pts - 2, 2 do
+            local x1, y1, x2, y2 = x + pts[j] * k, y + pts[j + 1] * k, x + pts[j + 2] * k, y + pts[j + 3] * k
+            local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+            local steps = math.max(1, math.ceil(len))
+            for t = 0, steps do
+                dot(paint, x1 + (x2 - x1) * t / steps, y1 + (y2 - y1) * t / steps, d)
+            end
+        end
+    end
+    if name == "wifi" then dot(paint, x + 12 * k, y + 17.5 * k, d * 1.6) end
+end
+
+
+-- test 39 (m108 A): a tappable line X (size px square, icon ~60% of it), for windows that
+-- aren't sheets (the stats cards, Book Description)
+function O.xButton(size, callback)
+    local Geom = require("ui/geometry")
+    local GestureRange = require("ui/gesturerange")
+    local InputContainer = require("ui/widget/container/inputcontainer")
+    local Widget = require("ui/widget/widget")
+    local Blitbuffer = require("ffi/blitbuffer")
+    local XW = Widget:extend{}
+    function XW:getSize() return Geom:new{ w = size, h = size } end
+    function XW:paintTo(bb, x, y)
+        local art = math.floor(size * 0.6)
+        O.drawIcon("x", function(a, b, w, h) bb:paintRect(a, b, w, h, Blitbuffer.COLOR_BLACK) end,
+            x + math.floor((size - art) / 2), y + math.floor((size - art) / 2), art, math.max(2, math.floor(art / 9)))
+    end
+    local c = InputContainer:new{ dimen = Geom:new{ w = size, h = size }, XW:new{} }
+    c.ges_events = { TapX = { GestureRange:new{ ges = "tap", range = c.dimen } } }
+    function c:onTapX() if callback then callback() end return true end
+    return c
 end
 
 return O

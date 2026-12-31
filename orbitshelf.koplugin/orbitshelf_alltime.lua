@@ -42,12 +42,13 @@ local function fromKobo()
     local st = K.openStore()
     local saved = st and st:readSetting("alltime:kobo")
     local mtime = K.dbMtime()
-    if type(saved) == "table" and saved.v == 4 and mtime and saved.db_mtime == mtime then return saved end
+    if type(saved) == "table" and saved.v == 5 and mtime and saved.db_mtime == mtime then return saved end
     local conn = K.openDb()
     if not conn then return type(saved) == "table" and saved or nil end
     -- 2.2.2: v3 adds the weekday x hour grid, the sittings and each book's gaps (for the newer cards)
     -- 2.2.3: v4 counts sittings as the book page does (under 10 min / 10-30 / 30+)
-    local A = { v = 4, src = "kobo", db_mtime = mtime, days = {}, books = {}, finished = {}, hours = {},
+    local A = { v = 5, src = "kobo", -- 2.2.18 test 26: 5 (each book's best day and longest sitting)
+        db_mtime = mtime, days = {}, books = {}, finished = {}, hours = {},
         months = {}, total = 0, pages = 0 }
     local ok, err = pcall(function()
         local maxs = K.maxSec()
@@ -92,11 +93,17 @@ local function fromKobo()
                     b.secs = b.secs + secs
                     bdays[bi] = bdays[bi] or {}
                     if not bdays[bi][dk] then bdays[bi][dk] = true b.days = b.days + 1 end
+                    -- 2.2.18 (test 26, Personal Book Records): the book's most pages in a day
+                    if pg > (b.best_pg or 0) then b.best_pg, b.best_pg_t = pg, dd.t end
                     b.from = math.min(b.from or t0, t0)
                     b.last = math.max(b.last or t1, t1)
                     A.total = A.total + secs
                     local mk = dk:sub(1, 7)
                     A.months[mk] = (A.months[mk] or 0) + secs
+                    -- test 45 (m126): each month's time by book (the Months ring's slices)
+                    A.mbooks = A.mbooks or {}
+                    A.mbooks[mk] = A.mbooks[mk] or {}
+                    A.mbooks[mk][bi] = (A.mbooks[mk][bi] or 0) + secs
                 end
             end
         end
@@ -110,9 +117,14 @@ local function fromKobo()
         end
         -- the hours of the day
         local h = K.query(conn,
-            "SELECT CAST(strftime('%H', start_time, 'unixepoch', 'localtime') AS INTEGER), SUM(MIN(duration, ?))"
+            "SELECT CAST(strftime('%H', start_time, 'unixepoch', 'localtime') AS INTEGER), SUM(MIN(duration, ?)), COUNT(*)"
             .. " FROM page_stat_data GROUP BY 1;", { maxs })
-        if h then for i = 1, #h[1] do A.hours[tonumber(h[1][i]) or 0] = tonumber(h[2][i]) or 0 end end
+        -- 2.2.18 (test 26, When You Read Best): the pages turned in each hour too
+        A.hpages = {}
+        if h then for i = 1, #h[1] do
+            A.hours[tonumber(h[1][i]) or 0] = tonumber(h[2][i]) or 0
+            A.hpages[tonumber(h[1][i]) or 0] = tonumber(h[3] and h[3][i]) or 0
+        end end
         -- 2.2.2: the hours of each weekday (0 = Sunday): wh[wd * 24 + hour]
         A.wh = {}
         local wh = K.query(conn,
@@ -170,9 +182,34 @@ local function fromKobo()
         end
         table.sort(A.finished, function(a, c) return a.t < c.t end)
         -- the longest sitting (no more than 10 minutes between pages)
-        local s = K.query(conn,
+        -- test 45 (Board 140, the log: Lua went 64 → 143 MB opening Stats): the sittings are put
+        -- together in SQLite (a new one when the book changes or 10+ minutes pass), one row a
+        -- sitting, not every page read loaded into Lua; the old way stays for an old SQLite
+        -- test 47 (outside audits): the query is guarded, so an SQLite without window functions
+        -- really falls back to the old way (it threw before)
+        local okSQ, sq = pcall(K.query, conn,
+            "WITH r AS (SELECT rowid AS rid, id_book, start_time AS t, MIN(duration, ?) AS du FROM page_stat_data),"
+            .. " g AS (SELECT rid, id_book, t, du, CASE WHEN LAG(id_book) OVER w = id_book"
+            .. " AND t - (LAG(t) OVER w + LAG(du) OVER w) <= 600 THEN 0 ELSE 1 END AS nw FROM r WINDOW w AS (ORDER BY t, rid)),"
+            .. " s AS (SELECT id_book, t, du, SUM(nw) OVER (ORDER BY t, rid ROWS UNBOUNDED PRECEDING) AS sid FROM g)"
+            .. " SELECT id_book, MIN(t), SUM(du) FROM s GROUP BY sid ORDER BY sid;", { maxs })
+        if not okSQ then sq = nil end
+        local s = not sq and K.query(conn,
             "SELECT id_book, start_time, MIN(duration, ?) FROM page_stat_data ORDER BY start_time;", { maxs })
-        if s then
+        if sq then
+            local sits = {}
+            for i = 1, #(sq[1] or {}) do
+                local bi, t, du = of[tonumber(sq[1][i]) or -1], tonumber(sq[2][i]) or 0, tonumber(sq[3][i]) or 0
+                local cur = { book = bi, start = t, stop = t + du, secs = du }
+                sits[#sits + 1] = cur
+                if not A.sit or cur.secs > A.sit.secs then A.sit = { book = cur.book, start = cur.start, secs = cur.secs } end
+                local bkk = bi and A.books[bi]
+                if bkk and cur.secs > (bkk.long_sit or 0) then bkk.long_sit = cur.secs end
+            end
+            sq = nil
+            s = { sits = sits }
+        end
+        if s and not s.sits then
             local cur
             local sits = {}
             for i = 1, #s[1] do
@@ -185,8 +222,16 @@ local function fromKobo()
                 end
                 if not A.sit or cur.secs > A.sit.secs then A.sit = { book = cur.book, start = cur.start,
                     secs = cur.secs } end
+                -- 2.2.18 (test 26): each book's longest sitting
+                local bkk = bi and A.books[bi]
+                if bkk and cur.secs > (bkk.long_sit or 0) then bkk.long_sit = cur.secs end
             end
             if cur then sits[#sits + 1] = cur end
+            s = { sits = sits }
+        end
+        if s then
+            local sits = s.sits
+            s = nil
             -- 2.2.2: how long you sit: dips (under 10 minutes), medium (to 45), long; the usual one;
             -- the 8 longest
             -- 2.2.3 (TK's audit): the same three as a book's Habits (quick dips under 10 minutes,
@@ -229,6 +274,11 @@ local function fromKobo()
     A.books = keep
     for k, dd in pairs(A.days) do dd.top = remap[dd.top] or dd.top if k == "" then A.days[k] = nil end end
     for i = 1, #A.finished do A.finished[i].book = remap[A.finished[i].book] end
+    for mk, by in pairs(A.mbooks or {}) do
+        local nb = {}
+        for bi, sv in pairs(by) do if remap[bi] then nb[remap[bi]] = sv end end
+        A.mbooks[mk] = nb
+    end
     if A.sit then A.sit.book = remap[A.sit.book] end
     if A.sits then for i = 1, #A.sits.top do A.sits.top[i].book = remap[A.sits.top[i].book] end end
     if A.now then A.now.book = remap[A.now.book] end
@@ -423,17 +473,17 @@ end
 -- genres from BookOrbit's saved library records (by title)
 local function genres(A, N)
     local recs = {}
-    local pc = O.page_cache or {}
-    local ck, entry = next(pc)
-    while ck do
-        local items = type(entry) == "table" and type(entry.items) == "table" and entry.items or {}
-        for i = 1, #items do
-            local r = items[i]
-            if type(r) == "table" and type(r.genres) == "table" and #r.genres > 0 and r.title then
-                recs[key(r.title)] = r
+    -- 2.2.18 test 29: every saved list's catalog (lists on disk aren't read whole), kept only
+    -- for the books in your stats
+    local want = {}
+    for i = 1, #A.books do want[key(A.books[i].title)] = true end
+    if O.Lists then
+        O.Lists.lines(function(b)
+            if b.title and #b.genres > 0 then
+                local k = key(b.title)
+                if want[k] then recs[k] = { genres = b.genres } end
             end
-        end
-        ck, entry = next(pc, ck)
+        end)
     end
     local g, gl = {}, {}
     for i = 1, #A.books do
@@ -594,10 +644,10 @@ AllTime.PRESETS = {
     { id = "quick", name = _("Quick Look"), help = _("One page: the totals, your streak, this week"),
         cards = { "hero", "nums", "streaks", "goal", "mid" } },
     { id = "habits", name = _("Habits"), help = _("Building a routine: streaks, when and how long you read"),
-        cards = { "hero", "streaks", "goal", "clock", "sits", "finish", "mid", "yvy" } },
+        cards = { "hero", "dna", "besttime", "streaks", "goal", "clock", "sits", "finish", "mid", "yvy" } },
     { id = "books", name = _("Books"), help = _("What you read: records, milestones, finishing, series, authors"),
-        cards = { "hero", "nums", "records", "milestones", "finish", "ttf", "longshort", "series", "comebacks",
-            "authors", "mom" } },
+        cards = { "hero", "nums", "avgbook", "records", "milestones", "finish", "finrate", "sweetspot", "ttf", "longshort",
+            "series", "comebacks", "authors", "mom" } },
     { id = "all", name = _("Everything"), help = _("Every card that has something to show") },
 }
 
@@ -832,10 +882,10 @@ function AllTime.editCards(refresh, pick, deck, tab)
     -- a small pill inside the page view (the same look as the menu's pills)
     local function pillW(P, label, fill_, colour, cb, taps)
         -- 2.2.8 (TK): slimmer
-        local t = text(label, 11, true, fill_ and Sheet.pillOn(P) or INK)
+        local t = text(label, 11, true, fill_ and Sheet.pillText(P) or INK)
         local w, h = t:getSize().w + px(20), px(28)
         local c = canvas(w, h, function(bb, x, y)
-            if fill_ then roundFill(bb, x, y, w, h, math.floor(h / 2), Sheet.pillHue(P, colour or "blue"))
+            if fill_ then Sheet.paintPill(bb, x, y, w, h, Sheet.pillHue(P, colour or "blue"))
             else
                 local solid = Sheet.menuColoured(P) and (Sheet.solid(P) or P.hue(colour or "blue")) or nil
                 bb:paintBorder(x, y, w, h, px(2), solid and solid.v or INK, math.floor(h / 2))
@@ -877,11 +927,11 @@ function AllTime.editCards(refresh, pick, deck, tab)
         st.ppage = math.max(1, math.min(st.ppage or 1, math.max(1, #pages)))
         -- the tabs
         local tl = {
-            { text = _("Cards"), fill = st.tab == "cards", keep = true, colour = "blue",
+            { text = _("Cards"), pick = true, fill = st.tab == "cards", keep = true, colour = "blue",
               callback = function() st.tab, st.warn = "cards", nil redo() end },
-            { text = _("Preview"), fill = st.tab == "preview", keep = true, colour = "teal",
+            { text = _("Preview"), pick = true, fill = st.tab == "preview", keep = true, colour = "teal",
               callback = function() st.tab, st.warn = "preview", nil redo() end },
-            { text = _("Presets"), fill = st.tab == "presets", keep = true, colour = "purple",
+            { text = _("Presets"), pick = true, fill = st.tab == "presets", keep = true, colour = "purple",
               callback = function() st.tab, st.warn = "presets", nil redo() end },
         }
         local sections = { { plain = true, items = { { kind = "pills", list = tl } } } }
@@ -1082,7 +1132,7 @@ function AllTime.editCards(refresh, pick, deck, tab)
                 local nav = {}
                 nav[#nav + 1] = { text = "‹", keep = true, enabled = st.lpage > 1, callback = function() st.lpage = st.lpage - 1 redo() end }
                 nav[#nav + 1] = { text = T(_("%1 of %2"), st.lpage, lpages), keep = true, callback = function() end }
-                nav[#nav + 1] = { text = "›", keep = true, fill = true, enabled = st.lpage < lpages, callback = function() st.lpage = st.lpage + 1 redo() end }
+                nav[#nav + 1] = { text = "›", main = true, keep = true, fill = true, enabled = st.lpage < lpages, callback = function() st.lpage = st.lpage + 1 redo() end }
                 items[#items + 1] = { kind = "pills", list = nav }
             end
             sections[#sections + 1] = { plain = true, items = items }
@@ -1242,7 +1292,7 @@ function AllTime.editCards(refresh, pick, deck, tab)
                 local nav = {}
                 nav[#nav + 1] = { text = "‹", keep = true, enabled = p > 1, callback = function() st.ppage = p - 1 redo() end }
                 nav[#nav + 1] = { text = T(_("Page %1 of %2"), p, #pages), keep = true, callback = function() end }
-                nav[#nav + 1] = { text = "›", keep = true, fill = true, enabled = p < #pages, callback = function() st.ppage = p + 1 redo() end }
+                nav[#nav + 1] = { text = "›", main = true, keep = true, fill = true, enabled = p < #pages, callback = function() st.ppage = p + 1 redo() end }
                 sections[#sections + 1] = { plain = true, items = { { kind = "pills", list = nav } } }
             end
             sub = _("how the pages look now · tap a card to find it on Cards")
@@ -1297,13 +1347,17 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
     local g, tp, RAD = px(8), px(12), px(16)
     local taps = {}
     local hue = R and R.hue or function() return P.blue end
-    local function tile(w, h, title, accent, on_tap, draw, bg)
+    local function tile(w, h, title, accent, on_tap, draw, bg, ic)
+        if AllTime._notitle then title = nil end -- test 43: a card inside a tab has the tab's name
         local l = title and text(title, 10, true, SUB) or nil
+        -- 2.2.18 (m85, m86b): Look › Tile Icons
+        local icw = l and ic and K.icon and K.icon(ic, 14, accent or P.blue)
         local c = canvas(w, h, function(bb, x, y)
             roundFill(bb, x, y, w, h, RAD, bg or P.tile)
             local top = y + tp
             if l then
-                roundFill(bb, x + tp, top + px(3), px(14), px(6), px(3), accent or P.blue)
+                if icw then icw:paintTo(bb, x + tp, top + math.floor((l:getSize().h - icw:getSize().h) / 2) - px(1))
+                else roundFill(bb, x + tp, top + px(3), px(14), px(6), px(3), accent or P.blue) end
                 l:paintTo(bb, x + tp + px(20), top - px(1))
                 top = top + l:getSize().h + px(4)
             end
@@ -1478,9 +1532,14 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
         local per_day = N.days_read > 0 and A.total / N.days_read or 0
         local pph = (A.src == "kobo" and A.total > 0) and math.floor(A.pages * 3600 / A.total + 0.5) or nil
         cg[#cg + 1] = row({
-            num(_("TIME"), P.blue, durS(A.total), T(_("%1 a reading day"), durS(per_day)), function() nav.days("time") end),
+            -- test 42 (m100k): read · listened (BookOrbit's year) when there's listening
+            (A.listen and A.listen >= 60) and num(_("TIME"), P.blue, durS(A.total + A.listen),
+                T(_("%1 read · %2 listened"), durS(A.total), durS(A.listen)), function() nav.days("time") end)
+            or num(_("TIME"), P.blue, durS(A.total), T(_("%1 a reading day"), durS(per_day)), function() nav.days("time") end),
             num(_("DAYS"), P.green, N.days_read .. "/" .. N.days_since, _("days read"), function() nav.days() end),
-            num(_("BOOKS"), P.red, tostring(#A.finished), T(_("finished · %1 reading"), N.reading),
+            num(_("BOOKS"), P.red, tostring(#A.finished), (A.listen_books or 0) > 0
+                and T(_("finished · %1 reading · %2 listened"), N.reading, A.listen_books)
+                or T(_("finished · %1 reading"), N.reading),
                 function() nav.books() end),
             num(_("PAGES"), P.gold, A.pages > 0 and fmtN(A.pages) or "–",
                 pph and T(_("%1 pages an hour"), pph) or (A.pages > 0 and _("read") or _("not on BookOrbit")),
@@ -1498,42 +1557,103 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
         for i = 1, #ml do mnames[i] = O.i18n.date("%b", os.time{ year = tonumber(ml[i].k:sub(1, 4)),
             month = tonumber(ml[i].k:sub(6, 7)), day = 15, hour = 12 }) end
         -- 2.2.3 (TK's audit): "October · 19h", not "Oct 19h"; the hours as TIME says them
-        local top_t = N.top_month and text(T(_("%1 · %2"), O.i18n.date("%B", os.time{ year = tonumber(N.top_month.k:sub(1, 4)),
-            month = tonumber(N.top_month.k:sub(6, 7)), day = 15, hour = 12 }), durS(N.top_month.secs)), 20, true,
-                INK, math.floor((iw - g) * 1.25 / 2.25) - px(150)) or nil
-        local top_s = text(_("your biggest month"), 12, false, SUB)
-        local this_s = text(T(_("this month %1"), durS(N.this_month)), 12, false, SUB)
-        local mtitle = T(_("MONTHS · %1"), durS(A.total):upper())
+        local mtitle = T(_("MONTHS · %1"), durS(A.total)) -- test 43: "52h", not "52H"
         local chg = N.lwk > 0 and math.floor((N.wk - N.lwk) / N.lwk * 100 + 0.5) or nil
         cg[#cg + 1] = row({
             { 1.25, function(w, h)
+                -- test 45 (m126 A, TK: "it good"): the ring on top, the words below; each month's
+                -- piece split by book (your 3 biggest and the one you're reading; the rest grey),
+                -- this month outlined with its hours in the middle, ♪ by months you listened
+                local col_of = {}
+                do
+                    local order = {}
+                    for bi = 1, #A.books do order[#order + 1] = bi end
+                    table.sort(order, function(a, b) return (A.books[a].secs or 0) > (A.books[b].secs or 0) end)
+                    for i = 1, math.min(3, #order) do col_of[order[i]] = hue(P, order[i]) end
+                    if A.now and A.now.book then col_of[A.now.book] = hue(P, A.now.book) end
+                end
+                local grey_k = P.soft or P.mid
+                -- a saved All Time from before test 45 has no time by book: each day's main book
+                if not A.mbooks then
+                    A.mbooks = {}
+                    for dk, dd in pairs(A.days or {}) do
+                        if type(dk) == "string" and dd.top and (dd.secs or 0) > 0 then
+                            local mk = dk:sub(1, 7)
+                            A.mbooks[mk] = A.mbooks[mk] or {}
+                            A.mbooks[mk][dd.top] = (A.mbooks[mk][dd.top] or 0) + dd.secs
+                        end
+                    end
+                end
+                local LM = A.listen_months or {}
+                local this_k = os.date("%Y-%m")
+                local function mname(k, fmt) return O.i18n.date(fmt, os.time{ year = tonumber(k:sub(1, 4)),
+                    month = tonumber(k:sub(6, 7)), day = 15, hour = 12 }) end
+                local function topBook(k)
+                    local best, bs = nil, 0
+                    for bi, sv in pairs(A.mbooks and A.mbooks[k] or {}) do if sv > bs then best, bs = bi, sv end end
+                    return best and A.books[best] and A.books[best].title or nil
+                end
+                local l1a, l1b, l2a, l2b
+                if N.top_month then
+                    l1a = T(_("%1 · %2"), mname(N.top_month.k, "%B"), durS(N.top_month.secs))
+                    local tb = topBook(N.top_month.k)
+                    l1b = tb and T(_("your biggest month · mostly %1"), tb) or _("your biggest month")
+                end
+                if N.this_month > 0 and not (N.top_month and N.top_month.k == this_k) then
+                    l2a = T(_("%1 so far · %2"), mname(this_k, "%B"), durS(N.this_month))
+                    local day = tonumber(os.date("%d")) or 1
+                    local dim = tonumber(os.date("%d", os.time{ year = tonumber(os.date("%Y")), month = tonumber(os.date("%m")) + 1, day = 0, hour = 12 })) or 30
+                    local pace = day >= 3 and T(_("on pace for about %1"), durS(N.this_month / day * dim)) or nil
+                    local ls = (LM[this_k] or 0) >= 60 and ("♪ " .. T(_("%1 listened"), durS(LM[this_k]))) or nil
+                    l2b = table.concat({ pace or "", ls or "" }, (pace and ls) and " · " or "")
+                    if l2b == "" then l2b = nil end
+                end
                 return tile(w, h, mtitle, P.green, function() nav.year() end, function(bb, x, y, cw, ch)
-                    local d = math.min(ch, math.floor(cw * 0.5))
+                    local lines = {}
+                    for _i, ln in ipairs({ { l1a, 13, true, INK }, { l1b, 10, false, SUB }, { l2a, 13, true, INK }, { l2b, 10, false, SUB } }) do
+                        if ln[1] then lines[#lines + 1] = text(ln[1], ln[2], ln[3], ln[4], cw) end
+                    end
+                    local th = 0
+                    for _i, l in ipairs(lines) do th = th + l:getSize().h + px(2) end
+                    local d = math.max(px(60), math.min(cw, ch - th - px(12)))
                     if R and R.drawRing and #ml > 0 then
-                        local s = { n = math.max(#ml, 4), bars = {}, gap = 0.1, labels = {}, label_size = 10,
-                            label_gap = 14 }
+                        local s = { n = math.max(#ml, 4), bars = {}, gap = 0.1, labels = {}, label_icons = {}, label_size = 9,
+                            label_gap = 2 }
                         local mx = 1
                         for i = 1, #ml do mx = math.max(mx, ml[i].secs) end
                         local off = s.n - #ml
                         for i = 1, #ml do
-                            s.bars[off + i] = { v = ml[i].secs / mx, k = hue(P, i) }
-                            if #ml <= 12 then s.labels[off + i] = mnames[i] end
+                            local parts, other = {}, 0
+                            for bi, sv in pairs(A.mbooks and A.mbooks[ml[i].k] or {}) do
+                                if col_of[bi] then parts[#parts + 1] = { f = sv, k = col_of[bi], bi = bi } else other = other + sv end
+                            end
+                            table.sort(parts, function(a, b) return a.bi < b.bi end)
+                            if other > 0 then parts[#parts + 1] = { f = other, k = grey_k } end
+                            s.bars[off + i] = { v = ml[i].secs / mx, k = grey_k, parts = #parts > 0 and parts or nil }
+                            if ml[i].k == this_k then s.outline = off + i end
+                            if #ml <= 12 then
+                                s.labels[off + i] = O.i18n.usub(mnames[i], 1)
+                                if (LM[ml[i].k] or 0) >= 60 and K.glyph then s.label_icons[off + i] = K.glyph("note", 9, P.mid) end
+                            end
                         end
-                        s.cx, s.cy = x + math.floor(d / 2), y + math.floor(ch / 2)
-                        s.reach = math.floor(d / 2) - px(4)
+                        if #ml > 12 then s.labels, s.label_icons = nil, nil end
+                        s.cx, s.cy = x + math.floor(cw / 2), y + math.floor(d / 2)
+                        s.reach = math.floor(d / 2) - px(16)
+                        s.label_gap = 8
                         s.rin = math.floor(s.reach * 0.5)
-                        s.labels = nil
                         R.drawRing(bb, s, P)
-                        local c1 = text(tostring(#ml), 18, true, INK)
-                        local c2 = text(#ml == 1 and _("month") or _("months"), 10, false, SUB)
+                        -- the middle: this month's hours (or the count of months, before one is read)
+                        local c1 = text(N.this_month > 0 and durS(N.this_month) or tostring(#ml), 16, true, INK)
+                        local c2 = text(N.this_month > 0 and mname(this_k, "%b") or (#ml == 1 and _("month") or _("months")), 10, false, SUB)
                         c1:paintTo(bb, s.cx - math.floor(c1:getSize().w / 2), s.cy - c1:getSize().h + px(4))
                         c2:paintTo(bb, s.cx - math.floor(c2:getSize().w / 2), s.cy + px(4))
                     end
-                    local tx = x + d + px(16)
-                    local ty = y + math.floor(ch / 2) - px(40)
-                    if top_t then top_t:paintTo(bb, tx, ty) ty = ty + top_t:getSize().h end
-                    top_s:paintTo(bb, tx, ty)
-                    this_s:paintTo(bb, tx, ty + top_s:getSize().h + px(4))
+                    local ty = y + d + px(6)
+                    for _i, l in ipairs(lines) do
+                        if ty + l:getSize().h > y + ch then break end
+                        l:paintTo(bb, x, ty)
+                        ty = ty + l:getSize().h + px(2)
+                    end
                 end)
             end },
             { 1, function(w, h)
@@ -1596,15 +1716,23 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
         local by = N.by_time
         cg[#cg + 1] = row({
             { 1, function(w, h)
+                -- test 43 (TK's pick, Dec 19): a small label over the value ("Longest book" / the title)
                 local ls = {}
-                for i = 1, #moments do ls[i] = text(moments[i][2], 12, true, INK, w - 2 * tp - px(24)) end
+                for i = 1, #moments do
+                    local s0 = moments[i][2]
+                    local a, b = s0:match("^(.-):%s+(.+)$")
+                    ls[i] = { a and text(a, 10, false, SUB, w - 2 * tp - px(24)) or nil, text(b or s0, 12, true, INK, w - 2 * tp - px(24)) }
+                end
                 return tile(w, h, _("MOMENTS"), P.red, function() nav.moments(moments) end, function(bb, x, y, cw, ch)
-                    local yy = y + px(4)
+                    local yy = y + px(2)
                     for i = 1, #ls do
-                        if yy + ls[i]:getSize().h > y + ch or ls[i]:getSize().w > cw then break end
-                        disc(bb, x + px(8), yy + math.floor(ls[i]:getSize().h / 2), px(7), moments[i][1])
-                        ls[i]:paintTo(bb, x + px(24), yy)
-                        yy = yy + ls[i]:getSize().h + px(10)
+                        local l1, l2 = ls[i][1], ls[i][2]
+                        local hh = (l1 and l1:getSize().h or 0) + l2:getSize().h
+                        if yy + hh > y + ch then break end
+                        disc(bb, x + px(8), yy + math.floor(hh / 2), px(7), moments[i][1])
+                        if l1 then l1:paintTo(bb, x + px(24), yy) end
+                        l2:paintTo(bb, x + px(24), yy + (l1 and l1:getSize().h or 0))
+                        yy = yy + hh + px(8)
                     end
                 end)
             end },
@@ -1746,6 +1874,19 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
         end
     end
     if AllTime.moreTiles then pcall(AllTime.moreTiles, MEAS, TILE) end
+    -- test 42 (TK, m100k): All Time is one page: the hero, the four numbers, then three cards
+    -- that each hold a few views (tap a tab or swipe the card): Five Weeks · This Week with
+    -- Months beside it; Reading DNA · Where & When · Finishing · Authors; Highlights · Books ·
+    -- Badges. Cards in a row share a height. (Edit Cards' layout isn't used for this page.)
+    do
+        local okO, col1, info1 = pcall(AllTime.onePage, {
+            A = A, N = N, P = P, iw = iw, room = room, nav = nav, tile = tile, row = row, B = B, HAS = HAS,
+            H = H, NAT = NAT, TILE = TILE, taps = taps, g = g, tp = tp, hue = hue,
+            setRow = function(f) row = f end, getRow = function() return row end,
+        })
+        if okO and col1 then return col1, taps, N, info1 end
+        if not okO then O.logger.warn(O.TAG, "All Time one page:", tostring(col1)) end
+    end
     local meas = {}
     local function heightOf(id, sz)
         if MEAS[id] then
@@ -1806,6 +1947,418 @@ function AllTime.dashboard(A, iw, room, P, nav, page)
         end
     end
     return col, taps, N, { page = page, pages = #pages, cards = hits }
+end
+
+-- ---- test 43 (TK, m123): the top card is all-time stats -----------------------------------
+-- Row 1, the four totals: time read (and listened, striped), days read (and the share of days),
+-- books finished, pages (and your usual pace). Row 2, four all-time records and habits. Then what
+-- you're reading now. No book list: it's the same size at 8 books or 800.
+function AllTime.heroStats(c, h)
+    local A, N, P, iw, nav, taps = c.A, c.N, c.P, c.iw, c.nav, c.taps
+    local tp = c.tp
+    local Geom = require("ui/geometry")
+    local cw = iw - 2 * tp
+    local h1 = text(_("All your reading"), 20, true, INK)
+    local since = text(T(_("since %1"), K.day(N.first) .. (os.date("%Y", N.first) == os.date("%Y") and os.date(", %Y", N.first) or "")), 11, false, SUB)
+    local function pill(label)
+        local t = text(label, 11, true, INK)
+        local pw, ph = t:getSize().w + px(22), t:getSize().h + px(6)
+        local solid = P.colour and O.Sheet and O.Sheet.pillsColoured and O.Sheet.pillsColoured(P) and O.Sheet.solid(P) or nil
+        local cv = canvas(pw, ph, function(bb, x, y)
+            bb:paintBorder(x, y, pw, ph, px(2), solid and solid.v or INK, math.floor(ph / 2))
+            t:paintTo(bb, x + px(11), y + px(3))
+        end)
+        return cv
+    end
+    local p_year, p_books = pill(_("Your Year ›")), pill(_("All Your Books ›"))
+    taps[#taps + 1] = { p_year, function() nav.year() end }
+    taps[#taps + 1] = { p_books, function() nav.books() end }
+    local share = N.days_since > 0 and math.floor(N.days_read / N.days_since * 100 + 0.5) or 0
+    local pph = (A.src == "kobo" and A.total > 0) and math.floor(A.pages * 3600 / A.total + 0.5) or nil
+    local listen = (A.listen and A.listen >= 60) and A.listen or nil
+    local col4 = math.floor((cw - 3 * px(12)) / 4)
+    local top = {
+        { durS(A.total), listen and T(_("read · %1 listened"), durS(listen)) or _("read"), P.blue, function() nav.days("time") end, listen },
+        { N.days_read .. "/" .. N.days_since, T(_("days read (%1%)"), share), P.green, function() nav.days() end },
+        { tostring(#A.finished), _("books finished"), P.red, function() nav.books("finished") end },
+        { A.pages > 0 and fmtN(A.pages) or "–", pph and T(_("pages · %1 an hour"), pph) or _("pages"), P.gold, function() nav.books() end },
+    }
+    local when = N.habits and N.habits.list[1] and N.habits.list[1].name
+    local WHEN = { [_("morning")] = _("Mornings"), [_("afternoon")] = _("Afternoons"), [_("evening")] = _("Evenings"), [_("night")] = _("Nights") }
+    local low = {
+        N.streak and { T(_("%1 days"), N.streak.n), _("longest run of days") } or nil,
+        N.best and { durS(N.best.secs) .. " · " .. dayShort(N.best.t), _("best day") } or nil,
+        N.days_read > 0 and { durS(A.total / N.days_read), _("a reading day") } or nil,
+        when and { WHEN[when] or when, _("when you read most") } or nil,
+    }
+    local lowl = {}
+    for i = 1, 4 do if low[i] then lowl[#lowl + 1] = low[i] end end
+    local now_line
+    if A.now and A.now.book and A.books[A.now.book] then
+        now_line = text(T(_("Reading now: %1 · %2%"), short(A.books[A.now.book].title), math.floor(A.now.pct * 100 + 0.5)), 11, true, INK, cw)
+    end
+    local hits = {}
+    for i = 1, 4 do hits[i] = { dimen = nil } taps[#taps + 1] = { hits[i], top[i][4] } end
+    return c.tile(iw, h, nil, nil, nil, function(bb, x, y, w)
+        h1:paintTo(bb, x, y - px(2))
+        -- the pills and the date on the right of the title
+        local rx = x + w - p_books:getSize().w
+        p_books:paintTo(bb, rx, y)
+        p_books.dimen = Geom:new{ x = rx, y = y, w = p_books:getSize().w, h = p_books:getSize().h }
+        rx = rx - px(8) - p_year:getSize().w
+        p_year:paintTo(bb, rx, y)
+        p_year.dimen = Geom:new{ x = rx, y = y, w = p_year:getSize().w, h = p_year:getSize().h }
+        if rx - px(8) - since:getSize().w > x + h1:getSize().w + px(10) then
+            since:paintTo(bb, rx - px(8) - since:getSize().w, y + math.floor((p_year:getSize().h - since:getSize().h) / 2))
+        end
+        local yy = y + h1:getSize().h + px(8)
+        local rowh = 0
+        for i = 1, 4 do
+            local e = top[i]
+            local cx = x + (i - 1) * (col4 + px(12))
+            local big = text(e[1], 20, true, INK, col4)
+            local sm = text(e[2], 9, false, SUB, col4 - px(18))
+            big:paintTo(bb, cx, yy)
+            roundFill(bb, cx, yy + big:getSize().h + px(4), px(12), px(5), px(2), e[3])
+            sm:paintTo(bb, cx + px(16), yy + big:getSize().h)
+            local hh = big:getSize().h + sm:getSize().h
+            hits[i].dimen = Geom:new{ x = cx, y = yy, w = col4, h = hh }
+            rowh = math.max(rowh, hh)
+        end
+        yy = yy + rowh + px(8)
+        fill(bb, x, yy, w, 1, P.track or K.grey(K.PALE))
+        yy = yy + px(8)
+        local col = math.floor((w - (#lowl - 1) * px(12)) / math.max(1, #lowl))
+        local rh2 = 0
+        for i = 1, #lowl do
+            local cx = x + (i - 1) * (col + px(12))
+            local b1 = text(lowl[i][1], 14, true, INK, col)
+            local s1 = text(lowl[i][2], 9, false, SUB, col)
+            b1:paintTo(bb, cx, yy)
+            s1:paintTo(bb, cx, yy + b1:getSize().h)
+            rh2 = math.max(rh2, b1:getSize().h + s1:getSize().h)
+        end
+        yy = yy + rh2 + px(6)
+        if now_line and yy + now_line:getSize().h <= y + h then now_line:paintTo(bb, x, yy) end
+    end, P.tile_hero)
+end
+
+-- ---- test 42 (TK, m100k): one page with swipeable cards --------------------------------
+AllTime._tab = AllTime._tab or {}
+function AllTime.onePage(c)
+    local A, N, P, iw, room, nav, tile, g = c.A, c.N, c.P, c.iw, c.room, c.nav, c.tile, c.g
+    local B, H, NAT, TILE, taps = c.B, c.H, c.NAT, c.TILE, c.taps
+    local VG, VS, HG, HS = W("verticalgroup"), W("verticalspan"), W("horizontalgroup"), W("horizontalspan")
+    local Geom = require("ui/geometry")
+    -- a row's tiles, one by one (B.mid / B.mom / B.small build a row: the row is caught)
+    local function grab(fn)
+        if type(fn) ~= "function" then return nil end
+        local got
+        local real = c.getRow()
+        c.setRow(function(list) got = list return nil end)
+        local ok, err = pcall(fn)
+        c.setRow(real)
+        if not ok then O.logger.warn(O.TAG, "All Time one page:", tostring(err)) end
+        return got
+    end
+    -- the sizes: the natural ones, shrunk together to fit one screen
+    -- test 43 (m123): the top card holds the totals; the row of four number tiles is gone
+    local nat = { hero = px(146), mid = NAT.mid + px(30), low = px(290) }
+    local sum = nat.hero + nat.mid + nat.low + 2 * g
+    local k = sum > room and (room - 2 * g) / (sum - 2 * g) or 1
+    for nk, v in pairs(nat) do H[nk] = math.floor(v * k) end
+    H.hero = math.max(H.hero, px(136))
+    local mid_list = grab(B.mid) or {}
+    local mom_list = grab(B.mom) or {}
+    -- test 46 (TK, Dec 19: "the week/5week in all time needs to change"; m133 approved): Every
+    -- Day: every day since the first read, a month a row (the newest at the bottom; the oldest
+    -- months drop off when they don't fit), a square a day that grows with the time read, ✓ a
+    -- finish, ★ the best day, today outlined. Tap: the days card.
+    local function everyDay(w, h)
+        local today = midnight(os.time())
+        local fin = {}
+        for i = 1, #A.finished do fin[dayKey(A.finished[i].t)] = true end
+        local mx = (N.best and N.best.secs or 0) > 0 and N.best.secs or 1
+        local best_k = N.best and dayKey(N.best.t) or nil
+        local f = os.date("*t", N.first)
+        local nowt = os.date("*t", today)
+        local months = {}
+        local y, m = f.year, f.month
+        while (y < nowt.year) or (y == nowt.year and m <= nowt.month) do
+            months[#months + 1] = { y = y, m = m }
+            m = m + 1
+            if m > 12 then m, y = 1, y + 1 end
+            if #months > 240 then break end
+        end
+        local head1 = text(T(_("%1 of %2 days"), N.days_read, N.days_since), 16, true, INK)
+        local sub = { T(_("since %1"), dayShort(N.first)) }
+        if N.streak then sub[#sub + 1] = T(_("longest run %1 days"), N.streak.n) end
+        if N.best then sub[#sub + 1] = "★ " .. T(_("best %1"), dayShort(N.best.t)) end
+        local head2 = text(table.concat(sub, " · "), 10, false, SUB, w - px(24))
+        local key = text(_("bigger: more time that day · ✓ finished a book · today outlined"), 9, false, SUB, w - px(24))
+        return tile(w, h, nil, nil, function() nav.days("time") end, function(bb, x, y0, cw, ch)
+            head1:paintTo(bb, x, y0)
+            head2:paintTo(bb, x, y0 + head1:getSize().h)
+            local gy = y0 + head1:getSize().h + head2:getSize().h + px(6)
+            local lab_w = text("Mmm", 9, false, SUB):getSize().w + px(6)
+            local cell = math.max(px(6), math.floor((cw - lab_w) / 31))
+            local rowh = cell + px(3)
+            local room = math.max(1, math.floor((y0 + ch - key:getSize().h - px(4) - gy) / rowh))
+            local from = math.max(1, #months - room + 1)
+            local ry = gy
+            for mi = from, #months do
+                local mo = months[mi]
+                local mt = os.time{ year = mo.y, month = mo.m, day = 15, hour = 12 }
+                local l = text(O.i18n.date("%b", mt), 9, false, SUB)
+                l:paintTo(bb, x, ry + math.floor((cell - l:getSize().h) / 2))
+                local ndays = tonumber(os.date("%d", os.time{ year = mo.y, month = mo.m + 1, day = 0, hour = 12 })) or 30
+                for dn = 1, ndays do
+                    local t = os.time{ year = mo.y, month = mo.m, day = dn, hour = 12 }
+                    if midnight(t) >= midnight(N.first) and midnight(t) <= today then
+                        local cx0 = x + lab_w + (dn - 1) * cell
+                        local dk = dayKey(t)
+                        local dd = A.days[dk]
+                        roundFill(bb, cx0, ry, cell - px(2), cell, px(2), P.cell)
+                        if dd and (dd.secs or 0) > 0 then
+                            local f2 = math.sqrt(math.min(1, dd.secs / mx))
+                            local sz = math.max(px(3), math.floor((cell - px(2)) * (0.35 + 0.65 * f2)))
+                            local off = math.floor((cell - px(2) - sz) / 2)
+                            roundFill(bb, cx0 + off, ry + math.floor((cell - sz) / 2), sz, sz, px(2), P.green)
+                        end
+                        if midnight(t) == today then bb:paintBorder(cx0, ry, cell - px(2), cell, px(2), INK, px(2)) end
+                        local mk = fin[dk] and "✓" or (dk == best_k and "★" or nil)
+                        if mk then
+                            local mt2 = text(mk, 8, true, INK)
+                            mt2:paintTo(bb, cx0 + math.floor((cell - px(2) - mt2:getSize().w) / 2), ry + math.floor((cell - mt2:getSize().h) / 2))
+                        end
+                    end
+                end
+                ry = ry + rowh
+            end
+            key:paintTo(bb, x, y0 + ch - key:getSize().h)
+        end)
+    end
+    -- Your Weeks: a bar a week since the first read (the newest on the right, as many as fit),
+    -- read time solid, listening an outline with ♪ on top, a dotted line at your usual week
+    local function yourWeeks(w, h)
+        local today = midnight(os.time())
+        local function weekStart(t)
+            local tt = os.date("*t", t)
+            return os.time{ year = tt.year, month = tt.month, day = tt.day - (tt.wday - 1), hour = 12 }
+        end
+        local ws_now = weekStart(today)
+        local first_ws = weekStart(N.first)
+        local weeks = {}
+        local t = first_ws
+        while t <= ws_now + 3600 do
+            local s2 = 0
+            for i = 0, 6 do
+                local dd = A.days[dayKey(t + i * 86400)]
+                if dd then s2 = s2 + (dd.secs or 0) end
+            end
+            weeks[#weeks + 1] = { t = t, s = s2, l = (A.listen_weeks or {})[os.date("%Y-%m-%d", t)] or 0 }
+            t = os.time{ year = tonumber(os.date("%Y", t)), month = tonumber(os.date("%m", t)), day = tonumber(os.date("%d", t)) + 7, hour = 12 }
+            if #weeks > 600 then break end
+        end
+        local tot, n, best = 0, 0, nil
+        for i = 1, #weeks - 1 do -- the week in progress isn't a full week
+            tot, n = tot + weeks[i].s, n + 1
+            if not best or weeks[i].s > best.s then best = weeks[i] end
+        end
+        local usual = n > 0 and tot / n or (weeks[#weeks] and weeks[#weeks].s or 0)
+        local head1 = text(T(_("%1 a week"), durS(usual)), 16, true, INK)
+        local sub = { _("your usual") }
+        if best and best.s > 0 then sub[#sub + 1] = T(_("best week %1 (%2)"), dayShort(best.t), durS(best.s)) end
+        if weeks[#weeks] then sub[#sub + 1] = T(_("this week %1 so far"), durS(weeks[#weeks].s)) end
+        local head2 = text(table.concat(sub, " · "), 10, false, SUB, w - px(24))
+        local key = text(_("bar: read · ♪ outline: listened · dotted: your usual week"), 9, false, SUB, w - px(24))
+        return tile(w, h, nil, nil, function() nav.days("time") end, function(bb, x, y0, cw, ch)
+            head1:paintTo(bb, x, y0)
+            head2:paintTo(bb, x, y0 + head1:getSize().h)
+            local gy = y0 + head1:getSize().h + head2:getSize().h + px(8)
+            local lab_h = text("Sep", 9, false, SUB):getSize().h
+            local gh = y0 + ch - key:getSize().h - px(4) - lab_h - px(2) - gy
+            local slot = math.max(px(10), math.floor(cw / 16))
+            local fit = math.max(1, math.floor(cw / slot))
+            local from = math.max(1, #weeks - fit + 1)
+            local mx = math.max(1, usual)
+            for i = from, #weeks do mx = math.max(mx, weeks[i].s + weeks[i].l) end
+            local base = gy + gh
+            local last_m
+            for i = from, #weeks do
+                local wv = weeks[i]
+                local bx = x + (i - from) * slot
+                local bw = slot - px(4)
+                local bh = math.floor(gh * (wv.s - math.min(wv.s, wv.l)) / mx)
+                local lh = math.floor(gh * wv.l / mx)
+                if bh > 0 then roundFill(bb, bx, base - bh, bw, bh, px(3), best == wv and P.gold or P.blue) end
+                if lh >= px(4) and O.Stats and O.Stats.hatch then O.Stats.hatch(bb, bx, base - bh - lh, bw, lh, { v = INK }) end
+                local mo = os.date("%m", wv.t)
+                if mo ~= last_m then
+                    last_m = mo
+                    local l = text(O.i18n.date("%b", wv.t), 9, false, SUB)
+                    if bx + l:getSize().w <= x + cw then l:paintTo(bb, bx, base + px(2)) end
+                end
+            end
+            -- the usual week, dotted
+            local uy = base - math.floor(gh * usual / mx)
+            for dx = 0, cw - 1, px(8) do bb:paintRect(x + dx, uy, px(4), 1, SUB) end
+            bb:paintRect(x, base, cw, 1, SUB)
+            key:paintTo(bb, x, y0 + ch - key:getSize().h)
+        end)
+    end
+    -- what's in each card, in order: { tab name, builder(w, h) }
+    local function fromTile(id) return TILE[id] and function(w, h) return TILE[id](w, h) end or nil end
+    local function authorsTile()
+        local au = N.authors
+        if not au[1] then return nil end
+        return function(w, h)
+            return tile(w, h, nil, nil, function() nav.authors(au) end, function(bb, x, y, cw, ch)
+                local yy = y
+                for i = 1, math.min(6, #au) do
+                    local a = au[i]
+                    local l1 = text(a.name, 12, i == 1, INK, math.floor(cw * 0.62))
+                    local l2 = text(((a.secs or 0) >= 60 and durS(a.secs) .. " · " or "")
+                        .. (a.n == 1 and _("1 book") or T(_("%1 books"), a.n)), 10, false, SUB)
+                    if yy + l1:getSize().h > y + ch then break end
+                    l1:paintTo(bb, x, yy)
+                    l2:paintTo(bb, x + cw - l2:getSize().w, yy + px(2))
+                    yy = yy + l1:getSize().h + px(6)
+                end
+            end)
+        end
+    end
+    -- test 43 (TK's pick, Dec 19): books you started and haven't touched in 14+ days (an hour or more
+    -- read here, not finished), with when you last read them; it was a finish rate that counted
+    -- books read elsewhere
+    local function stalledTile(w, h)
+        local out = {}
+        local now_t = os.time()
+        for i = 1, #A.books do
+            local b = A.books[i]
+            local last_t = b.last or b.to or b.from
+            if not N.fin[i] and (b.secs or 0) >= 3600 and last_t and now_t - last_t >= 14 * 86400 then
+                out[#out + 1] = { i = i, t = last_t }
+            end
+        end
+        table.sort(out, function(a, b) return a.t > b.t end)
+        return tile(w, h, nil, nil, function() nav.books("reading") end, function(bb, x, y, cw, ch)
+            if #out == 0 then
+                local t1 = text(_("Nothing stalled"), 16, true, INK, cw)
+                t1:paintTo(bb, x, y)
+                W("textboxwidget"):new{ text = _("Every book you've put an hour into is finished or read in the last two weeks."),
+                    face = require("ui/font"):getFace("cfont", 11), width = cw, fgcolor = SUB }:paintTo(bb, x, y + t1:getSize().h + px(4))
+                return
+            end
+            local t1 = text(#out == 1 and _("1 book waiting") or T(_("%1 books waiting"), #out), 16, true, INK, cw)
+            t1:paintTo(bb, x, y)
+            local yy = y + t1:getSize().h + px(6)
+            for k2 = 1, #out do
+                local b = A.books[out[k2].i]
+                local l1 = text(short(b.title), 12, true, INK, cw)
+                local l2 = text(T(_("last read %1 · %2 in"), dayShort(out[k2].t), durS(b.secs or 0)), 10, false, SUB, cw)
+                if yy + l1:getSize().h + l2:getSize().h > y + ch then break end
+                l1:paintTo(bb, x, yy)
+                l2:paintTo(bb, x, yy + l1:getSize().h)
+                yy = yy + l1:getSize().h + l2:getSize().h + px(6)
+            end
+        end)
+    end
+    local function list(...)
+        local out = {}
+        for _i, it in ipairs({ ... }) do if it[2] then out[#out + 1] = it end end
+        return out
+    end
+    local GROUPS = {
+        -- test 46 (m133): Five Weeks and This Week (the Stats page's) gave way to these
+        weeks = list({ _("Every Day"), everyDay }, { _("Your Weeks"), yourWeeks }),
+        -- test 43: tab names say what's in them; Finishing became Stalled (TK's pick)
+        you = list({ _("Reading DNA"), fromTile("dna") }, { _("When You Read"), fromTile("besttime") or fromTile("clock") },
+            { _("Stalled"), stalledTile }, { _("Authors"), authorsTile() }),
+        keep = list({ _("Highlights"), mom_list[1] and mom_list[1][2] }, { _("Books"), mom_list[2] and mom_list[2][2] },
+            -- test 45 (m127): Milestones a tab of its own; Badges keeps the records
+            { _("Milestones"), fromTile("milestones") }, { _("Badges"), fromTile("records") }),
+    }
+    local groups_info = {}
+    -- a card with tabs along the top and dots under it
+    local function group(gid, w, h)
+        local tabs = GROUPS[gid]
+        if not tabs or #tabs == 0 then return nil end
+        local cur = math.max(1, math.min(AllTime._tab[gid] or 1, #tabs))
+        AllTime._tab[gid] = cur
+        local labs, th = {}, 0
+        for i = 1, #tabs do
+            labs[i] = text(tabs[i][1], 10, i == cur, INK)
+            th = math.max(th, labs[i]:getSize().h + px(8))
+        end
+        local dots_h = #tabs > 1 and px(14) or 0
+        local inner_h = h - th - px(6) - dots_h
+        AllTime._notitle = true
+        local okI, inner = pcall(tabs[cur][2], w, inner_h)
+        AllTime._notitle = nil
+        if not okI then O.logger.warn(O.TAG, "All Time card", gid, tostring(inner)) inner = nil end
+        -- test 43: a view with nothing to show yet says so (it was a blank card)
+        if not inner then
+            local nt = text(_("Not enough reading yet for this one."), 12, false, SUB, w - 2 * c.tp)
+            inner = canvas(w, inner_h, function(bb, x, y) nt:paintTo(bb, x + c.tp, y + c.tp) end)
+        end
+        local hits = {}
+        for i = 1, #tabs do
+            hits[i] = { dimen = nil }
+            taps[#taps + 1] = { hits[i], function()
+                if AllTime._tab[gid] ~= i then AllTime._tab[gid] = i if nav.refresh then nav.refresh() end end
+            end }
+        end
+        local cv = canvas(w, h, function(bb, x, y)
+            roundFill(bb, x, y, w, h, px(16), P.tile)
+            local tx = x + px(12)
+            for i = 1, #tabs do
+                local lw = labs[i]:getSize().w + px(16)
+                if tx + lw > x + w - px(8) then hits[i].dimen = nil break end
+                if i == cur then roundFill(bb, tx, y + px(6), lw, th, math.floor(th / 2), P.colour and P.cell or K.grey(K.PALE))
+                else bb:paintBorder(tx, y + px(6), lw, th, 1, K.SOFT, math.floor(th / 2)) end
+                labs[i]:paintTo(bb, tx + px(8), y + px(6) + math.floor((th - labs[i]:getSize().h) / 2))
+                hits[i].dimen = Geom:new{ x = tx, y = y + px(6), w = lw, h = th }
+                tx = tx + lw + px(6)
+            end
+            if inner then pcall(inner.paintTo, inner, bb, x, y + th + px(6)) end
+            if dots_h > 0 then
+                local dw = px(12)
+                local dx = x + math.floor((w - #tabs * dw) / 2)
+                local dy = y + h - math.floor(dots_h / 2) - px(2)
+                for i = 1, #tabs do
+                    if i == cur then disc(bb, dx + (i - 1) * dw + math.floor(dw / 2), dy, px(4), { v = K.MID })
+                    else bb:paintBorder(dx + (i - 1) * dw + math.floor(dw / 2) - px(4), dy - px(4), px(8), px(8), 1, K.MID, px(4)) end
+                end
+            end
+        end)
+        groups_info[#groups_info + 1] = { w = cv, id = gid, n = #tabs }
+        return cv
+    end
+    local col = VG:new{ align = "left" }
+    local function add(wd)
+        if not wd then return end
+        if #col > 0 then col[#col + 1] = VS:new{ width = g } end
+        col[#col + 1] = wd
+    end
+    local okH, hero = pcall(AllTime.heroStats, c, H.hero)
+    if not okH then O.logger.warn(O.TAG, "All Time top card:", tostring(hero)) okH, hero = pcall(B.hero) end
+    add(okH and hero or nil)
+    -- Five Weeks · This Week | Months
+    -- test 47 (TK, m134 approved): half and half, lined up with the two cards below
+    local lw = math.floor((iw - g) / 2)
+    local mid_l = group("weeks", lw, H.mid)
+    local months = mid_list[1] and select(2, pcall(mid_list[1][2], iw - lw - g, H.mid))
+    if mid_l and type(months) == "table" then add(HG:new{ align = "top", mid_l, HS:new{ width = g }, months })
+    else add(mid_l or (type(months) == "table" and months or nil)) end
+    -- the two lower cards
+    local hw = math.floor((iw - g) / 2)
+    local you = group("you", hw, H.low)
+    local keep = group("keep", iw - hw - g, H.low)
+    if you and keep then add(HG:new{ align = "top", you, HS:new{ width = g }, keep })
+    else add(you or keep) end
+    -- (the authors tile is in a card now; genres and habits are on Where & When / Reading DNA)
+    return col, { page = 1, pages = 1, cards = {}, groups = groups_info }
 end
 
 -- the little sheets behind Moments, Authors, Genres and Habits

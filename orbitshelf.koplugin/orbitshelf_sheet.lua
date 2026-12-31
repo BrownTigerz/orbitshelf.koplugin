@@ -11,7 +11,8 @@
 --   items: { kind = "text", text, size, bold, dim }
 --          { kind = "chip", text, colour, after }        a coloured label and a note
 --          { kind = "bar", frac, colour }
---          { kind = "pills", list = { { text, callback, colour, fill, enabled, keep } } }
+--          { kind = "pills", list = { { text, callback, colour, fill, enabled, keep } },
+--            switch = { text, on, callback, keep } (optional, at the row's right end) }
 --          { kind = "list", list = { { text, callback, colour, enabled, note, keep } } }
 --          { kind = "action", list = { { text, sub, button, callback, colour, enabled, keep } } }  (2.1.14)
 --          { kind = "quote", list = { { page, text, note, hint, colour, max_chars, callback } } }    (2.1.14)
@@ -40,6 +41,30 @@ local INK, SOFT, PALE, PAPER = Blitbuffer.COLOR_BLACK, C(0xAA), C(0xDD), Blitbuf
 local SUB = C(0x33)
 
 local function px(v) return Screen:scaleBySize(v) end
+-- test 19: the text boxes a sheet makes are drawn from paint code, not held as children,
+-- so closing the sheet never reached them: they're listed here and freed by the sheet
+local building -- the list being filled by build()
+local function box(args)
+    local w = W("textboxwidget"):new(args)
+    if building then building[#building + 1] = w end
+    return w
+end
+local function boxBytes(list)
+    local n = 0
+    for _i, w in ipairs(list or {}) do
+        local bb = w._bb
+        if bb then n = n + (tonumber(bb.stride) or 0) * (tonumber(bb.h) or 0) end
+    end
+    return n
+end
+local function freeBoxes(list)
+    for _i, w in ipairs(list or {}) do pcall(w.free, w) end
+end
+-- the Diagnostics log, only while it's writing
+local function measureLog()
+    local d = O.cfg and O.cfg.diagnostics and O.diag
+    if d and d.on and d.on() and O.rssKB then return d.log end
+end
 local function text(s, size, bold, color, max_w)
     local w = W("textwidget"):new{ text = s, face = Font:getFace("cfont", size), bold = bold, fgcolor = color or INK, max_width = max_w }
     -- 2.2.11: Translation Diagnostics notes a translated line that didn't fit (CUT)
@@ -54,7 +79,9 @@ local HUES = {
     blue = { 45, 135, 255 }, green = { 30, 200, 110 }, gold = { 255, 180, 0 }, red = { 255, 70, 70 },
     purple = { 165, 95, 245 }, teal = { 0, 195, 205 }, pink = { 245, 85, 165 }, orange = { 255, 125, 30 },
 }
-Sheet.CYCLE = { "blue", "green", "gold", "red", "purple", "teal", "pink", "orange" }
+-- test 48 (TK, m135 approved Dec 26: "his rainbows blend naturally, while ours is like one color
+-- after another"): the 8 theme colours in the order of the spectrum, so they run into each other
+Sheet.CYCLE = { "red", "orange", "gold", "green", "teal", "blue", "purple", "pink" }
 
 local function palette()
     local colour = Screen.isColorEnabled and Screen:isColorEnabled() and Blitbuffer.ColorRGB32 ~= nil
@@ -67,7 +94,11 @@ local function palette()
     local base = night and { 26, 28, 38 } or { 240, 243, 249 }
     -- 2.1.15: the Colour Theme's (Vibrant = these HUES)
     local T = O.Theme and O.Theme.colours and O.Theme.colours() or HUES
-    local function hueOf(name) return T[name] or HUES[name] or T.blue or HUES.blue end
+    -- (a colour itself, { r, g, b }, passes through: Sheet.spaced)
+    local function hueOf(name)
+        if type(name) == "table" then return name end
+        return T[name] or HUES[name] or T.blue or HUES.blue
+    end
     function P.hue(name)
         if not colour then return { v = INK } end
         local h = hueOf(name)
@@ -163,35 +194,106 @@ function Sheet.pillOn(P)
     if not Sheet.menuColoured(P) then return PAPER end
     return palette().on
 end
--- a rainbow part's colour: the 8 in turn, or Solid's
-function Sheet.cycleHue(P, name) return Sheet.solid(P) or palette().hue(name) end
+-- a filled pill in its colour
+function Sheet.paintPill(bb, x, y, w, h, col)
+    roundFill(bb, x, y, w, h, math.floor(h / 2), col)
+end
+-- the words on that pill
+function Sheet.pillText(P) return Sheet.pillOn(P) end
+-- m135: the 8 colours blended, STEPS shades, worked out once per theme. loop: the last runs back
+-- into the first (an edge all the way round); else red to pink (a line)
+local STEPS = 72
+local ramps = {}
+local function rampOf(loop)
+    local T = O.Theme and O.Theme.colours and O.Theme.colours() or HUES
+    local cyc = Sheet.CYCLE
+    local key = { loop and "o" or "-" }
+    for i = 1, #cyc do local c = T[cyc[i]] or HUES[cyc[i]] key[#key + 1] = c[1] .. "," .. c[2] .. "," .. c[3] end
+    key = table.concat(key, "|")
+    if ramps[key] then return ramps[key] end
+    ramps = {} -- (one theme at a time)
+    local out, n = {}, #cyc
+    for s = 0, STEPS - 1 do
+        local at = loop and s / STEPS * n or s / (STEPS - 1) * (n - 1)
+        local i = math.min(math.floor(at), loop and n - 1 or n - 2)
+        local k = at - i
+        local a = T[cyc[i + 1]] or HUES[cyc[i + 1]]
+        local b = T[cyc[(i + 1) % n + 1]] or HUES[cyc[(i + 1) % n + 1]]
+        local c = {}
+        for j = 1, 3 do c[j] = math.floor(a[j] + (b[j] - a[j]) * k + 0.5) end
+        out[s + 1] = c
+    end
+    ramps[key] = out
+    return out
+end
+-- the blend at f (0 to 1): { r, g, b }
+local function blendAt(f, loop)
+    local r = rampOf(loop)
+    if loop then return r[math.floor(f % 1 * STEPS) % STEPS + 1] end
+    return r[math.floor(math.max(0, math.min(1, f)) * (STEPS - 1) + 0.5) + 1]
+end
+-- the colour of row j of n: evenly spaced over the blend (a name or { r, g, b } for hue / tint)
+function Sheet.spaced(j, n)
+    n = tonumber(n) or 1
+    if n <= 1 then return "blue" end
+    return blendAt((j - 1) / math.max(n - 1, 1), false)
+end
+-- a line in the blend, red at x to pink at x + full (w of it drawn), or Solid's colour
+function Sheet.ramp(bb, x, y, w, h, P, full)
+    local solid = Sheet.solid(P)
+    if solid then fill(bb, x, y, w, h, solid) return end
+    full = math.max(1, full or w)
+    local parts = math.min(STEPS, math.max(1, math.floor(full / 3)))
+    for i = 0, parts - 1 do
+        local from, to = math.floor(full * i / parts), math.floor(full * (i + 1) / parts)
+        if from >= w then break end
+        fill(bb, x + from, y, math.min(to, w) - from, h, P.rgbOf(blendAt(parts > 1 and i / (parts - 1) or 0, false)))
+    end
+end
+-- the blend's colour at f of a line, as Sheet.ramp draws it
+function Sheet.rampHue(P, f) return Sheet.solid(P) or P.rgbOf(blendAt(f, false)) end
 
--- an edge in the 8 colours, clockwise from the top left (Rainbow), or a plain one
+-- an edge in the blended colours, clockwise from the top left, corners too (Rainbow), or a plain one
 function Sheet.edge(bb, x, y, w, h, t, r, P)
     if not Sheet.rainbow(P) then bb:paintBorder(x, y, w, h, t, INK, r) return end
     local solid = Sheet.solid(P)
     if solid then bb:paintBorder(x, y, w, h, t, solid.v, r) return end
-    local n = #Sheet.CYCLE
-    bb:paintBorder(x, y, w, h, t, P.hue(Sheet.CYCLE[1]).v, r)
-    -- the straight runs between the corners, two colours to a side
+    r = math.max(t, math.min(r, math.floor(w / 2), math.floor(h / 2)))
+    local lw, lh, arc = w - 2 * r, h - 2 * r, math.pi / 2 * r
+    local total = 2 * lw + 2 * lh + 4 * arc
+    local function hue(at) return P.rgbOf(blendAt(at / total, true)) end
+    -- the straight runs: { x, y, length, step x, step y, where it starts on the way round }
     local runs = {
-        { x + r, y, w - 2 * r, t, true }, { x + w - t, y + r, t, h - 2 * r, false },
-        { x + r, y + h - t, w - 2 * r, t, true }, { x, y + r, t, h - 2 * r, false },
+        { x + r, y, lw, 1, 0, 0 }, { x + w - t, y + r, lh, 0, 1, lw + arc },
+        { x + w - r, y + h - t, lw, -1, 0, lw + lh + 2 * arc }, { x, y + h - r, lh, 0, -1, 2 * lw + lh + 3 * arc },
     }
-    local k = 0
-    for side, rn in ipairs(runs) do
-        for half = 0, 1 do
-            k = k + 1
-            local hue = P.hue(Sheet.CYCLE[(k - 1) % n + 1])
-            local rev = side == 3 or side == 4 -- bottom and left run back towards the start
-            local hh = rev and (1 - half) or half
-            if rn[5] then
-                local seg = math.floor(rn[3] / 2)
-                fill(bb, rn[1] + hh * seg, rn[2], hh == 1 and (rn[3] - seg) or seg, rn[4], hue)
-            else
-                local seg = math.floor(rn[4] / 2)
-                fill(bb, rn[1], rn[2] + hh * seg, rn[3], hh == 1 and (rn[4] - seg) or seg, hue)
-            end
+    local step = math.max(4, math.floor(total / STEPS / 2))
+    for i = 1, #runs do
+        local rx, ry, len, dx, dy, at = unpack(runs[i])
+        local p = 0
+        while p < len do
+            local s = math.min(step, len - p)
+            local k = hue(at + p + s / 2)
+            if dx ~= 0 then fill(bb, dx > 0 and rx + p or rx - p - s, ry, s, t, k)
+            else fill(bb, rx, dy > 0 and ry + p or ry - p - s, t, s, k) end
+            p = p + s
+        end
+    end
+    -- the corners, a row at a time: top right, bottom right, bottom left, top left
+    local ri = r - t
+    for row = 0, r - 1 do
+        local d = r - row - 0.5
+        local o = math.floor(math.sqrt(math.max(0, r * r - d * d)) + 0.5)
+        local inn = d < ri and math.floor(math.sqrt(ri * ri - d * d) + 0.5) or 0
+        local from = inn
+        while from < o do
+            local s = math.min(4, o - from)
+            local a = math.atan2(from + s / 2, d) * r -- from the top (or bottom) towards the side
+            fill(bb, x + w - r + from, y + row, s, 1, hue(lw + a))
+            fill(bb, x + w - r + from, y + h - 1 - row, s, 1, hue(lw + lh + 2 * arc - a))
+            fill(bb, x + r - from - s, y + h - 1 - row, s, 1, hue(2 * lw + lh + 2 * arc + a))
+            fill(bb, x + r - from - s, y + row, s, 1, hue(total - a))
+            from = from + s
         end
     end
 end
@@ -202,13 +304,28 @@ local SheetWidget = W("container/inputcontainer"):extend{}
 local build -- below
 
 function SheetWidget:paintTo(bb, _x, _y)
-    if self[1] then self[1]:paintTo(bb, self.region.x, self.region.y) end
+    if not self[1] then return end
+    local m = self.measure
+    local before = m and O.rssKB()
+    self[1]:paintTo(bb, self.region.x, self.region.y)
+    if not m then return end
+    self.measure = nil
+    local after = O.rssKB()
+    local log = measureLog()
+    if log and before and after and m.built then
+        log("popup memory (%s): KOReader %.1f MB | building %+.1f | screen under it %+.1f | drawing it %+.1f"
+            .. " | text boxes made %d (%.1f MB), old ones freed %d (%.1f MB)", m.title, after / 1024,
+            (m.built - m.start) / 1024, (before - m.built) / 1024, (after - before) / 1024,
+            m.made, m.made_bytes / 1048576, m.freed, m.freed_bytes / 1048576)
+    end
 end
 
 -- 2.1.17 (TK): a quick flash when a popup opens and closes (Look › Screen Flashes)
 local function flashMode() return O.flash and O.flash("popup") or "ui" end
 
 function SheetWidget:onShow()
+    -- shown again after a close freed its text boxes: build them again
+    if self.freed then self.freed = nil build(self, self.spec) end
     local P = self.P
     local mode = flashMode()
     -- 2.2.17: a sheet drawn again in place (its details came in): one quiet "ui" over
@@ -232,6 +349,10 @@ function SheetWidget:onCloseWidget()
     local mode = flashMode()
     if not self.quiet_close then UIManager:setDirty(nil, function() return mode, r end) end
     if self.on_close then pcall(self.on_close) end
+    freeBoxes(self.boxes)
+    self.boxes, self.freed = nil, true
+    if self.spec and self.spec.on_free then pcall(self.spec.on_free) end -- test 48: its pictures too
+    if O.memoryCheck then O.memoryCheck("popup closed", true) end
 end
 
 function SheetWidget:hit(pos)
@@ -245,7 +366,7 @@ function SheetWidget:onSheetTap(_arg, ges)
     local pos = ges and ges.pos
     if not pos then return true end
     local r = self.region
-    if pos.x < r.x or pos.x >= r.x + r.w or pos.y < r.y then
+    if pos.x < r.x or pos.x >= r.x + r.w or pos.y < r.y or pos.y >= r.y + r.h then
         -- 2.1.33: a window (Settings) stays open until ✕ or Back
         -- 2.2.8 (TK): spec.outside_closes: a window that a tap outside closes all the same
         if not (self.spec and self.spec.modal) or self.spec.outside_closes then UIManager:close(self) end
@@ -276,13 +397,16 @@ function SheetWidget:onSheetHold(_arg, ges)
 end
 
 -- new content in the same sheet (a list's next page)
-function SheetWidget:rebuild(spec)
+function SheetWidget:rebuild(spec, mode)
     build(self, spec)
     local r = self.redraw_region or self.region
-    UIManager:setDirty("all", function() return "ui", r, self.P.colour or nil end)
+    -- test 42: mode "flashui" for a new page (no ghost of the old one), on this window only
+    UIManager:setDirty("all", function() return mode or "ui", r, self.P.colour or nil end)
+    if O.memoryCheck then O.memoryCheck("popup redrawn") end
 end
 
 function SheetWidget:onClose()
+    if self.spec and self.spec.no_x then return true end -- test 40: closes only when its work is done
     -- 2.1.33: Back in a window goes back a page first
     if self.spec and self.spec.on_back and self.spec.on_back() then return true end
     UIManager:close(self)
@@ -299,15 +423,30 @@ local function sectionBody(sec, w, P, taps, big)
     for idx, it in ipairs(sec.items or {}) do
         if idx > 1 then g[#g + 1] = VS:new{ width = px(fs(6)) } end
         if it.kind == "text" then
-            g[#g + 1] = W("textboxwidget"):new{ text = it.text or "", face = Font:getFace("cfont", fs(it.size or 13)),
+            local face = Font:getFace("cfont", fs(it.size or 13))
+            local tb = { text = it.text or "", face = face,
                 bold = it.bold, width = w, fgcolor = it.dim and SUB or INK }
+            -- test 32 (TK: Save And Watch's window grew and shrank with the title): lines = N gives
+            -- the text exactly N lines of room, longer text ends in "…", shorter leaves it blank
+            if it.lines then
+                pcall(function()
+                    local one = W("textboxwidget"):new{ text = "Ag", face = face, bold = it.bold, width = w }
+                    local lh = one:getSize().h
+                    one:free()
+                    if lh and lh > 0 then
+                        tb.height = lh * it.lines
+                        tb.height_overflow_show_ellipsis = true
+                    end
+                end)
+            end
+            g[#g + 1] = box(tb)
         elseif it.kind == "chip" then
             local t = text(it.text or "", 10, true, INK)
             local cw, ch = t:getSize().w + px(18), t:getSize().h + px(6)
             local after = it.after and text(it.after, 11, false, SUB) or nil
             g[#g + 1] = canvas(w, ch, function(bb, x, y)
-                roundFill(bb, x, y, cw, ch, math.floor(ch / 2), Sheet.pillHue(P, it.colour or "green")) -- 2.1.36
-                local tc = Sheet.pillOn(P)
+                Sheet.paintPill(bb, x, y, cw, ch, Sheet.pillHue(P, it.colour or "green")) -- 2.1.36
+                local tc = Sheet.pillText(P)
                 local tt = text(it.text or "", 10, true, tc)
                 tt:paintTo(bb, x + px(9), y + px(3))
                 if after then after:paintTo(bb, x + cw + px(10), y + math.floor((ch - after:getSize().h) / 2)) end
@@ -326,17 +465,18 @@ local function sectionBody(sec, w, P, taps, big)
             for _j, b in ipairs(it.list or {}) do
                 local f = b.fill
                 local enabled = b.enabled ~= false
-                local t = text(b.text or "", fs(14), true, (f and enabled) and Sheet.pillOn(P) or (enabled and INK or SOFT))
+                local t = text(b.text or "", fs(14), true, (f and enabled) and Sheet.pillText(P) or (enabled and INK or SOFT))
                 local pw = math.min(w, t:getSize().w + px(fs(30)))
                 local ph = px(fs(36))
                 local solid = Sheet.menuColoured(P) and Sheet.solid(P) or nil
                 local col = Sheet.pillHue(P, b.colour or sec.colour or "blue") -- 2.1.36: Pill Colours
                 local pc = canvas(pw, ph, function(bb, x, y)
                     if f and enabled then
-                        roundFill(bb, x, y, pw, ph, math.floor(ph / 2), col)
+                        Sheet.paintPill(bb, x, y, pw, ph, col)
                     else
                         -- 2.1.34: Solid edges the outlined ones in its colour too
-                        bb:paintBorder(x, y, pw, ph, px(2), enabled and (solid and solid.v or INK) or SOFT, math.floor(ph / 2))
+                        local edge = solid and solid.v or INK
+                        bb:paintBorder(x, y, pw, ph, px(2), enabled and edge or SOFT, math.floor(ph / 2))
                     end
                     t:paintTo(bb, x + math.floor((pw - t:getSize().w) / 2), y + math.floor((ph - t:getSize().h) / 2))
                 end)
@@ -348,6 +488,47 @@ local function sectionBody(sec, w, P, taps, big)
                 if used > 0 then line[#line + 1] = HS:new{ width = px(10) } used = used + px(10) end
                 line[#line + 1] = pc
                 used = used + pw
+            end
+            -- 2.2.18 test 21 (TK, m78): a switch at the right end of the row ("Multi Library"):
+            -- it.switch = { text, on, callback, keep }
+            local sw = it.switch
+            if sw then
+                local st = text(sw.text or "", fs(14), true, INK)
+                local tw, th = px(fs(52)), px(fs(28))
+                local col = Sheet.pillHue(P, sw.colour or "green")
+                local gap = px(10)
+                local swc_w = st:getSize().w + gap + tw
+                local swc_h = math.max(th, st:getSize().h)
+                local swc = canvas(swc_w, swc_h, function(bb, x, y)
+                    st:paintTo(bb, x, y + math.floor((swc_h - st:getSize().h) / 2))
+                    local sx, sy = x + st:getSize().w + gap, y + math.floor((swc_h - th) / 2)
+                    local r = math.floor(th / 2)
+                    if sw.on then Sheet.paintPill(bb, sx, sy, tw, th, col)
+                    else bb:paintBorder(sx, sy, tw, th, px(2), INK, r) end
+                    local k = th - px(8)
+                    local kx = sw.on and (sx + tw - k - px(4)) or (sx + px(4))
+                    if sw.on then
+                        bb:paintRoundedRect(kx, sy + px(4), k, k, PAPER, math.floor(k / 2))
+                    else
+                        bb:paintRoundedRect(kx, sy + px(4), k, k, INK, math.floor(k / 2))
+                    end
+                end)
+                taps[#taps + 1] = { w = swc, callback = sw.callback, enabled = true, keep = sw.keep }
+                if used > 0 and used + gap + swc_w <= w then
+                    -- same line: the pills on the left, the switch at the far right
+                    line.align = "center"
+                    local left = HG:new{ align = "center" }
+                    for k2 = 1, #line do left[k2] = line[k2] end
+                    local row = HG:new{ align = "center" }
+                    row[1] = left
+                    row[2] = HS:new{ width = w - used - swc_w }
+                    row[3] = swc
+                    line, used = row, w
+                else
+                    if used > 0 then lines[#lines + 1] = line end
+                    line, used = HG:new{ align = "center" }, swc_w
+                    line[1] = swc
+                end
             end
             if used > 0 then lines[#lines + 1] = line end
             for k, l in ipairs(lines) do
@@ -363,15 +544,19 @@ local function sectionBody(sec, w, P, taps, big)
                 local room = w - px(56) - (note and (note:getSize().w + px(10)) or 0)
                 local t = text(b.text or "", 14, b.bold, enabled and INK or SOFT, room)
                 local rh = math.max(px(40), t:getSize().h + px(14))
-                local hue = b.colour or Sheet.CYCLE[(j - 1) % #Sheet.CYCLE + 1]
+                local hue = b.colour or Sheet.spaced(j, #it.list)
                 local rc = canvas(w, rh, function(bb, x, y)
                     -- 2.1.37: Colour off: outlined, a plain dot
                     local col = Sheet.colourOn(P)
                     roundFill(bb, x, y, w, rh, px(12), col and P.tint(hue, P.night and 0.22 or 0.2) or { v = PAPER })
                     if not col then bb:paintBorder(x, y, w, rh, px(1), enabled and (P.colour and SOFT or INK) or SOFT, px(12)) end
-                    roundFill(bb, x + px(12), y + math.floor(rh / 2) - px(5), px(10), px(10), px(5),
-                        enabled and (col and P.hue(hue) or { v = INK }) or { v = SOFT })
-                    t:paintTo(bb, x + px(32), y + math.floor((rh - t:getSize().h) / 2))
+                    -- test 40 (TK's screenshot Dec 18: "● ○ Books"): b.nodot: the row's own mark
+                    -- (a round button, a tick) in place of the dot
+                    if not b.nodot then
+                        roundFill(bb, x + px(12), y + math.floor(rh / 2) - px(5), px(10), px(10), px(5),
+                            enabled and (col and P.hue(hue) or { v = INK }) or { v = SOFT })
+                    end
+                    t:paintTo(bb, x + (b.nodot and px(14) or px(32)), y + math.floor((rh - t:getSize().h) / 2))
                     if note then note:paintTo(bb, x + w - px(28) - note:getSize().w, y + math.floor((rh - note:getSize().h) / 2)) end
                     if b.arrow ~= false then
                         local ch = text("›", 16, true, enabled and SUB or SOFT)
@@ -439,11 +624,12 @@ local function sectionBody(sec, w, P, taps, big)
                 end
                 local enabled = b.enabled ~= false and b.callback ~= nil
                 -- 2.1.22 (TK): a button that can't do anything (no highlights yet, nothing waiting) isn't drawn; the line under says why
-                local bt = (b.button and enabled) and text(b.button, fs(12), true, Sheet.pillOn(P)) or nil
+                local bt = (b.button and enabled) and text(b.button, fs(12), true,
+                    P.colour and Sheet.pillText(P) or Sheet.pillOn(P)) or nil
                 local bw = bt and (bt:getSize().w + px(26)) or 0
                 local room = w - bw - px(16)
                 local t = text(b.text or "", fs(15), true, INK, room)
-                local s = b.sub and W("textboxwidget"):new{ text = b.sub, face = Font:getFace("cfont", fs(11)), width = room, fgcolor = SUB } or nil
+                local s = b.sub and box{ text = b.sub, face = Font:getFace("cfont", fs(11)), width = room, fgcolor = SUB } or nil
                 local rh = math.max(px(fs(42)), t:getSize().h + (s and s:getSize().h or 0) + px(10))
                 local hue = b.colour or sec.colour or "blue"
                 local solid = Sheet.pillHue(P, hue) -- 2.1.34: Solid's colour for the button too; 2.1.36: Pill Colours
@@ -458,7 +644,7 @@ local function sectionBody(sec, w, P, taps, big)
                         -- a little more than the pill itself, so a fingertip at its edge still counts
                         hit.dimen = Geom:new{ x = bx - px(6), y = by - px(6), w = bw + px(12), h = bh + px(12) }
                         if enabled and P.colour then
-                            roundFill(bb, bx, by, bw, bh, math.floor(bh / 2), solid)
+                            Sheet.paintPill(bb, bx, by, bw, bh, solid)
                         elseif enabled then
                             roundFill(bb, bx, by, bw, bh, math.floor(bh / 2), { v = INK })
                         else
@@ -481,7 +667,7 @@ local function sectionBody(sec, w, P, taps, big)
                 local num = text(tostring(b.n or 0), 20, true, INK, tw - px(16))
                 local lab = text(b.text or "", 10, true, SUB, tw - px(16))
                 local th = num:getSize().h + lab:getSize().h + px(16)
-                local hue = b.colour or Sheet.CYCLE[(j - 1) % #Sheet.CYCLE + 1]
+                local hue = b.colour or Sheet.spaced(j, #it.list)
                 local tc = canvas(tw, th, function(bb, x, y)
                     -- 2.1.37: Look › Colour off: outlined
                     local col = Sheet.colourOn(P)
@@ -563,11 +749,11 @@ local function sectionBody(sec, w, P, taps, big)
                 if b.max_chars and #words > b.max_chars then
                     words = words:sub(1, b.max_chars):gsub("[\128-\191]*$", ""):gsub("%s+%S*$", "") .. "…”"
                 end
-                local q = W("textboxwidget"):new{ text = words, face = Font:getFace("cfont", 13), width = room, fgcolor = INK }
+                local q = box{ text = words, face = Font:getFace("cfont", 13), width = room, fgcolor = INK }
                 local hint = b.hint and text(b.hint, 10, false, SUB, room) or nil
                 local nt = b.note and text("✎ " .. b.note, 12, true, INK, room) or nil
                 local rh = q:getSize().h + (hint and hint:getSize().h or 0) + (nt and (nt:getSize().h + px(4)) or 0) + px(16)
-                local hue = b.colour or Sheet.CYCLE[(j - 1) % #Sheet.CYCLE + 1]
+                local hue = b.colour or Sheet.spaced(j, #it.list)
                 local rc = canvas(w, rh, function(bb, x, y)
                     roundFill(bb, x, y, w, rh, px(12), P.colour and P.tint(hue, P.night and 0.2 or 0.16) or { v = PAPER })
                     if not P.colour then bb:paintBorder(x, y, w, rh, px(1), INK, px(12)) end
@@ -645,10 +831,30 @@ local function heroPicture(src, w, h, text_h)
 end
 
 -- (re)build the sheet's content into widget
+local layout -- below
 build = function(widget, spec)
+    local old, was = widget.boxes, building
+    local start = measureLog() and O.rssKB()
+    building = {}
+    local ok, err = pcall(layout, widget, spec)
+    local made = building
+    building = was
+    if not ok then error(err, 0) end
+    -- the new content is in place: nothing draws the old boxes again
+    local m = start and { start = start, title = tostring(spec.title or ""), made = #made, made_bytes = boxBytes(made),
+        freed = #(old or {}), freed_bytes = boxBytes(old) }
+    widget.boxes, widget.freed = made, nil
+    freeBoxes(old)
+    if m then m.built = O.rssKB() end
+    widget.measure = m
+end
+
+layout = function(widget, spec)
     local P = widget.P
     local sw, sh = Screen:getWidth(), Screen:getHeight()
-    local side = px(8)
+    -- test 40 (TK, m110b-d: "the final message is a floating window"): spec.float: a card in
+    -- the middle of the screen, rounded all round, no grab bar
+    local side = spec.float and px(56) or px(8)
     local sheet_w = sw - 2 * side
     local ip = px(16)                -- inside the sheet
     local cw = sheet_w - 2 * ip       -- content width
@@ -660,21 +866,53 @@ build = function(widget, spec)
 
     local body = VG:new{ align = "left" }
     -- the title, a subtitle, ✕
-    local title = text(spec.title or "", spec.big and 22 or 19, true, INK, cw - px(40))
-    local x_t = text("\u{2715}", 18, true, INK)
-    local sub = spec.subtitle and spec.subtitle ~= "" and W("textboxwidget"):new{ text = spec.subtitle,
-        face = Font:getFace("cfont", spec.big and 14 or 12), width = cw - px(40), fgcolor = SUB } or nil
-    local head_h = title:getSize().h + (sub and sub:getSize().h or 0) + px(4)
-    local xbox = canvas(x_t:getSize().w + px(16), x_t:getSize().h + px(12), function(bb, x, y) x_t:paintTo(bb, x + px(8), y + px(6)) end)
+    -- 2.2.18 (TK, m81): Close, a pill inside the edge (was ✕, past the edge and thin); the
+    -- title and subtitle keep clear of it
+    -- test 39 (TK, m108 A: "the close needs to be X"): a line X like Bookshelf's icons, in a
+    -- bigger tap area (was the Close pill, m81). spec.head_button { text, icon, callback }:
+    -- a pill beside it (m107: Turn On Wi-Fi)
+    local XS = px(44)
+    local function drawX(bb, x, y, bg)
+        if bg then bb:paintRoundedRect(x, y, XS, XS, PAPER, math.floor(XS / 2)) end
+        local art = px(26)
+        O.drawIcon("x", function(a, b, w, h) bb:paintRect(a, b, w, h, INK) end,
+            x + math.floor((XS - art) / 2), y + math.floor((XS - art) / 2), art, math.max(2, px(3)))
+    end
+    local hb = spec.head_button
+    local hb_t = hb and text(hb.text or "", 12, true, INK) or nil
+    local hb_w = hb_t and (hb_t:getSize().w + px(28) + (hb.icon and px(26) or 0)) or 0
+    local hbox = hb_t and canvas(hb_w, px(34), function(bb, x, y)
+        bb:paintBorder(x, y, hb_w, px(34), px(2), INK, px(17))
+        local tx = x + px(14)
+        if hb.icon then
+            O.drawIcon(hb.icon, function(a, b, w, h) bb:paintRect(a, b, w, h, INK) end, tx, y + px(6), px(22), math.max(2, px(2)))
+            tx = tx + px(26)
+        end
+        hb_t:paintTo(bb, tx, y + math.floor((px(34) - hb_t:getSize().h) / 2))
+    end) or nil
+    if hbox then taps[#taps + 1] = { w = hbox, keep = true, callback = function() if hb.callback then hb.callback() end end } end
+    local x_room = XS + px(12) + (hbox and (hb_w + px(10)) or 0)
+    local title = text(spec.title or "", spec.big and 22 or 19, true, INK, cw - x_room)
+    local sub = spec.subtitle and spec.subtitle ~= "" and box{ text = spec.subtitle,
+        face = Font:getFace("cfont", spec.big and 14 or 12), width = cw - x_room, fgcolor = SUB } or nil
+    local head_h = math.max(XS, title:getSize().h + (sub and sub:getSize().h or 0) + px(4))
+    -- test 40 (m110a): spec.no_x: a window nothing closes (the Removing window); no X at all
+    local xbox = canvas(spec.no_x and 1 or (XS + (hbox and (hb_w + px(10)) or 0)), XS, function(bb, x, y)
+        if spec.no_x then return end
+        if hbox then hbox:paintTo(bb, x, y + math.floor((XS - px(34)) / 2)) x = x + hb_w + px(10) end
+        drawX(bb, x, y)
+    end)
     -- 2.2.12: spec.on_x: what ✕ goes back to (the window closes first)
-    taps[#taps + 1] = { w = xbox, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
+    if not spec.no_x then
+        taps[#taps + 1] = { w = xbox, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
+    end
     -- 2.2.17 (TK, m45): a book's header: spec.cover (a widget, cover_w x cover_h), the title
     -- beside it with the subtitle and spec.meta under it, then spec.desc (3 lines at most)
     local hero_done = false
     if spec.hero then
         -- 2.2.17 (TK, m48a): the cover across the top, the words on its faded bottom
         local tw = cw - px(24)
-        local t2 = W("textboxwidget"):new{ text = spec.title or "", face = Font:getFace("cfont", 22), bold = true,
+        local t2 = box{ text = spec.title or "", face = Font:getFace("cfont", 22), bold = true,
             width = tw, fgcolor = INK, height = px(64), height_adjust = true, height_overflow_show_ellipsis = true }
         local s2 = spec.subtitle and spec.subtitle ~= "" and text(spec.subtitle, 15, false, INK, tw) or nil
         local m2 = spec.meta and spec.meta ~= "" and text(spec.meta, 12, false, SUB, tw) or nil
@@ -684,12 +922,8 @@ build = function(widget, spec)
         local pic = heroPicture(spec.hero, cw, hh, text_h)
         if pic then
             widget.hero_bb = pic
-            local xr = px(18)
-            local xc = canvas(2 * xr, 2 * xr, function(bb, x, y)
-                bb:paintRoundedRect(x, y, 2 * xr, 2 * xr, PAPER, xr)
-                bb:paintBorder(x, y, 2 * xr, 2 * xr, px(2), INK, xr)
-                x_t:paintTo(bb, x + math.floor((2 * xr - x_t:getSize().w) / 2), y + math.floor((2 * xr - x_t:getSize().h) / 2))
-            end)
+            local xcw = XS
+            local xc = canvas(xcw, XS, function(bb, x, y) drawX(bb, x, y, true) end)
             taps[#taps + 1] = { w = xc, callback = function() if spec.on_x then UIManager:nextTick(spec.on_x) end end }
             body[#body + 1] = canvas(cw, hh, function(bb, x, y)
                 if widget.hero_bb then bb:blitFrom(widget.hero_bb, x, y, 0, 0, cw, hh) end
@@ -698,11 +932,11 @@ build = function(widget, spec)
                 ty = ty + t2:getSize().h
                 if s2 then s2:paintTo(bb, x + px(12), ty + px(4)) ty = ty + s2:getSize().h + px(4) end
                 if m2 then m2:paintTo(bb, x + px(12), ty + px(4)) end
-                xc:paintTo(bb, x + cw - 2 * xr - px(10), y + px(10))
+                xc:paintTo(bb, x + cw - xcw - px(10), y + px(10))
             end)
             if spec.desc and spec.desc ~= "" then
                 body[#body + 1] = VS:new{ width = px(8) }
-                body[#body + 1] = W("textboxwidget"):new{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
+                body[#body + 1] = box{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
                     fgcolor = INK, height = px(60), height_adjust = true, height_overflow_show_ellipsis = true }
             end
             hero_done = true
@@ -712,8 +946,8 @@ build = function(widget, spec)
         -- (drawn above)
     elseif spec.cover then
         local cov_w, cov_h = spec.cover_w or px(70), spec.cover_h or px(105)
-        local tw = cw - cov_w - px(14) - px(40)
-        local t2 = W("textboxwidget"):new{ text = spec.title or "", face = Font:getFace("cfont", 19), bold = true,
+        local tw = cw - cov_w - px(14) - x_room
+        local t2 = box{ text = spec.title or "", face = Font:getFace("cfont", 19), bold = true,
             width = tw, fgcolor = INK, height = px(56), height_adjust = true, height_overflow_show_ellipsis = true }
         local s2 = spec.subtitle and spec.subtitle ~= "" and text(spec.subtitle, 14, false, INK, tw) or nil
         local m2 = spec.meta and spec.meta ~= "" and text(spec.meta, 12, false, SUB, tw) or nil
@@ -726,18 +960,18 @@ build = function(widget, spec)
             ty = ty + t2:getSize().h
             if s2 then s2:paintTo(bb, tx, ty + px(4)) ty = ty + s2:getSize().h + px(4) end
             if m2 then m2:paintTo(bb, tx, ty + px(4)) end
-            xbox:paintTo(bb, x + cw - xbox.width + px(8), y - px(4))
+            xbox:paintTo(bb, x + cw - xbox.width, y)
         end)
         if spec.desc and spec.desc ~= "" then
             body[#body + 1] = VS:new{ width = px(8) }
-            body[#body + 1] = W("textboxwidget"):new{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
+            body[#body + 1] = box{ text = spec.desc, face = Font:getFace("cfont", 13), width = cw,
                 fgcolor = INK, height = px(60), height_adjust = true, height_overflow_show_ellipsis = true }
         end
     else
         body[#body + 1] = canvas(cw, head_h, function(bb, x, y)
             title:paintTo(bb, x, y)
             if sub then sub:paintTo(bb, x, y + title:getSize().h) end
-            xbox:paintTo(bb, x + cw - xbox.width + px(8), y - px(4))
+            xbox:paintTo(bb, x + cw - xbox.width, y)
         end)
     end
     body[#body + 1] = VS:new{ width = px(8) }
@@ -745,12 +979,7 @@ build = function(widget, spec)
     body[#body + 1] = canvas(cw, px(5), function(bb, x, y)
         if not Sheet.rainbow(P) then fill(bb, x, y + px(2), cw, px(1), { v = P.colour and SOFT or INK }) return end
         y = y + px(1) -- 2.1.30: a 3 px line, centred where the 5 px one was
-        local n = #Sheet.CYCLE
-        local seg = math.floor(cw / n)
-        for i, name in ipairs(Sheet.CYCLE) do
-            local sx = x + (i - 1) * seg
-            fill(bb, sx, y, i == n and (x + cw - sx) or seg, px(3), Sheet.cycleHue(P, name))
-        end
+        Sheet.ramp(bb, x, y, cw, px(3), P)
     end)
     body[#body + 1] = VS:new{ width = px(12) }
     -- the sections
@@ -788,11 +1017,11 @@ build = function(widget, spec)
         body[#body + 1] = cb
     end
     local content_h = body:getSize().h
-    local grab = px(22)
+    local grab = spec.float and px(14) or px(22)
     local sheet_h = math.min(sh - px(20), grab + content_h + ip)
     -- 2.1.33: a window keeps one height from page to page
     if spec.full then sheet_h = sh - px(20) end
-    local region = Geom:new{ x = side, y = sh - sheet_h, w = sheet_w, h = sheet_h }
+    local region = Geom:new{ x = side, y = spec.float and math.floor((sh - sheet_h) / 2) or (sh - sheet_h), w = sheet_w, h = sheet_h }
     -- a smaller sheet after a page change: the old area is redrawn too
     local old = widget.region
     if old then
@@ -800,17 +1029,22 @@ build = function(widget, spec)
         widget.redraw_region = Geom:new{ x = side, y = top, w = sheet_w, h = sh - top }
     end
     widget.region = region
+    if spec.float then
+        widget[1] = canvas(sheet_w, sheet_h, function(bb, x, y)
+            bb:paintRoundedRect(x, y, sheet_w, sheet_h, PAPER, px(22))
+            Sheet.edge(bb, x, y, sheet_w, sheet_h, px(2), px(22), P)
+            body:paintTo(bb, x + ip, y + grab)
+        end)
+        return
+    end
     widget[1] = canvas(sheet_w, sheet_h + px(30), function(bb, x, y)
         -- the sheet: paper, rounded top, an outline, a grab bar
         bb:paintRoundedRect(x, y, sheet_w, sheet_h + px(30), PAPER, px(22))
         -- 2.1.30 (TK): a thinner, sleeker rainbow edge (was 4)
         Sheet.edge(bb, x, y, sheet_w, sheet_h + px(30), px(2), px(22), P)
         if Sheet.rainbow(P) then
-            local n, gw = #Sheet.CYCLE, px(64)
-            local gx = x + math.floor((sheet_w - gw) / 2)
-            for i, name in ipairs(Sheet.CYCLE) do
-                fill(bb, gx + math.floor((i - 1) * gw / n), y + px(8), math.ceil(gw / n), px(4), Sheet.cycleHue(P, name))
-            end
+            local gw = px(64)
+            Sheet.ramp(bb, x + math.floor((sheet_w - gw) / 2), y + px(8), gw, px(4), P)
         else
             bb:paintRoundedRect(x + math.floor(sheet_w / 2) - px(24), y + px(8), px(48), px(5), SOFT, px(2))
         end
@@ -873,7 +1107,7 @@ function Sheet.dialog(t)
             local nav = {}
             if page > 1 then nav[#nav + 1] = { text = _("‹ Back"), keep = true, colour = "purple",
                 callback = function() widget:rebuild(spec(page - 1)) end } end
-            if page < pages then nav[#nav + 1] = { text = _("More ›"), keep = true, fill = true, colour = "purple",
+            if page < pages then nav[#nav + 1] = { text = _("More ›"), main = true, keep = true, fill = true, colour = "purple",
                 callback = function() widget:rebuild(spec(page + 1)) end } end
             items[#items + 1] = { kind = "pills", list = nav }
         end

@@ -5,7 +5,7 @@
 -- Next / Skip; nothing is kept until Done (Look shows its changes at once, and goes back
 -- if you skip). Shown once, the first time a home screen is up after installing or
 -- updating (any home screen, never over a book); Done, Skip or ✕ and it doesn't come back
--- by itself. Settings › Advanced › Get Setup opens it again. Every switch here is in
+-- by itself. Settings › Help › Get Setup opens it again. Every switch here is in
 -- Settings too.
 local O = require("orbitshelf_core")
 local _, T, UIManager, cfg = O._, O.T, O.UIManager, O.cfg
@@ -55,7 +55,7 @@ function Setup.show()
             if o[1] == true then on = cur and true or false
             elseif o[1] == false then on = not cur
             else on = cur == o[1] end
-            pills[#pills + 1] = { text = o[2], fill = on, keep = true, colour = colour, callback = function()
+            pills[#pills + 1] = { text = o[2], pick = true, fill = on, keep = true, colour = colour, callback = function()
                 set(key, o[1])
                 if LOOK[key] then widget.P = O.Sheet.palette() end
                 widget:rebuild(Setup._spec())
@@ -74,7 +74,7 @@ function Setup.show()
         -- 2.2.8: what it does is in the subtitle (room for the API key steps)
         if not boInstalled() then
             secs[#secs + 1] = { title = _("BookOrbit isn't installed"), colour = "orange", items = {
-                { kind = "text", text = _("OrbitShelf runs on this Kobo only. Install BookOrbit later and turn it on in Settings › Advanced."), size = 13 } } }
+                { kind = "text", text = _("OrbitShelf runs on this Kobo only. Install BookOrbit later and turn it on in Settings › BookOrbit."), size = 13 } } }
             secs[#secs + 1] = { title = _("All good"), colour = "green", strong = true, items = { { kind = "text", text = SAME, size = 13 } } }
             return secs
         end
@@ -126,7 +126,6 @@ function Setup.show()
         secs[#secs + 1] = { title = _("What it does"), colour = "orange", items = {
             { kind = "text", text = has("bookshelf") and _("Hold a book: its own page with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author.")
                 or _("The heart of OrbitShelf: hold a book for its own page, with the cover, where you are, Reading Stats, X-Ray, Glimpse, the series and more by the author."), size = 13 } } }
-        secs[#secs + 1] = choice(_("Reading Stats on the Book Page"), _("Book | Stats | All Time at the top of the Book Page."), "blue", OFFON, "bookpage_stats")
         -- KOReader's own book menu: only where it's the one holding a book shows
         if not has("simpleui") or has("projecttitle") then
             secs[#secs + 1] = choice(_("Book Page in the book menu"), _("Bottom: under KOReader's buttons (as now). Top: the first row. Hold: holding a book opens the Book Page (KOReader's menu is a button on it)."),
@@ -176,10 +175,10 @@ function Setup.show()
         local secs = {}
         secs[#secs + 1] = { title = _("What it does"), colour = "blue", items = {
             { kind = "text", text = _("Book | Stats | All Time: your time, days, pace and moments for a book, all your reading, and Your Year."), size = 13 } } }
+        -- test 42 (Board 95): one Stats page, BookOrbit's listening merged in (no choice)
         if boOn() then
-            local dev = O.deviceName and O.deviceName() or _("This device")
-            secs[#secs + 1] = choice(_("Stats from"), _("This device's own KOReader statistics, BookOrbit's (every device), or both with a switch."),
-                "teal", { { "device", dev }, { "bookorbit", "BookOrbit" }, { "both", _("Both") } }, "stats_sources")
+            secs[#secs + 1] = { title = _("Stats from"), colour = "teal", items = {
+                { kind = "text", text = T(_("KOReader's statistics on %1, with what you listened to in BookOrbit (striped)."), O.deviceName and O.deviceName() or _("this device")), size = 13 } } }
         else
             secs[#secs + 1] = { title = _("Stats from"), colour = "teal", items = {
                 { kind = "text", text = T(_("KOReader's statistics on %1."), O.deviceName and O.deviceName() or _("this device")), size = 13 } } }
@@ -235,18 +234,18 @@ function Setup.show()
         -- 2.2.8 (TK, m22d): All Time / Book Stats on top, one at a time, with a look at the pages
         Setup._deck = Setup._deck or "at"
         secs[#secs + 1] = { plain = true, items = { { kind = "pills", list = {
-            { text = _("All Time"), fill = Setup._deck == "at", keep = true, colour = "gold", callback = function()
+            { text = _("All Time"), pick = true, fill = Setup._deck == "at", keep = true, colour = "gold", callback = function()
                 Setup._deck = "at" widget:rebuild(Setup._spec()) end },
-            { text = _("Book Stats"), fill = Setup._deck == "bk", keep = true, colour = "teal", callback = function()
+            { text = _("Book Stats"), pick = true, fill = Setup._deck == "bk", keep = true, colour = "teal", callback = function()
                 Setup._deck = "bk" widget:rebuild(Setup._spec()) end } } } } }
         local function deck(title, D, key, colour)
             if not (D and D.PRESETS) then return end
             if key ~= Setup._deck then return end
-            local pills = { { text = _("Keep mine"), fill = presets[key] == nil, keep = true, colour = colour, callback = function()
+            local pills = { { text = _("Keep mine"), pick = true, fill = presets[key] == nil, keep = true, colour = colour, callback = function()
                 presets[key] = nil widget:rebuild(Setup._spec()) end } }
             for pi = 1, #D.PRESETS do
                 local pr = D.PRESETS[pi]
-                pills[#pills + 1] = { text = pr.name, fill = presets[key] == pr.id, keep = true, colour = colour, callback = function()
+                pills[#pills + 1] = { text = pr.name, pick = true, fill = presets[key] == pr.id, keep = true, colour = colour, callback = function()
                     presets[key] = pr.id widget:rebuild(Setup._spec()) end }
             end
             secs[#secs + 1] = { title = title, colour = colour, items = {
@@ -275,7 +274,6 @@ function Setup.show()
         if boInstalled() then line(_("BookOrbit"), boOn() and _("on") or _("off · this Kobo only")) end
         local BPM = { bottom = _("at the bottom of the book menu"), top = _("at the top of the book menu"), hold = _("hold a book") }
         line(_("Book Page"), BPM[get("bookpage_menu") or "bottom"] or "")
-        line(_("Reading Stats"), get("bookpage_stats") and _("on") or _("off"))
         local st = get("popup_style")
         line(_("Look"), ((st == "rainbow" and _("Rainbow")) or (st == "solid" and _("Solid")) or _("Standard")) .. " · " .. (get("pill_colours") and _("Colour on") or _("Colour off")))
         local secs = { { title = _("Here's what's on"), colour = "green", items = { { kind = "action", list = rows } } } }
@@ -290,7 +288,7 @@ function Setup.show()
             local ch = choice(_("Language"), _("OrbitShelf's words. Automatic is KOReader's. Changes after a restart."), "teal", lopts, "language")
             secs[#secs + 1] = ch
         end
-        secs[#secs + 1] = { colour = "blue", items = { { kind = "text", text = _("Change any of it in Settings, or run this again: Settings › Advanced › Get Setup."), size = 12, dim = true } } }
+        secs[#secs + 1] = { colour = "blue", items = { { kind = "text", text = _("Change any of it in Settings, or run this again: Settings › Help › Get Setup."), size = 12, dim = true } } }
         return secs
     end
 
@@ -309,7 +307,7 @@ function Setup.show()
         end
         add(_("Reading Stats"), _("Book | Stats | All Time"), pageStats)
         add(_("Look"), _("Popups and pills · this page changes as you tap"), pageLook)
-        add(_("Cards"), _("Which cards show on All Time and after a book's stats (change them any time in Settings › Books)"), pageCards)
+        add(_("Cards"), _("Which cards show on All Time and after a book's stats (change them any time in Settings › Appearance)"), pageCards)
         add(_("All set"), _("Nothing changed yet: Done keeps it"), pageDone)
     end
     plan()
@@ -365,10 +363,10 @@ function Setup.show()
         if page < #pages then
             nav[#nav + 1] = { text = _("Skip setup"), colour = "red", keep = true, callback = function()
                 finish(false) UIManager:close(widget) end }
-            nav[#nav + 1] = { text = _("Next ›"), fill = true, keep = true, colour = "blue", callback = function()
+            nav[#nav + 1] = { text = _("Next ›"), main = true, fill = true, keep = true, colour = "blue", callback = function()
                 page = page + 1 widget:rebuild(Setup._spec()) end }
         else
-            nav[#nav + 1] = { text = _("Done ✓"), fill = true, colour = "green", keep = true, callback = function()
+            nav[#nav + 1] = { text = _("Done ✓"), main = true, fill = true, colour = "green", keep = true, callback = function()
                 finish(true) UIManager:close(widget) end }
         end
         secs[#secs + 1] = { plain = true, items = {
@@ -448,6 +446,7 @@ end
 
 -- up to 3 pages side by side, each card a box with its name
 function Setup.drawPreview(info, w, P, colour)
+    if not (O.Stats and O.Stats._kit) then require("orbitshelf_stats") end
     local K = O.Stats and O.Stats._kit
     if not (K and info and #info.pages > 0) then return nil end
     local px, text, roundFill, canvas = K.px, K.text, K.roundFill, K.canvas

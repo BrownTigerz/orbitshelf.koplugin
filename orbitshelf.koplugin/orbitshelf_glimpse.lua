@@ -247,15 +247,21 @@ local function remember(key, bb)
     thumb_order[#thumb_order + 1] = key
     while #thumb_order > 24 do
         local old = table.remove(thumb_order, 1)
-        if thumbs[old] and thumbs[old].free then pcall(thumbs[old].free, thumbs[old]) end
+        local bb = thumbs[old]
+        -- test59 (Bear HIGH17): a failed render caches false, not a blitbuffer
+        if bb and type(bb.free) == "function" then pcall(bb.free, bb) end
         thumbs[old] = nil
     end
 end
 
 function G.clear()
-    for k, bb in pairs(thumbs) do if bb.free then pcall(bb.free, bb) end thumbs[k] = nil end
+    for k, bb in pairs(thumbs) do
+        if bb and type(bb.free) == "function" then pcall(bb.free, bb) end
+        thumbs[k] = nil
+    end
     thumb_order = {}
 end
+G.forget = G.clear -- test52: reclaim/sleep frees Glimpse pictures
 
 -- the picture fitted in w x h (keeping its shape), or nil; night mode: shown as it is,
 -- unless Glimpse's Invert Images In Night Mode is on
@@ -497,11 +503,7 @@ function Viewer:paintTo(bb, x0, y0)
         fn = function() self:close(true) end }
     local ly = y0 + px(62)
     if Sheet.rainbow(P) then
-        local n, seg = #Sheet.CYCLE, math.floor((sw - 2 * pad) / #Sheet.CYCLE)
-        for i, name in ipairs(Sheet.CYCLE) do
-            Sheet.fill(bb, x0 + pad + (i - 1) * seg, ly, i == n and (sw - 2 * pad - (n - 1) * seg) or seg,
-                px(4), Sheet.cycleHue and Sheet.cycleHue(P, name) or P.hue(name))
-        end
+        Sheet.ramp(bb, x0 + pad, ly, sw - 2 * pad, px(4), P)
     else
         bb:paintRect(x0 + pad, ly + px(1), sw - 2 * pad, px(1), INK)
     end
@@ -602,9 +604,9 @@ function Viewer:paintTo(bb, x0, y0)
         local b = buttons[bi]
         local on = b[3]
         -- 2.1.36: Look › Pill Colours
-        local l = text(b[1], 15, true, on and (Sheet.pillOn and Sheet.pillOn(P) or PAPER) or INK)
+        local l = text(b[1], 15, true, on and (Sheet.pillText and Sheet.pillText(P) or PAPER) or INK)
         local bw, bh = l:getSize().w + px(32), l:getSize().h + px(14)
-        if on then Sheet.roundFill(bb, bx, by, bw, bh, math.floor(bh / 2), Sheet.pillHue and Sheet.pillHue(P, "teal") or { v = INK })
+        if on then Sheet.paintPill(bb, bx, by, bw, bh, Sheet.pillHue(P, "teal"))
         else bb:paintBorder(bx, by, bw, bh, px(2), INK, math.floor(bh / 2)) end
         l:paintTo(bb, bx + px(16), by + px(7))
         self.hits[#self.hits + 1] = { x = bx, y = by, w = bw, h = bh, fn = b[2] }

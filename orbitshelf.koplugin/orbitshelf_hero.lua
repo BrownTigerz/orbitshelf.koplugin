@@ -129,7 +129,7 @@ local function syncBookOrbit()
             end)
             redraw()
             say(msg, is_error)
-            pcall(O.Genres.afterRefresh)
+            pcall(O.Genres.afterRefresh, true) -- Sync is a manual check, whatever offline_update says
         end
         -- fresh lists first
         clearPageCache()
@@ -370,6 +370,57 @@ local function Screen_gap()
     return ok and v or 12
 end
 
+-- test59 (TK Dec 30): plain time left ("About 4 min left") on the left of the
+-- hero's bottom icon row (Sync / BookPage / Remove), same line, instead of
+-- Bookshelf's cryptic %book_time_left token on the progress line (TK removed
+-- that token from his Bookshelf template himself). Bookshelf's enrichStats
+-- already puts book_time_left_minutes on the hero record. Shown only for a
+-- started, unfinished book with an estimate: no estimate, not started, or
+-- finished shows nothing and reserves no height.
+local hero_time_diag_sig
+local function heroTimeLeft(book)
+    if type(book) ~= "table" or book.is_folder then return nil end
+    local mins = tonumber(book.book_time_left_minutes) or tonumber(book.time_left_minutes)
+        or tonumber(book.reading_time_left_minutes)
+    local pct = tonumber(book.book_pct) or tonumber(book.percent_finished)
+        or tonumber(book.bookorbit_pct)
+    if not pct and tonumber(book.progressPercentage) then pct = book.progressPercentage / 100 end
+    if pct and pct > 1 then pct = pct / 100 end
+    local status = book.bookorbit_status or book.status or book.read_status
+    local text, why
+    if not mins or mins <= 0 then
+        why = "no-estimate"
+    elseif status == "read" or status == "finished" or status == "complete" or status == "skimmed" then
+        why = "finished"
+    elseif pct and pct <= 0 then
+        why = "not-started"
+    elseif pct and pct >= 0.999 then
+        why = "finished"
+    elseif not pct and not (status == "reading" or status == "rereading" or status == "on_hold")
+            and not ((tonumber(book.last_opened) or 0) > 0 or (tonumber(book.last_read_time) or 0) > 0) then
+        why = "not-started"
+    else
+        local m = math.max(1, math.floor(mins + 0.5))
+        if m < 60 then
+            text = T(_("About %1 min left"), m)
+        else
+            local h, r = math.floor(m / 60), m % 60
+            text = r > 0 and T(_("About %1 hr %2 min left"), h, r) or T(_("About %1 hr left"), h)
+        end
+        why = "shown"
+    end
+    if cfg.diagnostics then
+        local sig = table.concat({ tostring(mins), tostring(pct), tostring(status), why }, "|")
+        if sig ~= hero_time_diag_sig then
+            hero_time_diag_sig = sig
+            logger.info(TAG, string.format(
+                "diag: hero time left: minutes=%s pct=%s status=%s %s",
+                tostring(mins), tostring(pct), tostring(status), why))
+        end
+    end
+    return text
+end
+
 local function hookHero()
     local ok, HeroCard = pcall(require, "lib/bookshelf_hero_card")
     if not ok or type(HeroCard) ~= "table" then return end
@@ -384,7 +435,7 @@ local function hookHero()
             local book = self.book
             local extra = heroActionsFor(book)
             -- 2.1.12: the sectioned sheet
-            if extra and #extra > 0 and O.bookSheet and O.bookSheet(book, { flash = O.cfg.flash_hold_menu }) then return true end
+            if extra and #extra > 0 and O.bookSheet and O.bookSheet(book, { flash = O.cfg.flash_hold_menu, back_title = "Bookshelf" }) then return true end
             if extra and #extra > 0 then
                 local ButtonDialog = require("ui/widget/buttondialog")
                 local dlg
@@ -409,7 +460,7 @@ local function hookHero()
                 if not bookOnDevice(book) and O.BookPage then
                     rows[#rows + 1] = {{ text = _("Book Page"), callback = function()
                         UIManager:close(dlg)
-                        O.BookPage.show(book)
+                        O.BookPage.show(book, { back_title = "Bookshelf" })
                     end }}
                 end
                 local more = O.moreRow(book, nil, closeDlg)
@@ -437,14 +488,27 @@ local function hookHero()
                 hero_face_name = type(r) == "table" and type(r.font_face) == "string" and r.font_face ~= ""
                     and r.font_face or nil
             end
-            if not asBookOrbit(book) then return orig_col(self, book, regions, state, dimen, ...) end
+            -- test59: a plain book (not BookOrbit's) still gets its time left on
+            -- the bottom row; pills/icons/status below stay BookOrbit-only
+            local bo_book = asBookOrbit(book)
+            local time_text = heroTimeLeft(book)
+            if not bo_book and not time_text then return orig_col(self, book, regions, state, dimen, ...) end
+            -- test 40 (TK's screenshots Dec 18: the description showed on one book only, though the
+            -- Book Page had it): shelf records go without it; the hero's book gets it from the
+            -- saved details (Offline Library), only the one book shown
+            if bo_book and (book.description == nil or book.description == "") and book.bookorbit_id and O.Offline then
+                pcall(function()
+                    local e = O.Offline.entry(book.bookorbit_id)
+                    if type(e) == "table" and type(e.d) == "string" and e.d ~= "" then book.description = e.d end
+                end)
+            end
 
             local okG, Geom = pcall(require, "ui/geometry")
             local okO, OverlapGroup = pcall(require, "ui/widget/overlapgroup")
             local have_dimen = okG and okO and type(dimen) == "table" and dimen.w and dimen.h
 
             local pills, icons
-            if not book.is_folder then
+            if bo_book and not book.is_folder then
                 local okI, row = pcall(heroIconsFor, book)
                 icons = okI and row or nil
                 local icons_w = 0
@@ -459,10 +523,23 @@ local function hookHero()
                 end
             end
 
+            local function makeTime(max_w)
+                if not time_text then return nil end
+                local okT, w = pcall(function()
+                    return require("ui/widget/textwidget"):new{
+                        text = time_text,
+                        face = heroFace(heroScaled(14)),
+                        max_width = max_w,
+                    }
+                end)
+                return okT and w or nil
+            end
+
             -- no size to work with: the old way, pills stacked under the column
             if not have_dimen then
                 local column = orig_col(self, book, regions, state, dimen, ...)
-                if not pills and not icons then return column end
+                local time_w = makeTime((dimen and dimen.w) or self.width or 200)
+                if not pills and not icons and not time_w then return column end
                 local ok_vg, VerticalGroup = pcall(require, "ui/widget/verticalgroup")
                 local ok_vs, VerticalSpan = pcall(require, "ui/widget/verticalspan")
                 if not ok_vg then return column end
@@ -471,6 +548,7 @@ local function hookHero()
                 if ok_vs then vg[#vg + 1] = VerticalSpan:new{ width = 6 } end
                 if pills then vg[#vg + 1] = pills end
                 if icons then vg[#vg + 1] = icons end
+                if time_w then vg[#vg + 1] = time_w end
                 return vg
             end
 
@@ -482,12 +560,27 @@ local function hookHero()
                 return okS and sz or nil
             end
             local psz, isz = sizeOf(pills), sizeOf(icons)
+            -- test59: time left on the left of the same bottom row as the icons
+            -- (an on-device book has no pills, so the left side is free). Only
+            -- the room pills/icons leave; too little room hides it, never an
+            -- overlap. Its height counts into the row, so with hero buttons/
+            -- sync off the column is still built that much shorter.
+            local time_w, tsz
+            if time_text then
+                local gap_w = Screen_gap()
+                local avail = dimen.w - (psz and psz.w + gap_w or 0) - (isz and isz.w + gap_w or 0)
+                if avail >= gap_w * 6 then
+                    time_w = makeTime(avail)
+                    tsz = sizeOf(time_w)
+                    if not tsz or tsz.w > avail + 2 then time_w, tsz = nil, nil end
+                end
+            end
             -- the hero's own font for what we add (see heroFace)
-            local row_h = math.max(psz and psz.h or 0, isz and isz.h or 0)
+            local row_h = math.max(psz and psz.h or 0, isz and isz.h or 0, tsz and tsz.h or 0)
             -- Offline Library: a small line for a book not on the device, at the top
             -- right next to the rating stars (over the buttons when there's no room)
             local status, ssz
-            if cfg.offline_library and not book.is_folder and not bookOnDevice(book) then
+            if bo_book and cfg.offline_library and not book.is_folder and not bookOnDevice(book) then
                 pcall(function()
                     local TextWidget = require("ui/widget/textwidget")
                     local Blitbuffer = require("ffi/blitbuffer")
@@ -561,6 +654,12 @@ local function hookHero()
                 end
                 extras[#extras + 1] = status
             end
+            if time_w and tsz then
+                -- left side of the icon row (right of the pills when there are any)
+                time_w.overlap_offset = { psz and psz.w + Screen_gap() or 0,
+                    math.max(0, dimen.h - row_h + math.floor((row_h - tsz.h) / 2)) }
+                extras[#extras + 1] = time_w
+            end
             if pills and psz then
                 pills.overlap_offset = { 0, math.max(0, dimen.h - row_h + math.floor((row_h - psz.h) / 2)) }
                 extras[#extras + 1] = pills
@@ -611,6 +710,8 @@ local function hookFlash()
                 end)
             end
             local r = { orig_swap(self, ...) }
+            -- off, or not this change's turn: Bookshelf's own quick redraw only (a "partial"
+            -- on top of it looked like a full flash on colour screens)
             if scope then
                 UIManager:setDirty(self, function() return "flashui", scope, self.dithered end)
             end
@@ -620,12 +721,28 @@ local function hookFlash()
     O.remember(BW, "_pageTurnFlashDue")
     local orig_due = BW._pageTurnFlashDue
     if type(orig_due) == "function" then
-        BW._pageTurnFlashDue = function(...)
+        BW._pageTurnFlashDue = function(self, ...)
             if cfg.flash_shelf then
                 local Device = require("device")
-                if Device.hasEinkScreen and Device:hasEinkScreen() then return true end
+                if Device.hasEinkScreen and Device:hasEinkScreen() then
+                    -- true here is Bookshelf's full (hard) flash: ask for the quick one
+                    -- after the turn instead
+                    -- from under the hero down: the hero is never flashed by a page turn
+                    local shelves
+                    pcall(function()
+                        local hero = self._hero_parent and self._hero_parent[1]
+                        local d = hero and hero.dimen
+                        local top = d and d.y and d.h and d.h > 0 and d.y + d.h
+                        if top and top < Device.screen:getHeight() then
+                            shelves = require("ui/geometry"):new{ x = 0, y = top,
+                                w = Device.screen:getWidth(), h = Device.screen:getHeight() - top }
+                        end
+                    end)
+                    UIManager:nextTick(function() UIManager:setDirty(nil, "flashui", shelves) end)
+                    return false
+                end
             end
-            return orig_due(...)
+            return orig_due(self, ...)
         end
     end
 end

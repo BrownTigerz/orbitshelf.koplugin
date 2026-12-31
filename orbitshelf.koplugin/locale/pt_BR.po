@@ -2601,8 +2601,8 @@ msgid "• Tap a book in a strip to see it here; swipe the series strip (or the 
 msgstr "• Toque em um livro de uma faixa para vê-lo aqui; deslize a faixa da série (ou use as setas) para ver mais."
 
 #: orbitshelf_bookpage.lua:542
-msgid "• ✕ or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
-msgstr "• ✕ ou ‹ OrbitShelf volta para a estante; deslizar para baixo traz o menu superior do KOReader."
+msgid "• Close or ‹ OrbitShelf goes back to the shelf; a swipe down brings KOReader's top menu."
+msgstr "• Fechar ou ‹ OrbitShelf volta para a estante; deslizar para baixo traz o menu superior do KOReader."
 
 #: orbitshelf_bookpage.lua:681 orbitshelf_glimpse.lua:481 orbitshelf_rings.lua:1561 orbitshelf_stats.lua:3166
 msgid "Stats"
@@ -4416,12 +4416,12 @@ msgstr "Algo deu errado"
 msgid ""
 "• Shelves empty: check BookOrbit's sign-in and Wi-Fi, then Sync. Saved lists still show offline.\n"
 "• A book missing: Sync, or Offline › Update Now.\n"
-"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 30 minutes after each start (off by itself after 3 days). Send crash.log.\n"
+"• Slow or odd: Advanced › Diagnostics writes what OrbitShelf does to crash.log for 1 hour after each start (off by itself after 3 days; the Debugging Menu patch can change both). Send crash.log.\n"
 "• Clean Up Cache frees cover space; covers come back when shown."
 msgstr ""
 "• Estantes vazias: confira o login do BookOrbit e o Wi-Fi, depois Sincronizar. As listas salvas continuam aparecendo offline.\n"
 "• Um livro sumiu: Sincronizar, ou Offline › Atualizar agora.\n"
-"• Lento ou estranho: Avançado › Diagnóstico grava o que o OrbitShelf faz no crash.log por 30 minutos depois de cada início (desliga sozinho depois de 3 dias). Envie o crash.log.\n"
+"• Lento ou estranho: Avançado › Diagnóstico grava o que o OrbitShelf faz no crash.log por 1 hora depois de cada início (desliga sozinho depois de 3 dias; o patch Debugging Menu pode mudar os dois). Envie o crash.log.\n"
 "• Limpar o cache libera espaço de capas; as capas voltam quando aparecem."
 
 #: orbitshelf_menu.lua:467
@@ -5083,8 +5083,8 @@ msgid "Diagnostics"
 msgstr "Diagnóstico"
 
 #: orbitshelf_menu.lua:1184
-msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 30 minutes after each start or after turning it on. Turns itself off after 3 days. Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
-msgstr "Para resolver problemas: grava o que o OrbitShelf faz (carregamento de estantes, capas, downloads, destaque, tempos, quanto cada página leva) no crash.log, marcado \"orbitshelf diag\", por 30 minutos depois de cada início ou de ligá-lo. Desliga sozinho depois de 3 dias. Problemas vão para o crash.log de qualquer jeito. Também registra cada busca no BookOrbit para as Estatísticas de leitura (o que foi pedido, quanto voltou) e os toques nas estantes de Seu Ano. Desligado por padrão."
+msgid "For troubleshooting: writes what OrbitShelf does (shelf loads, covers, downloads, hero, timings, how long each page takes) to crash.log, tagged \"orbitshelf diag\", for 1 hour after each start or after turning it on. Turns itself off after 3 days. With the Debugging Menu patch, its Logging Time and Stop After change both (for a full-day test). Problems go to crash.log either way. Also logs each BookOrbit look-up for Reading Stats (what was asked, how much came back) and Your Year shelf taps. Off by default."
+msgstr "Para resolver problemas: grava o que o OrbitShelf faz (carregamento de estantes, capas, downloads, destaque, tempos, quanto cada página leva) no crash.log, marcado \"orbitshelf diag\", por 1 hora depois de cada início ou de ligá-lo. Desliga sozinho depois de 3 dias. Com o patch Debugging Menu, o Logging Time e o Stop After dele mudam os dois (para um teste de um dia inteiro). Problemas vão para o crash.log de qualquer jeito. Também registra cada busca no BookOrbit para as Estatísticas de leitura (o que foi pedido, quanto voltou) e os toques nas estantes de Seu Ano. Desligado por padrão."
 
 #: orbitshelf_menu.lua:1190
 msgid "Get Setup"
@@ -7538,3 +7538,10 @@ msgstr "De ponta a ponta no topo"
 #: orbitshelf_menu.lua
 msgid "The cover in a book's popup (from a shelf, the Side Panel, Next In Series). Small: beside the title, as before. Across The Top: the cover across the top of the popup, fading down into it, with the title on it (grey screens: a plain band under the words instead of the fade). Small by default."
 msgstr "A capa na janela de um livro (de uma estante, do Painel lateral, do Próximo da série). Pequena: ao lado do título, como antes. De ponta a ponta no topo: a capa ocupando o topo da janela, esmaecendo para baixo, com o título por cima (telas em cinza: uma faixa lisa sob o texto em vez do esmaecido). Pequena por padrão."
+
+#: main.lua
+msgid "Restarting…"
+msgstr "Reiniciando…"
+
+msgid "Close"
+msgstr "Fechar"

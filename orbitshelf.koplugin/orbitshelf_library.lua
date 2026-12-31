@@ -10,8 +10,69 @@ local _, logger, TAG = O._, O.logger, O.TAG
 local Lib = {}
 O.Library = Lib
 
-local by_id = {}       -- local id -> record (the ones handed out this session)
+local by_id, by_n = {}, 0 -- local id -> record (the ones handed out this session, capped)
+local by_order = {} -- LRU order of by_id, oldest first (test 51 page window)
 local all_cache        -- { t, list }
+-- test 51: bounded window, not reset-all at 3000: at most 1000 records, and
+-- decoded covers capped in bytes (a Clara Colour cover is ~0.5-1 MB raw, so
+-- 3000 records with covers was the unbounded part). Evicted covers are freed
+-- (bb:free), not just nilled; the record itself goes only past the record cap.
+local BY_ID_MAX = 1000
+local COVER_MAX_BYTES = 8 * 1024 * 1024
+local function coverBytes(bb)
+    local ok, b = pcall(function() return tonumber(bb.stride) * tonumber(bb.h) end)
+    return ok and b or 0
+end
+-- test59 (Bear HIGH16): never free a cover under a shown Book Page / Stats
+-- page: its widgets paint that blitbuffer (image_disposable=false), so a
+-- reclaim freeing it left the shown page painting freed memory. The cover
+-- is let go by the next forget once the page is closed.
+local function pageShown()
+    local ok, shown = pcall(function()
+        return (O.BookPage and O.BookPage.isShown and O.BookPage.isShown())
+            or (O.Stats and O.Stats.isShown and O.Stats.isShown())
+    end)
+    return ok and shown and true or false
+end
+local function freeCover(rec)
+    if rec and rec.cover_bb and not pageShown() then
+        pcall(function() rec.cover_bb:free() end)
+        rec.cover_bb = nil
+    end
+end
+local function trimCovers(keep_rec)
+    local total = 0
+    for _id, rec in pairs(by_id) do
+        if rec.cover_bb then total = total + coverBytes(rec.cover_bb) end
+    end
+    if total <= COVER_MAX_BYTES then return end
+    for i = 1, #by_order do
+        if total <= COVER_MAX_BYTES then break end
+        local rec = by_id[by_order[i]]
+        if rec and rec ~= keep_rec and rec.cover_bb then
+            total = total - coverBytes(rec.cover_bb)
+            freeCover(rec)
+        end
+    end
+end
+local function keep(id, rec)
+    if by_id[id] then
+        for i = #by_order, 1, -1 do
+            if by_order[i] == id then table.remove(by_order, i) break end
+        end
+    else
+        by_n = by_n + 1
+    end
+    by_id[id] = rec
+    by_order[#by_order + 1] = id
+    while by_n > BY_ID_MAX and #by_order > 1 do
+        local gone = table.remove(by_order, 1)
+        freeCover(by_id[gone])
+        by_id[gone], by_n = nil, by_n - 1
+    end
+    if rec.cover_bb then trimCovers(rec) end
+end
+Lib._held = function() return by_n, #by_order end -- test env
 local ALL_TTL = 300    -- seconds the library list is kept
 
 local function lfsAttr(p, k) return O.lfs.attributes(p, k) end
@@ -92,12 +153,22 @@ function Lib.record(path, with_cover)
                 if type(props) == "table" then fill(rec, props) end
             end)
         end
-        by_id[id] = rec
-    elseif with_cover and not rec.cover_bb and not rec._no_cover then
+        keep(id, rec)
+    elseif with_cover and not rec.cover_bb
+            and not (rec._no_cover and os.time() - (rec._no_cover_at or 0) < 600
+                and rec._no_cover_mtime == lfsAttr(path, "modification")) then
+        -- "no cover" isn't for good: asked again after 10 minutes, or at
+        -- once when the book file itself changed
         local B = bim()
         if B then
             local ok, info = pcall(B.getBookInfo, B, path, true)
-            if ok and type(info) == "table" and info.cover_bb then rec.cover_bb = info.cover_bb else rec._no_cover = true end
+            if ok and type(info) == "table" and info.cover_bb then
+                rec.cover_bb, rec._no_cover = info.cover_bb, nil
+                keep(id, rec)
+            else
+                rec._no_cover, rec._no_cover_at = true, os.time()
+                rec._no_cover_mtime = lfsAttr(path, "modification")
+            end
         end
     end
     return rec
@@ -136,6 +207,20 @@ end
 
 -- every book on this device we know of: the cover browser's list, then the history (a
 -- book opened but never shown in the mosaic). Light records (no description, no cover).
+-- 2.2.18: Diagnostics' memory steps: device covers kept with the records, and their size
+function Lib.coverStats()
+    local n, bytes = 0, 0
+    for _id, rec in pairs(by_id) do
+        local bb = rec.cover_bb
+        if bb then
+            n = n + 1
+            local ok, b = pcall(function() return tonumber(bb.stride) * tonumber(bb.h) end)
+            if ok and b then bytes = bytes + b end
+        end
+    end
+    return n, bytes
+end
+
 function Lib.all()
     if all_cache and os.time() - all_cache.t < ALL_TTL then return all_cache.list end
     local t0 = O.perfNow and O.perfNow()
@@ -147,7 +232,7 @@ function Lib.all()
         local rec = by_id[id]
         if not rec then
             rec = fill({ local_id = id, filepath = path, title = nameOf(path), _light = true }, info)
-            by_id[id] = rec
+            keep(id, rec)
         end
         out[#out + 1] = rec
     end
@@ -174,8 +259,27 @@ end
 
 function Lib.forget(path)
     all_cache = nil
-    if path then by_id[Lib.idFor(path)] = nil end
+    -- test59 (Bear HIGH16): a shown Book Page / Stats page keeps its records
+    -- and covers; the next reclaim after it closes lets them go
+    if not path and pageShown() then return end
+    if path then
+        local id = Lib.idFor(path)
+        if by_id[id] then
+            freeCover(by_id[id])
+            by_id[id], by_n = nil, math.max(0, by_n - 1)
+            for i = #by_order, 1, -1 do
+                if by_order[i] == id then table.remove(by_order, i) break end
+            end
+        end
+        return
+    end
+    -- test 48: the device covers kept with the records too (read again when
+    -- shown); the records themselves go too, not just their covers
+    -- test 51: covers freed, not just nilled
+    for _id, rec in pairs(by_id) do freeCover(rec) rec._no_cover = nil end
+    by_id, by_n, by_order = {}, 0, {}
 end
+Lib.onSuspend = Lib.forget
 
 -- KOReader's own status for a book: "reading" | "complete" | "abandoned" | nil, and the %
 function Lib.status(path)
@@ -193,13 +297,15 @@ end
 
 -- set KOReader's own status (what the file browser's Mark as… does)
 function Lib.setStatus(path, status)
-    local done = false
+    local done, already = false, false
     pcall(function()
         local util = require("apps/filemanager/filemanagerutil")
         if type(util.saveSummary) == "function" then
             local DocSettings = require("docsettings")
             local ds = DocSettings:open(path)
-            local summary = ds:readSetting("summary") or {}
+            local summary = ds:readSetting("summary")
+            if type(summary) ~= "table" then summary = {} end
+            already = summary.status == status
             summary.status = status
             util.saveSummary(ds, summary)
             ds:flush()
@@ -210,7 +316,9 @@ function Lib.setStatus(path, status)
         pcall(function()
             local DocSettings = require("docsettings")
             local ds = DocSettings:open(path)
-            local summary = ds:readSetting("summary") or {}
+            local summary = ds:readSetting("summary")
+            if type(summary) ~= "table" then summary = {} end
+            already = summary.status == status
             summary.status = status
             summary.modified = os.date("%Y-%m-%d", os.time())
             ds:saveSetting("summary", summary)
@@ -218,11 +326,29 @@ function Lib.setStatus(path, status)
             done = true
         end)
     end
-    -- the open file browser shows it at once
-    pcall(function()
-        local BookList = require("ui/widget/booklist")
-        if BookList.resetBookInfoCache then BookList.resetBookInfoCache(path) end
-    end)
+    -- test60: tell KOReader's book-info cache the new status, after the
+    -- sidecar flush above. The file browser and SimpleUI's Continue
+    -- Reading read the status from that cache, and merely dropping the
+    -- entry (the old reset-only call) left SimpleUI showing the old
+    -- status until a restart. This runs even when the sidecar already
+    -- held this status: the sidecar can be right while the cache is
+    -- still stale, which is the whole bug, so there is deliberately no
+    -- "already matches" shortcut that skips the cache. The setter is
+    -- only used when the flushed (or already-matching) sidecar really
+    -- holds this status; if the write failed and it does not, the entry
+    -- is reset instead so the next read takes the true status from
+    -- disk rather than a value that never landed. Guarded throughout:
+    -- a missing BookList, or an older one without the setter, must
+    -- never break a status write that has already flushed.
+    local ok, BookList = pcall(require, "ui/widget/booklist")
+    if ok and type(BookList) == "table" then
+        if (done or already)
+                and type(BookList.setBookInfoCacheProperty) == "function" then
+            pcall(BookList.setBookInfoCacheProperty, path, "status", status)
+        elseif type(BookList.resetBookInfoCache) == "function" then
+            pcall(BookList.resetBookInfoCache, path)
+        end
+    end
     return done
 end
 

@@ -53,7 +53,8 @@ local function lookupsDir()
 end
 local xray_cache = {}
 -- 2.2.17: Test Mode put the files back: read them again
-function XRay.forget() xray_cache = {} end
+local loaded = {} -- path -> { mtime, data } (test 48: let go with the rest; it was kept all session)
+function XRay.forget() xray_cache, loaded = {}, {} end
 local function xrayLog(title)
     local key = lower(title)
     if key == "" then return nil, nil end
@@ -179,7 +180,6 @@ local function jsonDecode(s)
     return nil
 end
 
-local loaded = {} -- path -> { mtime, data }
 
 -- X-Ray's (or KOAssistant's) saved X-Ray for the book: data, "xray" | "koassistant"; nil when neither
 function XRay.load(path, pct)
@@ -732,9 +732,11 @@ function XRay.moments(d, extra)
             out[#out + 1] = { "xtime", _("Most time with"), T(_("%1, %2 on their pages"), sum.most_time.name, durS(sum.most_time.secs)), group = "story" }
         end
         if #sum.places >= 2 then
+            -- 2.2.18 (TK, m82b): said what they are (was a bare list)
             local names = {}
-            for i = 1, math.min(4, #sum.places) do names[i] = sum.places[i].name end
-            out[#out + 1] = { "xplace", _("Where it took you"), table.concat(names, " · "), group = "story" }
+            for i = 1, math.min(2, #sum.places) do names[i] = sum.places[i].name end
+            local list = table.concat(names, ", ") .. (#sum.places > 2 and (" +" .. (#sum.places - 2)) or "")
+            out[#out + 1] = { "xplace", _("Where it took you"), T(_("Places: %1"), list), group = "story" }
         end
     end
     -- 2.1.37 (TK): the story side from other plugins too (with or without X-Ray): Glimpse's
@@ -771,8 +773,9 @@ function XRay.moments(d, extra)
         local r = rw[i]
         -- 2.2.3 (TK's audit): the tile shows only this line: it says what was reached
         -- ("Level 12 · Nov 26, 4:01 PM · p. 362"), not just "reached reading this"
-        local what = r.name .. (r.tier and (" · " .. r.tier) or "")
-        out[#out + 1] = { "reward", _("ReadMastery"), what .. " · " .. when(r.t) .. (r.page and (" · " .. T(_("p. %1"), r.page)) or ""),
+        -- 2.2.18 (TK, m82b): says it's ReadMastery's ("ReadMastery Level 16 · p. 509")
+        local what = T(_("ReadMastery %1"), r.name) .. (r.tier and (" · " .. r.tier) or "")
+        out[#out + 1] = { "reward", _("ReadMastery"), what .. (r.page and (" · " .. T(_("p. %1"), r.page)) or (" · " .. when(r.t))),
             group = "rewards" }
     end
     if rw and rw.xp and rw.xp > 0 then

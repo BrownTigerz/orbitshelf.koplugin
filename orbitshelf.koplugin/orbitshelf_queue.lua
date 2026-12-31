@@ -93,11 +93,9 @@ end
 
 -- a saved record for a queued id (the lists already in memory), or a bare one
 local function recordFor(id, title)
-    for _k, entry in pairs(O.page_cache or {}) do
-        for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
-            if type(r) == "table" and tonumber(r.bookorbit_id) == id then return r end
-        end
-    end
+    -- (test 29: lists in memory and on disk alike)
+    local r = O.Lists and O.Lists.find(id)
+    if r then return r end
     return { bookorbit_id = id, id = id, title = title, is_bookorbit = true, filepath = "bookorbit://" .. id }
 end
 
@@ -175,13 +173,8 @@ end
 
 -- the BookOrbit status the saved lists have for a book now, or nil
 local function savedStatusOf(id)
-    for _k, entry in pairs(O.page_cache or {}) do
-        for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
-            if type(r) == "table" and tonumber(r.bookorbit_id) == id and type(r.bookorbit_status) == "string" then
-                return r.bookorbit_status
-            end
-        end
-    end
+    local r = O.Lists and O.Lists.find(id)
+    if type(r) == "table" and type(r.bookorbit_status) == "string" then return r.bookorbit_status end
 end
 
 function Queue.addStatus(id, status, label, title)
@@ -194,7 +187,7 @@ function Queue.addStatus(id, status, label, title)
     q.status[id] = { status = status, label = label, title = title, prev = prev, t = os.time() }
     save()
     pcall(O.Extras.ensureMarks)
-    if O.noteReadStatus then pcall(O.noteReadStatus, id, status) end
+    if O.noteReadStatus then pcall(O.noteReadStatus, id, status, "queue") end
     dlog("added status id=%s %s", tostring(id), status)
     O.Genres.note(T(_("%1 · sent on Wi-Fi"), tostring(label or status)))
     redraw()
@@ -284,7 +277,14 @@ function Queue.prune()
     load()
     local lib = O.page_cache and O.page_cache["sort=title"]
     local known
-    if type(lib) == "table" and type(lib.items) == "table" and #lib.items > 0
+    if O.Store and O.Store.isBig(lib) then
+        -- test 29: a list on disk: its book numbers
+        local v = O.Store.view(lib)
+        if v and v:count() > 0 then
+            known = {}
+            for i = 1, v:count() do known[v:idAt(i)] = true end
+        end
+    elseif type(lib) == "table" and type(lib.items) == "table" and #lib.items > 0
             and (tonumber(lib.total) or 0) <= #lib.items then
         known = {}
         for _i, r in ipairs(lib.items) do
@@ -420,7 +420,7 @@ local function sendStatuses(done)
             -- land before the send with the old one, and with the queued one gone
             -- the cover went back to it (TK: On Hold set offline didn't stick).
             for _i, x in ipairs(sent) do
-                if O.noteReadStatus then pcall(O.noteReadStatus, x.id, x.status) end
+                if O.noteReadStatus then pcall(O.noteReadStatus, x.id, x.status, "sent") end
             end
         end
         done()

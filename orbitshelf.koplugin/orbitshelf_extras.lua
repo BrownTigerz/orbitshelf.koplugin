@@ -280,7 +280,16 @@ function O.bookSheet(book, opts)
     end
     local this = {}
     if O.BookPage and id then
-        this[#this + 1] = { text = _("Book Page"), fill = true, colour = "blue", callback = function() O.BookPage.show(book, opts.ctx) end }
+        -- test62: the caller's origin (Bookshelf hero / BookOrbit)
+        -- rides into the Book Page unless the ctx already names one
+        local bp_ctx = opts.ctx
+        if opts.back_title and not (type(bp_ctx) == "table" and bp_ctx.back_title) then
+            bp_ctx = { back_title = opts.back_title }
+            if type(opts.ctx) == "table" then
+                for k, v in pairs(opts.ctx) do bp_ctx[k] = v end
+            end
+        end
+        this[#this + 1] = { text = _("Book Page"), fill = true, colour = "blue", callback = function() O.BookPage.show(book, bp_ctx) end }
     end
     this[#this + 1] = { text = _("Description"), colour = "blue", callback = function() O.showDescription(book) end }
     if id and O.boActive() then
@@ -331,22 +340,31 @@ local hookShow -- below
 local function lower(s) return type(s) == "string" and s ~= "" and s:lower() or nil end
 
 local function findRecord(id)
-    for k, entry in pairs(O.page_cache) do
-        for i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
-            if type(r) == "table" and tonumber(r.bookorbit_id) == id then return r end
-        end
-    end
-    return nil
+    -- (test 29: lists in memory and on disk alike)
+    return O.Lists and O.Lists.find(id) or nil
 end
 
 local function nextInSeries(series, index, skip_id)
     local best
-    for k, entry in pairs(O.page_cache) do
-        for i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
-            local n = type(r) == "table" and tonumber(r.series_index)
-            if n and n > index and lower(r.series) == series and tonumber(r.bookorbit_id) ~= skip_id
-                    and (not best or n < tonumber(best.series_index)) then
-                best = r
+    local function look(r)
+        local n = type(r) == "table" and tonumber(r.series_index)
+        if n and n > index and lower(r.series) == series and tonumber(r.bookorbit_id) ~= skip_id
+                and (not best or n < tonumber(best.series_index)) then
+            best = r
+        end
+    end
+    for _k, entry in pairs(O.page_cache) do
+        for _i, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do look(r) end
+    end
+    -- test 29: the series' group of the lists on disk
+    if O.Lists then
+        for _i, v in ipairs(O.Lists.views()) do
+            local gs = v:groups("series") or {}
+            for j = 1, #gs do
+                if gs[j].title:lower() == series then
+                    for _k, r in ipairs(v:groupBooks(gs[j])) do look(r) end
+                    break
+                end
             end
         end
     end

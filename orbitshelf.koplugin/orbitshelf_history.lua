@@ -229,6 +229,23 @@ function H.hookStatus()
 end
 
 -- 2.2.17: Test Mode put the files back: read them again
+-- 2.2.18 test 27: when the book was marked Finished, from reading or a status change (not
+-- the first time OrbitShelf saw it already finished). Read only; nil when none
+function H.marks(title)
+    local f = H.file(title)
+    local ev = f and f:readSetting("events")
+    if type(ev) ~= "table" then return nil end
+    local out = {}
+    for i = 2, #ev do
+        local e, pe = ev[i], ev[i - 1]
+        if type(e) == "table" and e.kind == "finish" and type(pe) == "table" and pe.kind == "status"
+            and pe.to == "complete" and pe.from and pe.from ~= "complete" and math.abs((pe.t or 0) - (e.t or 0)) <= 5 then
+            out[#out + 1] = e.t
+        end
+    end
+    return #out > 0 and out or nil
+end
+
 function H.forget() files = {} end
 
 O.History = H

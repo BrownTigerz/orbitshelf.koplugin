@@ -65,6 +65,10 @@ local function closeShelfFrom(bw)
         done = pcall(bw.onClose, bw)
     end
     if not done then closeBookshelf() end
+    -- test 34 (TK: every flash light, like Bulk Books): the same soft flash the sheets use; was a
+    -- whole-screen full refresh (7 in the Dec 15-16 log)
+    -- test 47 (TK, Dec 19: "Flash, better for ghost"): one full flash when the shelf closes
+    -- (the whole screen changes), the same as Close Only and the seamless open
     if not held then pcall(function() UIManager:setDirty("all", "full") end) end
 end
 
@@ -76,20 +80,14 @@ local function buildCloseXIcon(bw, focused, frame_width)
     local Color = require("lib/bookshelf_color")
     local art = Screen:scaleBySize(32)
     frame_width = frame_width or art
-    local stroke = (bw.FOOTER_STROKE_W) or math.max(1, math.floor(art / 14))
-    local span = math.floor(art * 0.62)
     local ink = bw:_chromeInk()
     local XWidget = Widget:extend{}
     function XWidget:getSize() return Geom:new{ w = art, h = art } end
     function XWidget:paintTo(bb, x, y)
         self.dimen = Geom:new{ x = x, y = y, w = art, h = art }
-        local ox = x + math.floor((art - span) / 2)
-        local oy = y + math.floor((art - span) / 2)
-        local last = span - stroke
-        for t = 0, last do
-            Color.paintRect(bb, ox + t, oy + t, stroke, stroke, ink)
-            Color.paintRect(bb, ox + last - t, oy + t, stroke, stroke, ink)
-        end
+        -- test 39 (TK, m108 A): a line X like Bookshelf's own icons (was a thin stepped one)
+        O.drawIcon("x", function(px_, py_, pw, ph) Color.paintRect(bb, px_, py_, pw, ph, ink) end,
+            x, y, art, math.max(2, math.floor(art * 1.9 / 24 + 0.5)))
     end
     local btn = bw:_wrapAsFooterButton(XWidget:new{}, frame_width, focused, function()
         closeShelfFrom(bw)
@@ -268,10 +266,37 @@ end
 -- and which shelf you're on. Swipe still pages the shelf; tap the critter for
 -- another remark; left/right edges of the strip still step pages.
 
+-- SimpleUI 3.2 renamed its module files (modules/module_x -> modules/sui_module_x,
+-- modules/critter/x -> modules/critter/sui_x, module_stats_provider ->
+-- infra/stats/sui_stats_provider). Every lookup tries the new name, then the old,
+-- so this works with SimpleUI 3.1 and 3.2.
+local function suiNew(name)
+    if type(name) ~= "string" then return nil end
+    if name == "modules/module_stats_provider" then return "infra/stats/sui_stats_provider" end
+    local dir, base = name:match("^(modules/[%w_]+)/([%w_]+)$")
+    if dir and not base:find("^sui_") then return dir .. "/sui_" .. base end
+    base = name:match("^modules/([%w_]+)$")
+    if base and not base:find("^sui_") then return "modules/sui_" .. base end
+    return nil
+end
+local function suiLoaded(name)
+    local n = suiNew(name)
+    return (n and package.loaded[n]) or package.loaded[name]
+end
+local function suiRequire(name)   -- like pcall(require, name)
+    local n = suiNew(name)
+    if n then
+        if package.loaded[n] ~= nil then return true, package.loaded[n] end
+        local ok, mod = pcall(require, n)
+        if ok then return ok, mod end
+    end
+    return pcall(require, name)
+end
+
 local function sui(name)
-    local m = package.loaded[name]
+    local m = suiLoaded(name)
     if m ~= nil then return m end
-    local ok, mod = pcall(require, name)
+    local ok, mod = suiRequire(name)
     return ok and mod or nil
 end
 
@@ -335,15 +360,39 @@ local function shelfFacts(bw)
     local f = { page = 1, pages = 1, books = 0, first = 1, last = 1, shelf = "", items = {} }
     pcall(function()
         f.pages = math.max(1, tonumber(bw._total_pages) or 1)
+        -- test 40 (TK: "in 133 books, i had 2 pages but kept saying 1/1"): a spine shelf's
+        -- pages hold different numbers of books; Bookshelf's page map knows the real count
+        local spine = type(bw._isSpineMode) == "function" and bw:_isSpineMode()
+        if spine and type(bw._spineTotalPages) == "function" then
+            local okT, n = pcall(bw._spineTotalPages, bw)
+            if okT and tonumber(n) then f.pages = math.max(1, n) else f.approx = true end
+            f.spine = true
+        end
         f.books = math.max(tonumber(bw._spine_books_total) or 0, tonumber(bw._total_items) or 0)
         local view = 0
         if type(bw._viewSize) == "function" then view = tonumber(bw:_viewSize()) or 0 end
         local cursor = tonumber(bw._cursor) or 1
         f.first = cursor
         local last = view > 0 and (cursor + view - 1) or cursor
+        -- test 42 (TK's screenshot Dec 18, 9:05 PM: 'Books 10-91 of 1024' on Series as spines):
+        -- a spine page holds its own number of books; the cover view's count doesn't apply
+        if f.spine then
+            last = cursor
+            if not f.approx and type(bw._spineCursorForPage) == "function" and type(bw._spinePageIndexForCursor) == "function" then
+                pcall(function()
+                    local pg = bw:_spinePageIndexForCursor(cursor)
+                    local nxt = pg and bw:_spineCursorForPage(pg + 1)
+                    if tonumber(nxt) and nxt > cursor then last = nxt - 1 end
+                end)
+            end
+        end
         if f.books > 0 and last > f.books then last = f.books end
         f.last = math.max(last, f.first)
         local page = tonumber(bw.page)
+        if f.spine and type(bw._spinePageIndexForCursor) == "function" then
+            local okI, n = pcall(bw._spinePageIndexForCursor, bw, cursor)
+            if okI and tonumber(n) then page = n end
+        end
         if not page and view > 0 then page = math.ceil(f.last / view) end
         f.page = math.max(1, math.min(page or 1, f.pages))
         if type(bw._chipLabel) == "function" then
@@ -357,6 +406,8 @@ local function shelfFacts(bw)
 end
 
 local function pageInfo(f)
+    -- test 42: a big spine shelf without Bookshelf's page map only knows where it starts
+    if f.approx then return T(_("From book %1 of %2 · %3"), f.first, f.books, clip(f.shelf, 16)) end
     return string.format(_("Page %d of %d · %s"), f.page, f.pages, clip(f.shelf, 16))
 end
 
@@ -365,11 +416,16 @@ end
 local function pageLines(f)
     local L = {}
     local function add(mood, text, sub) L[#L + 1] = { mood = mood, text = text, sub = sub } end
+    if f.approx then
+        add("curious", T(_("From book %1 of %2."), f.first, f.books), clip(f.shelf, 20))
+        add("happy", T(_("Browsing %1."), clip(f.shelf, 20)), pageInfo(f))
+        return L
+    end
     add("curious", string.format(_("Page %d of %d."), f.page, f.pages), f.books > 0
         and string.format(_("%d books on %s"), f.books, clip(f.shelf, 16)) or nil)
     add("reading", string.format(_("You're on page %d."), f.page))
     add("happy", T(_("Browsing %1."), clip(f.shelf, 20)), string.format(_("Page %d / %d"), f.page, f.pages))
-    if f.books > 0 then
+    if f.books > 0 and f.last > f.first then
         add("neutral", string.format(_("Books %d–%d of %d."), f.first, f.last, f.books),
             string.format(_("Page %d · %s"), f.page, clip(f.shelf, 16)))
     end
@@ -385,14 +441,14 @@ local function wittyLines(f)
     local shelf = clip(f.shelf, 18)
     local L = {}
     local function add(mood, text) L[#L + 1] = { mood = mood, text = text } end
-    add("playful", string.format(_("Page %d. The books are behaving."), p))
+    if not f.approx then add("playful", string.format(_("Page %d. The books are behaving."), p)) end
     add("playful", _("I judge books by their covers. Sorry."))
     add("neutral", _("Browsing is just reading's warm-up."))
     add("happy", _("Another page, another maybe."))
     add("curious", T(_("%1 sends its regards."), shelf))
     add("playful", _("Tap me again. I have opinions."))
     add("neutral", _("Somebody has to keep the spines in line."))
-    add("curious", string.format(_("Page %d of %d. Still counting."), p, pages))
+    if not f.approx then add("curious", string.format(_("Page %d of %d. Still counting."), p, pages)) end
     add("happy", _("No dust here. I checked."))
     add("playful", _("You can't read them all tonight. Try anyway."))
     add("cheer", _("Every one of these started as someone's idea."))
@@ -401,8 +457,8 @@ local function wittyLines(f)
     add("reading", _("Pick one. The others will understand."))
     add("neutral", T(_("%1 again? Loyal."), shelf))
     if p == 1 then add("curious", _("Page one. Where every good pile starts.")) end
-    if pages > 1 and p >= pages then add("party", _("Last page. The shelf ran out before the books did.")) end
-    if pages >= 10 then add("surprised", string.format(_("%d pages of shelf. Brave."), pages)) end
+    if not f.approx and pages > 1 and p >= pages then add("party", _("Last page. The shelf ran out before the books did.")) end
+    if not f.approx and pages >= 10 then add("surprised", string.format(_("%d pages of shelf. Brave."), pages)) end
     if n > 0 and n <= 3 then add("cozy", _("Tiny shelf. Very curated.")) end
     if n == 0 then add("sad", _("Empty shelf. So much potential.")) end
     if n >= 100 then add("playful", string.format(_("%d books. Bold of you to keep browsing."), n)) end
@@ -564,7 +620,7 @@ local function quoteLines(f)
     for _i, q in ipairs(userQuotes()) do
         L[#L + 1] = {
             mood = "reading", text = "“" .. q.text .. "”",
-            sub = q.author and ("— " .. clip(q.author, 18) .. " · " .. string.format(_("p. %d/%d"), f.page, f.pages)) or nil,
+            sub = q.author and ("— " .. clip(q.author, 18) .. (f.approx and "" or (" · " .. string.format(_("p. %d/%d"), f.page, f.pages)))) or nil,
         }
     end
     return L
@@ -783,6 +839,427 @@ local function buildFooterCritter(bw, max_w, h)
     return strip, line
 end
 
+-- test 39 (TK, m109): Go to page, from holding the critter. A grid shelf: shortcuts to
+-- pages (all of them up to 12, else first, last and evenly between, the current one
+-- marked), ‹ › a page, and Type A Page… (Bookshelf's own box: a page, a letter or text).
+-- A spine shelf counts books, not pages: Bookshelf's own box straight away.
+function O.goToPage(bw)
+    if type(bw) ~= "table" then return end
+    local spine = type(bw._isSpineMode) == "function" and bw:_isSpineMode()
+    if spine or not O.Sheet then
+        if type(bw._openPageJump) == "function" then bw:_openPageJump() end
+        return
+    end
+    local f = shelfFacts(bw)
+    local pages, cur = f.pages, f.page
+    local function jump(n)
+        n = math.max(1, math.min(pages, n))
+        local view = type(bw._viewSize) == "function" and bw:_viewSize() or 1
+        O.goToItem(bw, math.max(1, (n - 1) * view + 1))
+        if type(bw._clampCursor) == "function" then bw:_clampCursor() end
+        if type(bw._syncPageFromCursor) == "function" then bw:_syncPageFromCursor() end
+        if type(bw._swapShelvesInPlace) == "function" then bw:_swapShelvesInPlace()
+        elseif type(bw._rebuild) == "function" then bw:_rebuild() end
+    end
+    local list, seen = {}, {}
+    local function add(n) if n >= 1 and n <= pages and not seen[n] then seen[n] = true list[#list + 1] = n end end
+    if pages <= 12 then
+        for n = 1, pages do add(n) end
+    else
+        for i = 0, 10 do add(1 + math.floor(i * (pages - 1) / 10 + 0.5)) end
+        add(cur)
+        table.sort(list)
+    end
+    local dlg
+    local chips = {}
+    for _i, n in ipairs(list) do
+        chips[#chips + 1] = { text = tostring(n), fill = n == cur, keep = true,
+            callback = function() UIManager:close(dlg) jump(n) end }
+    end
+    local rows = {}
+    for i = 1, #chips, 6 do
+        local r = {}
+        for j = i, math.min(i + 5, #chips) do r[#r + 1] = chips[j] end
+        rows[#rows + 1] = { kind = "pills", list = r }
+    end
+    rows[#rows + 1] = { kind = "pills", list = {
+        { text = "‹", keep = true, enabled = cur > 1, callback = function() UIManager:close(dlg) jump(cur - 1) end },
+        { text = "›", keep = true, enabled = cur < pages, callback = function() UIManager:close(dlg) jump(cur + 1) end },
+        { text = _("Type A Page…"), keep = true, callback = function()
+            UIManager:close(dlg)
+            if type(bw._openPageJump) == "function" then bw:_openPageJump() end
+        end },
+    } }
+    dlg = O.Sheet.show({ title = _("Go To Page"), subtitle = T(_("Page %1 of %2 · %3"), cur, pages, f.shelf),
+        sections = { { colour = "blue", plain = true, items = rows } } })
+end
+
+-- the footer row drawn again in place (a new remark, the page picker opening or closing)
+local function refreshFooter(bw)
+    if not (bw and bw._overlap_group and type(bw._buildFooterRow) == "function") then return end
+    local Screen = require("device").screen
+    local d = bw._layout_dims or bw._dims
+    local idx = d and d.footer_overlap_idx
+    if not (d and d.content_w and idx) then
+        -- test 41 (TK's log Dec 18, 4:26 PM: the picker opened and closed unseen): Bookshelf
+        -- 6.9 has no footer slot to swap, so the shelf is rebuilt, and that needs its own redraw
+        if type(bw._rebuild) == "function" then
+            bw:_rebuild()
+            UIManager:setDirty(bw, "ui")
+        end
+        return
+    end
+    local footer_h = d.FOOTER_H or Screen:scaleBySize(36)
+    local new_row = bw:_buildFooterRow(d.content_w, bw._total_pages or 1, footer_h)
+    local BottomContainer = require("ui/widget/container/bottomcontainer")
+    local Geom = require("ui/geometry")
+    local margin = d.FOOTER_BOTTOM_MARGIN or 0
+    bw._overlap_group[idx] = BottomContainer:new{
+        dimen = Geom:new{ w = bw.width, h = (bw.height or Screen:getHeight()) - margin },
+        new_row,
+    }
+    UIManager:setDirty(bw, "ui")
+end
+
+-- test 48: to a book, as Bookshelf goes there: 7.0 keeps how far into a big folder a page starts,
+-- so every jump goes through its _goToItem; before it, the cursor and the pages walked are set
+local function goToItem(bw, cursor, place)
+    if type(bw._goToItem) == "function" then
+        if pcall(bw._goToItem, bw, cursor, place) and bw._cursor == cursor then return end
+    end
+    bw._cursor = cursor
+    bw._spine_hist = {}
+end
+O.goToItem = goToItem
+
+-- a page, the way Bookshelf's own Go To Page goes there (a spine shelf by its page map)
+local function jumpTo(bw, n, by_book)
+    local f = shelfFacts(bw)
+    local from = f.page
+    if by_book then
+        -- a big spine shelf: straight to that book (its page starts there)
+        n = math.max(1, math.min(math.max(1, f.books), math.floor(n)))
+        from = f.first
+        goToItem(bw, n)
+    end
+    n = by_book and n or math.max(1, math.min(f.pages, math.floor(n)))
+    if not by_book then
+        if f.spine and type(bw._spineCursorForPage) == "function" then
+            local okC, cur, place = pcall(bw._spineCursorForPage, bw, n)
+            if okC and cur then goToItem(bw, cur, type(place) == "table" and place or nil) end
+        else
+            local view = type(bw._viewSize) == "function" and bw:_viewSize() or 1
+            goToItem(bw, math.max(1, (n - 1) * view + 1))
+            if type(bw._clampCursor) == "function" then bw:_clampCursor() end
+        end
+    end
+    if type(bw._clearDpadFocus) == "function" then pcall(bw._clearDpadFocus, bw) end
+    bw._tap_selected_fp = nil
+    if type(bw._syncPageFromCursor) == "function" then bw:_syncPageFromCursor() end
+    bw._wipe_dir = n >= from and 1 or -1
+    if type(bw._swapShelvesInPlace) == "function" then bw:_swapShelvesInPlace()
+    elseif type(bw._rebuild) == "function" then bw:_rebuild() end
+end
+
+local PICKER_IDLE_S = 5
+local MAP_MAX = 300 -- spine shelves up to this many books get Bookshelf's page map (it's slow past it)
+-- test 42 (TK Dec 19: "Didnt bookshelf branch fix the footer page accuracy?"): a Bookshelf timed
+-- as fast (orbitshelf_source.lua, the fix-658 branch) builds its page map quickly, so every
+-- spine shelf gets it there; 6.9.0 keeps the 300 limit
+local function mapMax()
+    if O.bookshelfFast and O.bookshelfFast() then return math.huge end
+    return MAP_MAX
+end
+-- the page map built, timed in the log
+local function buildMap(bw, why)
+    local t0 = O.perfNow and O.perfNow()
+    local ok = pcall(bw._spinePageFirsts, bw, true)
+    if cfg.diagnostics and t0 then
+        logger.info(TAG, string.format("diag: spine page map (%s): %s in %d ms, %s pages", why, ok and "built" or "failed",
+            O.perfNow() - t0, tostring(ok and bw:_spineTotalPages() or "?")))
+    end
+end
+local function closePicker(bw)
+    local pk = bw and bw._os_picker
+    if not pk then return end
+    if pk.idle then UIManager:unschedule(pk.idle) end
+    bw._os_picker = nil
+    refreshFooter(bw)
+end
+local function pickerTouched(bw)
+    local pk = bw._os_picker
+    if not pk then return end
+    if pk.idle then UIManager:unschedule(pk.idle) end
+    pk.idle = function()
+        if bw._os_picker == pk then closePicker(bw) end
+    end
+    UIManager:scheduleIn(PICKER_IDLE_S, pk.idle)
+end
+-- test 40 (TK, m111 approved Dec 18): tap the critter: the footer turns into the page picker
+local function openPicker(bw)
+    if not bw then return end
+    -- test 45 (TK, Dec 19: "remove number option and leave slider as only option")
+    bw._os_picker = { mode = "slider" }
+    local f = shelfFacts(bw)
+    -- a spine shelf with no page map yet: "loading…", built a moment later (never at every draw).
+    -- test 41 (TK's log Dec 18, 8:05 PM: the map for Series, 1,022 folders, took 5.5 s): only a
+    -- small shelf gets its map; a big one is picked by book number (spines by book number, m111)
+    if f.spine and type(bw._spineTotalPages) == "function" and not bw:_spineTotalPages() and f.books > mapMax() then
+        bw._os_picker.by_book = true
+    elseif f.spine and type(bw._spineTotalPages) == "function" and not bw:_spineTotalPages() then
+        bw._os_picker.loading = true
+        UIManager:scheduleIn(0.2, function()
+            local pk = bw._os_picker
+            if not pk then return end
+            buildMap(bw, "picker")
+            pk.loading = nil
+            refreshFooter(bw)
+            pickerTouched(bw)
+        end)
+    end
+    refreshFooter(bw)
+    pickerTouched(bw)
+end
+O.openPagePicker = openPicker
+
+local function buildPicker(bw, strip_w, h)
+    local Screen = require("device").screen
+    local InputContainer = require("ui/widget/container/inputcontainer")
+    local Geom = require("ui/geometry")
+    local GestureRange = require("ui/gesturerange")
+    local TextWidget = require("ui/widget/textwidget")
+    local Font = require("ui/font")
+    local Blitbuffer = require("ffi/blitbuffer")
+    local Color = require("lib/bookshelf_color")
+    local pk = bw._os_picker
+    local f = shelfFacts(bw)
+    local pages, cur = f.pages, f.page
+    if pk.by_book then pages, cur = math.max(1, f.books), f.first end
+    local ink = Blitbuffer.COLOR_BLACK
+    pcall(function() if type(bw._chromeInk) == "function" then ink = bw:_chromeInk() or ink end end)
+    local dark_ink = true
+    pcall(function() dark_ink = (ink.getColor8 and ink:getColor8().a or 0) < 128 end)
+    local paper = dark_ink and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK
+    local soft = Blitbuffer.gray(dark_ink and 0.35 or 0.6)
+    local s = function(v) return Screen:scaleBySize(v) end
+    -- test 42 (TK's screenshots Dec 18, 9:01-9:03 PM: the picker sat over Bookshelf's own Home
+    -- and X, two X's side by side): it fills only the middle of the footer and has no X of its
+    -- own (tap the dot or the current page, or wait 5 s); the line is pulled in by the dot's size
+    local chev_w, knob_r = s(44), s(20)
+    local track_x0 = chev_w + s(8) + knob_r
+    local track_w = math.max(s(40), strip_w - 2 * chev_w - s(16) - 2 * knob_r)
+    local function rect(bb, x, y, w, hh, c) Color.paintRect(bb, x, y, w, hh, c) end
+    local function disc(bb, cx, cy, r, c)
+        for i = -r, r do
+            local half = math.floor(math.sqrt(math.max(0, r * r - i * i)) + 0.5)
+            rect(bb, cx - half, cy + i, 2 * half + 1, 1, c)
+        end
+    end
+    local function label(t, size, bold, c, mw)
+        return TextWidget:new{ text = t, face = Font:getFace("xx_smallinfofont", size), bold = bold, fgcolor = c, max_width = mw }
+    end
+    -- numbers: first, two either side, last
+    local nums = {}
+    if pk.mode == "numbers" then
+        local seen = {}
+        local function add(n) if n >= 1 and n <= pages and not seen[n] then seen[n] = true nums[#nums + 1] = n end end
+        add(1)
+        for n = cur - 2, cur + 2 do add(n) end
+        add(pages)
+        table.sort(nums)
+    end
+    local P = InputContainer:extend{}
+    function P:getSize() return Geom:new{ w = strip_w, h = h } end
+    local paintPicker
+    function P:paintTo(bb, x, y)
+        self.dimen = Geom:new{ x = x, y = y, w = strip_w, h = h }
+        -- test 41: a drawing error is logged once, not lost
+        local okD, err = pcall(paintPicker, self, bb, x, y)
+        if not okD and not pk.paint_err then
+            pk.paint_err = true
+            logger.warn(TAG, "page picker: drawing failed:", err)
+        end
+    end
+    paintPicker = function(self, bb, x, y)
+        -- test 46 (TK, m133 approved: "need to move up a lil"): on the same centre line as
+        -- Home and X (the strip's middle sat ~6 px below theirs)
+        local cy = y + math.floor(h / 2) - s(6)
+        -- test 45 (TK, m128): one page: just "page 1 of 1", no line, ticks or arrows
+        if pages <= 1 and not pk.loading then
+            local t = label(_("page 1 of 1"), 14, false, ink)
+            t:paintTo(bb, x + math.floor((strip_w - t:getSize().w) / 2), cy - math.floor(t:getSize().h / 2))
+            self.knob_x = nil
+            return
+        end
+        local lt = label("‹", 22, true, cur > 1 and ink or soft)
+        lt:paintTo(bb, x + math.floor((chev_w - lt:getSize().w) / 2), cy - math.floor(lt:getSize().h / 2))
+        local gt = label("›", 22, true, cur < pages and ink or soft)
+        gt:paintTo(bb, x + strip_w - chev_w + math.floor((chev_w - gt:getSize().w) / 2), cy - math.floor(gt:getSize().h / 2))
+        local tx = x + track_x0
+        if pk.loading then
+            local t = label(_("loading…"), 13, false, ink)
+            t:paintTo(bb, tx + math.floor((track_w - t:getSize().w) / 2), cy - math.floor(t:getSize().h / 2))
+            return
+        end
+        if pk.mode == "numbers" then
+            local items = {}
+            for i, n in ipairs(nums) do
+                if i > 1 and n - nums[i - 1] > 1 then items[#items + 1] = false end
+                items[#items + 1] = n
+            end
+            local cell = math.min(s(52), math.floor(track_w / math.max(1, #items)))
+            local total = cell * #items
+            local px0 = tx + math.floor((track_w - total) / 2)
+            self.cells = {}
+            for i, n in ipairs(items) do
+                local cx = px0 + (i - 1) * cell + math.floor(cell / 2)
+                if n == false then
+                    local t = label("…", 14, false, soft)
+                    t:paintTo(bb, cx - math.floor(t:getSize().w / 2), cy - math.floor(t:getSize().h / 2))
+                else
+                    local on = n == cur
+                    if on then disc(bb, cx, cy, math.floor(math.min(cell, s(44)) / 2) - 1, ink) end
+                    local t = label(tostring(n), 14, on, on and paper or ink, cell)
+                    t:paintTo(bb, cx - math.floor(t:getSize().w / 2), cy - math.floor(t:getSize().h / 2))
+                    self.cells[#self.cells + 1] = { x0 = px0 + (i - 1) * cell - x, x1 = px0 + i * cell - x, n = n }
+                end
+            end
+            return
+        end
+        -- the slider: a line, ticks at quarters, the dot with its page number
+        -- test 45 (TK, m128): in OrbitShelf's colours, as the hold-Home pills (Look › Popup
+        -- Style): Rainbow: the line filled to your page in the colour cycle, the dot edged in
+        -- the colour where it sits; Solid: its colour; Standard (and grey screens): plain
+        local show = self.drag or cur
+        local frac = pages > 1 and (show - 1) / (pages - 1) or 0
+        local lw = s(4)
+        local PAL, style = nil, "standard"
+        pcall(function()
+            PAL = O.Sheet.palette()
+            style = O.Sheet.style(PAL) or "standard"
+        end)
+        local Sheet = O.Sheet
+        local filled = math.floor(track_w * frac)
+        rect(bb, tx, cy - math.floor(lw / 2), track_w, lw, soft)
+        local edge_k -- { v, rgb } for the dot's edge, or nil for ink
+        if PAL and style == "rainbow" and Sheet then
+            -- test 48 (m135): blended, red at the first page to pink at the last
+            Sheet.ramp(bb, tx, cy - math.floor(lw / 2), filled, lw, PAL, track_w)
+            edge_k = Sheet.rampHue(PAL, frac)
+        elseif PAL and style == "solid" and Sheet then
+            edge_k = Sheet.solid(PAL)
+            if edge_k then Sheet.fill(bb, tx, cy - math.floor(lw / 2), filled, lw, edge_k) end
+        end
+        if not edge_k then rect(bb, tx, cy - math.floor(lw / 2), filled, lw, ink) end
+        for q = 0, 4 do rect(bb, tx + math.floor(track_w * q / 4) - 1, cy - s(7), 2, s(14), soft) end
+        local r = knob_r
+        local kx = tx + filled
+        self.knob_x = kx - x
+        -- the dot (as m128): its middle in the footer's ink, the page number on it in the
+        -- footer's paper, edged in the colour (Standard: the paper colour, a plain ring)
+        if edge_k and Sheet then
+            Sheet.roundFill(bb, kx - r, cy - r, 2 * r + 1, 2 * r + 1, r, edge_k)
+        else
+            disc(bb, kx, cy, r, paper)
+        end
+        disc(bb, kx, cy, r - s(4), ink)
+        local t = label(tostring(show), show >= 10000 and 8 or (show >= 1000 and 10 or 13), true, paper, 2 * r - s(6))
+        t:paintTo(bb, kx - math.floor(t:getSize().w / 2), cy - math.floor(t:getSize().h / 2))
+    end
+    local w = P:new{}
+    w.dimen = Geom:new{ w = strip_w, h = h }
+    local function zone(pos)
+        local d = w.dimen
+        if not (pos and d and d.x) then return nil end
+        local rx = pos.x - d.x
+        if rx < chev_w then return "prev" end
+        if rx >= strip_w - chev_w then return "next" end
+        return "track", rx
+    end
+    local function pageAt(rx)
+        if pages <= 1 then return 1 end
+        local frac = math.max(0, math.min(1, (rx - track_x0) / track_w))
+        return 1 + math.floor(frac * (pages - 1) + 0.5)
+    end
+    local function go(n)
+        n = math.max(1, math.min(pages, n))
+        if n ~= cur then jumpTo(bw, n, pk.by_book) end
+        pickerTouched(bw)
+    end
+    function w:onPickTap(_arg, ges)
+        local z, rx = zone(ges and ges.pos)
+        if pk.loading then pickerTouched(bw)
+        elseif z == "prev" then go(cur - 1)
+        elseif z == "next" then go(cur + 1)
+        elseif z == "track" then
+            if pk.mode == "numbers" then
+                for _i, c in ipairs(self.cells or {}) do
+                    if rx >= c.x0 and rx < c.x1 then
+                        -- the current page again: done
+                        if c.n == cur then closePicker(bw) else go(c.n) end
+                        return true
+                    end
+                end
+                pickerTouched(bw)
+            elseif self.knob_x and math.abs(rx - self.knob_x) <= knob_r then
+                closePicker(bw) -- a tap on the dot: done
+            else
+                go(pageAt(rx))
+            end
+        end
+        return true
+    end
+    function w:onPickHold(_arg, ges)
+        local z = zone(ges and ges.pos)
+        if pk.loading then return true end
+        if z == "prev" then go(cur - 10) elseif z == "next" then go(cur + 10)
+        elseif z == "track" then
+            -- test 41: hold the line: Bookshelf's own box (a page, a letter or text)
+            closePicker(bw)
+            UIManager:nextTick(function()
+                pcall(function()
+                    if type(bw._openPageJump) == "function" then bw:_openPageJump() else O.goToPage(bw) end
+                end)
+            end)
+        end
+        return true
+    end
+    -- drag the dot: only the dot moves while dragging; the shelf turns on release
+    function w:onPickPan(_arg, ges)
+        if pk.mode ~= "slider" or pk.loading then return true end
+        local z, rx = zone(ges and ges.pos)
+        if z == "track" then
+            local n = pageAt(rx)
+            if n ~= self.drag then
+                self.drag = n
+                local d = self.dimen
+                -- test 46 (TK, Dec 19: "when i tap the slider color change behind it"): "fast"
+                -- shows the footer's grey and colours as black and white; "ui" keeps them
+                UIManager:setDirty(bw, function() return "ui", d end)
+            end
+            if pk.idle then UIManager:unschedule(pk.idle) end
+        end
+        return true
+    end
+    function w:onPickRelease()
+        if self.drag then
+            local n = self.drag
+            self.drag = nil
+            go(n)
+        end
+        return true
+    end
+    w.ges_events = {
+        PickTap = { GestureRange:new{ ges = "tap", range = function() return w.dimen end } },
+        PickHold = { GestureRange:new{ ges = "hold", range = function() return w.dimen end } },
+        PickPan = { GestureRange:new{ ges = "pan", range = function() return w.dimen end } },
+        PickRelease = { GestureRange:new{ ges = "pan_release", range = function() return w.dimen end } },
+        PickSwipe = { GestureRange:new{ ges = "swipe", range = function() return w.dimen end } },
+    }
+    function w:onPickSwipe() return self:onPickRelease() end
+    return w
+end
+
 local function hookFooterCritter()
     local ok, BW = pcall(require, "lib/bookshelf_widget")
     if not ok or type(BW) ~= "table" then return end
@@ -795,6 +1272,16 @@ local function hookFooterCritter()
     if type(orig) ~= "function" then return end
 
     BW._buildPaginationFooter = function(self, content_w, label_h, total_pages, ...)
+        -- test 42 (Board 118): a spine page asks for its covers (and the next page's) after it's
+        -- drawn; once per page, Wi-Fi on only
+        if O.spinePageCovers and type(self._isSpineMode) == "function" then
+            local bw = self
+            local okS, spine = pcall(self._isSpineMode, self)
+            if okS and spine then
+                if O.spineLaidOut then pcall(O.spineLaidOut) end
+                UIManager:nextTick(function() pcall(O.spinePageCovers, bw) end)
+            end
+        end
         if not cfg.footer_critter then
             return orig(self, content_w, label_h, total_pages, ...)
         end
@@ -811,7 +1298,41 @@ local function hookFooterCritter()
         local edge_w = math.floor(strip_w * 0.12)
         local mid_w = strip_w - 2 * edge_w
 
+        if self._os_picker then
+            local okP, picker = pcall(buildPicker, self, mid_w, h)
+            if okP and picker then
+                self._footer_nav_state = { back = true, fwd = true }
+                if cfg.diagnostics then
+                    logger.info(TAG, "diag: page picker shown (" .. tostring(self._os_picker.mode)
+                        .. (self._os_picker.by_book and ", by book number" or "") .. ")")
+                end
+                return CenterContainer:new{ dimen = Geom:new{ w = content_w, h = h }, picker }
+            end
+            logger.warn(TAG, "page picker: couldn't build:", picker)
+            self._os_picker = nil
+        end
+
         local critter = buildFooterCritter(self, mid_w, h)
+
+        -- test 40 (Board 81): a small spine shelf whose page map isn't built yet showed the
+        -- estimate (1/1 with 2 pages): built once after the layout, then the line drawn again
+        pcall(function()
+            if type(self._isSpineMode) ~= "function" or not self:_isSpineMode() then return end
+            if self:_spineTotalPages() then return end
+            local n = math.max(tonumber(self._spine_books_total) or 0, tonumber(self._total_items) or 0)
+            local key = tostring(self.chip) .. "#" .. tostring(n)
+            if n > mapMax() or self._os_map_asked == key then return end
+            self._os_map_asked = key
+            local bw = self
+            UIManager:scheduleIn(0.6, function()
+                if bw._os_map_asked ~= key or bw._os_picker then return end
+                buildMap(bw, "after layout")
+                if bw:_spineTotalPages() then
+                    resetPick()
+                    refreshFooter(bw)
+                end
+            end)
+        end)
 
         -- Invisible edge buttons: still page with left/right taps
         local function step(dir)
@@ -840,30 +1361,18 @@ local function hookFooterCritter()
         end
 
         local Mid = InputContainer:extend{}
+        -- test 39 (TK, m109) / test 40 (m111): hold the critter: Type A Page (Bookshelf's own
+        -- box: a page, a letter or text); tap it: the page picker in the footer
+        -- test 41 (TK Dec 18, 4:26 PM): hold the critter opens the picker too (Bookshelf's own
+        -- box: hold the picker's line)
+        function Mid:onHold()
+            pcall(openPicker, self.host)
+            return true
+        end
         function Mid:onTap()
             _footer_remark_i = _footer_remark_i + 1
             local bw = self.host
-            pcall(function()
-                if not (bw and bw._overlap_group and type(bw._buildFooterRow) == "function") then return end
-                local d = bw._layout_dims or bw._dims
-                local content_w = (d and d.content_w) or content_w
-                local footer_h = (d and d.FOOTER_H) or h
-                local pages = bw._total_pages or total_pages or 1
-                local new_row = bw:_buildFooterRow(content_w, pages, footer_h)
-                local BottomContainer = require("ui/widget/container/bottomcontainer")
-                local Geom2 = require("ui/geometry")
-                local idx = d and d.footer_overlap_idx
-                if idx and bw._overlap_group then
-                    local margin = (d and d.FOOTER_BOTTOM_MARGIN) or 0
-                    bw._overlap_group[idx] = BottomContainer:new{
-                        dimen = Geom2:new{ w = bw.width, h = (bw.height or Screen:getHeight()) - margin },
-                        new_row,
-                    }
-                    UIManager:setDirty(bw, "ui")
-                elseif type(bw._rebuild) == "function" then
-                    bw:_rebuild()
-                end
-            end)
+            pcall(openPicker, bw)
             return true
         end
 
@@ -877,6 +1386,7 @@ local function hookFooterCritter()
         mid.host = self
         mid.ges_events = {
             Tap = { GestureRange:new{ ges = "tap", range = mid.dimen } },
+            Hold = { GestureRange:new{ ges = "hold", range = mid.dimen } },
         }
 
         local row = HorizontalGroup:new{ align = "center" }
@@ -920,7 +1430,16 @@ end
 local function goHome(bw)
     if type(bw) ~= "table" then return end
     local target = cfg.home_target
-    if target and target ~= bw.chip then
+    -- test 39 (TK, m109): page 1 of this shelf first; already there, your Home shelf
+    -- (7.0: page 2 and on of a big first folder still counts as book 1: _spineSkip tells)
+    local function skip()
+        if type(bw._spineSkip) ~= "function" then return 0 end
+        local okS, n = pcall(bw._spineSkip, bw)
+        return okS and tonumber(n) or 0
+    end
+    local at_top = (tonumber(bw._cursor) or 1) <= 1 and skip() == 0
+        and not (type(bw._drilldown_path) == "table" and #bw._drilldown_path > 0)
+    if target and target ~= bw.chip and at_top then
         local ok, TabModel = pcall(require, "lib/bookshelf_tab_model")
         if ok and type(TabModel.getById) == "function" and TabModel.getById(target)
                 and type(bw._setActiveChip) == "function" then
@@ -929,14 +1448,31 @@ local function goHome(bw)
         end
         -- that shelf is gone: this shelf's page 1 instead
     end
+    -- test 40 (TK: "inside a series or author folder, pressing home should bring me out to
+    -- that page"): one level out, to the page the folder sits on
+    -- test 41 (TK's log Dec 18, 8:06-8:07 PM: Home did leave the folder, but nothing was drawn
+    -- until the top menu opened): a moment after the tap, then a redraw of the whole shelf
     if type(bw._drilldown_path) == "table" and #bw._drilldown_path > 0 then
-        if type(bw._selectChip) == "function" then bw:_selectChip(bw.chip) end
+        UIManager:nextTick(function()
+            if not (type(bw._drilldown_path) == "table" and #bw._drilldown_path > 0) then return end
+            local okB = pcall(function()
+                if type(bw._drillBackTo) == "function" then
+                    bw:_drillBackTo(#bw._drilldown_path - 1)
+                elseif type(bw._selectChip) == "function" then
+                    bw:_selectChip(bw.chip)
+                end
+            end)
+            UIManager:setDirty(bw, "ui")
+            if O.cfg.diagnostics then
+                O.logger.info(O.TAG, "diag: Home: out of a folder" .. (okB and "" or " (failed)"))
+            end
+        end)
         return
     end
-    if (tonumber(bw._cursor) or 1) > 1 then
+    if (tonumber(bw._cursor) or 1) > 1 or skip() > 0 then
         if type(bw._clearDpadFocus) == "function" then pcall(bw._clearDpadFocus, bw) end
         bw._tap_selected_fp = nil
-        bw._cursor = 1
+        O.goToItem(bw, 1)
         if type(bw._syncPageFromCursor) == "function" then bw:_syncPageFromCursor() end
         if type(bw._swapShelvesInPlace) == "function" then
             bw:_swapShelvesInPlace()
@@ -953,40 +1489,177 @@ local function buildHomeIcon(bw, frame_width)
     local Color = require("lib/bookshelf_color")
     local art = Screen:scaleBySize(32)
     frame_width = frame_width or art
-    local stroke = (bw.FOOTER_STROKE_W) or math.max(1, math.floor(art / 14))
-    local span = math.floor(art * 0.62)
     local ink = bw:_chromeInk()
     local HomeWidget = Widget:extend{}
+    -- test 39 (m109): a dot under the house when Home goes to another shelf
+    local away = cfg.home_target and cfg.home_target ~= bw.chip
     function HomeWidget:getSize() return Geom:new{ w = art, h = art } end
     function HomeWidget:paintTo(bb, x, y)
         self.dimen = Geom:new{ x = x, y = y, w = art, h = art }
-        local ox = x + math.floor((art - span) / 2)
-        local oy = y + math.floor((art - span) / 2)
-        local roof_h = math.floor(span / 2)
-        local half = math.floor(span / 2)
-        -- roof: two slopes from the peak to the eaves, in stroke-sized steps
-        for t = 0, roof_h - stroke do
-            local dx = math.floor(t * half / roof_h)
-            Color.paintRect(bb, ox + half - dx, oy + t, stroke, stroke, ink)
-            Color.paintRect(bb, ox + half + dx - stroke + 1, oy + t, stroke, stroke, ink)
+        local function paint(px_, py_, pw, ph) Color.paintRect(bb, px_, py_, pw, ph, ink) end
+        -- test 39 (TK, m108 A): a line house like Bookshelf's own icons
+        O.drawIcon("home", paint, x, y - math.floor(art * 0.06), art, math.max(2, math.floor(art * 1.9 / 24 + 0.5)))
+        if away then
+            local d = math.max(3, math.floor(art / 8))
+            for i = 0, d - 1 do
+                local dy = i - (d - 1) / 2
+                local half = math.sqrt(math.max(0, (d / 2) ^ 2 - dy * dy))
+                local w = math.max(1, math.floor(2 * half + 0.5))
+                paint(x + math.floor(art / 2 - w / 2 + 0.5), y + art - d + i, w, 1)
+            end
         end
-        -- walls: an outline under the eaves
-        local inset = math.floor(span * 0.16)
-        local bx, bw_, by = ox + inset, span - 2 * inset, oy + roof_h - stroke
-        local bh = span - roof_h + stroke
-        Color.paintRect(bb, bx, by, stroke, bh, ink)
-        Color.paintRect(bb, bx + bw_ - stroke, by, stroke, bh, ink)
-        Color.paintRect(bb, bx, by + bh - stroke, bw_, stroke, ink)
-        -- door
-        local dw = math.max(stroke * 2, math.floor(bw_ * 0.3))
-        local dh = math.floor(bh * 0.55)
-        Color.paintRect(bb, bx + math.floor((bw_ - dw) / 2), by + bh - dh, dw, dh, ink)
     end
-    return bw:_wrapAsFooterButton(HomeWidget:new{}, frame_width, false, function()
+    local btn = bw:_wrapAsFooterButton(HomeWidget:new{}, frame_width, false, function()
         local ok, err = pcall(goHome, bw)
         if not ok then logger.warn(TAG, "Home button:", err) end
         return true
     end)
+    -- test 39 (TK, m109): hold Home: OrbitShelf Settings. test 40 (TK, m112): a small quick
+    -- menu above the button: OrbitShelf / Bookshelf / Library…
+    pcall(function()
+        local GestureRange = require("ui/gesturerange")
+        btn.ges_events = btn.ges_events or {}
+        btn.ges_events.Hold = { GestureRange:new{ ges = "hold", range = btn.dimen } }
+        function btn:onHold()
+            local d = self.dimen
+            UIManager:nextTick(function() pcall(O.homeQuickMenu, bw, d) end)
+            return true
+        end
+    end)
+    return btn
+end
+
+-- test 40 (TK, m112 approved Dec 18): hold Home: a small floating menu just above the button.
+-- Settings › Footer › Hold Home Menu: Pills (one row, the default) or List (three rows).
+-- test 41 (TK, m114 approved Dec 18, 5:53 PM): drawn in OrbitShelf's own colours, like its
+-- other windows (the Sheet's card, edge and colour dots; night mode flips it with the rest);
+-- every choice the same weight (no filled first pill).
+function O.homeQuickMenu(bw, anchor)
+    local Screen = require("device").screen
+    local InputContainer = require("ui/widget/container/inputcontainer")
+    local Geom = require("ui/geometry")
+    local GestureRange = require("ui/gesturerange")
+    local TextWidget = require("ui/widget/textwidget")
+    local Font = require("ui/font")
+    local Blitbuffer = require("ffi/blitbuffer")
+    local Sheet = O.Sheet
+    local P = Sheet.palette()
+    local INK, PAPER = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_WHITE
+    local SUB = Blitbuffer.Color8(0x55)
+    local s = function(v) return Screen:scaleBySize(v) end
+    local sw, sh = Screen:getWidth(), Screen:getHeight()
+    local list = cfg.home_menu == "list"
+    local menu
+    local function close() if menu then UIManager:close(menu, "ui") menu = nil end end
+    local lib_hint
+    pcall(function()
+        local mode, ids = O.libraryChoice()
+        if mode == "custom" and type(ids) == "table" and #ids > 0 then
+            local names = {}
+            for _i, id in ipairs(ids) do names[#names + 1] = O.Libs.names()[tonumber(id)] or tostring(id) end
+            lib_hint = table.concat(names, " + ")
+        else
+            lib_hint = _("All Libraries")
+        end
+    end)
+    local choices = {
+        { _("OrbitShelf"), _("everything OrbitShelf"), "blue", function()
+            if O.showSettingsMenu then O.showSettingsMenu() end
+        end },
+        { _("Bookshelf"), _("shelves, look, gestures"), "gold", function()
+            local okE, Exec = pcall(require, "lib/bookshelf_action_exec")
+            if okE and type(Exec.dispatch) == "function" then Exec.dispatch({ internal = "settings" }, bw) end
+        end },
+        { _("Library…"), lib_hint, "green", function()
+            if O.libraryPicker then O.libraryPicker(nil) end
+        end },
+    }
+    local pad, dot = s(14), s(12)
+    local box_w, box_h
+    local rows = {}
+    if list then
+        box_w = math.min(sw - s(24), s(340))
+        local y = s(6)
+        for i, c in ipairs(choices) do
+            local t = TextWidget:new{ text = c[1], face = Font:getFace("cfont", 21), bold = true, fgcolor = INK, max_width = box_w - 2 * pad - s(60) }
+            local sub = c[2] and TextWidget:new{ text = c[2], face = Font:getFace("cfont", 14), fgcolor = SUB, max_width = box_w - 2 * pad - s(60) }
+            local arrow = TextWidget:new{ text = "›", face = Font:getFace("cfont", 24), fgcolor = SUB }
+            local rh = t:getSize().h + (sub and sub:getSize().h or 0) + 2 * s(12)
+            rows[i] = { t = t, sub = sub, arrow = arrow, y = y, h = rh, x = 0, w = box_w, fn = c[4], hue = c[3] }
+            y = y + rh
+        end
+        box_h = y + s(6)
+    else
+        local x, ph = pad, 0
+        for i, c in ipairs(choices) do
+            local t = TextWidget:new{ text = c[1], face = Font:getFace("cfont", 18), bold = true, fgcolor = INK }
+            local pw = t:getSize().w + dot + 2 * s(18) + s(10)
+            ph = math.max(ph, t:getSize().h + 2 * s(11))
+            rows[i] = { t = t, x = x, w = pw, fn = c[4], hue = c[3], pill = true }
+            x = x + pw + s(12)
+        end
+        box_w = x - s(12) + pad
+        box_h = ph + 2 * pad
+        for _i, r in ipairs(rows) do r.y, r.h = pad, ph end
+    end
+    -- just above the Home button, on its side of the screen
+    local ax = anchor and anchor.x or (sw - box_w)
+    local ay = anchor and anchor.y or (sh - s(60))
+    local bx = math.max(s(8), math.min(sw - box_w - s(8), ax))
+    local by = math.max(s(8), ay - box_h - s(10))
+    local radius = s(22)
+    local function dotAt(bb, cx, cy, hue)
+        Sheet.roundFill(bb, cx - math.floor(dot / 2), cy - math.floor(dot / 2), dot, dot, math.floor(dot / 2), P.hue(hue))
+    end
+    local Menu = InputContainer:extend{ modal = true }
+    function Menu:getSize() return Geom:new{ w = sw, h = sh } end
+    function Menu:paintTo(bb, _x, _y)
+        -- the card the way the Sheet draws its windows: paper, with its edge
+        bb:paintRoundedRect(bx, by, box_w, box_h, PAPER, radius)
+        Sheet.edge(bb, bx, by, box_w, box_h, s(3), radius, P)
+        for i, r in ipairs(rows) do
+            if r.pill then
+                bb:paintBorder(bx + r.x, by + r.y, r.w, r.h, s(2), INK, math.floor(r.h / 2))
+                local cy = by + r.y + math.floor(r.h / 2)
+                dotAt(bb, bx + r.x + s(18) + math.floor(dot / 2), cy, r.hue)
+                r.t:paintTo(bb, bx + r.x + s(18) + dot + s(10), cy - math.floor(r.t:getSize().h / 2))
+            else
+                if i > 1 then bb:paintRect(bx + pad, by + r.y, box_w - 2 * pad, 1, Blitbuffer.Color8(0xBB)) end
+                local tx = bx + pad + dot + s(16)
+                dotAt(bb, bx + pad + math.floor(dot / 2) + s(2), by + r.y + s(12) + math.floor(r.t:getSize().h / 2), r.hue)
+                r.t:paintTo(bb, tx, by + r.y + s(12))
+                if r.sub then r.sub:paintTo(bb, tx, by + r.y + s(12) + r.t:getSize().h) end
+                r.arrow:paintTo(bb, bx + box_w - pad - r.arrow:getSize().w, by + r.y + math.floor((r.h - r.arrow:getSize().h) / 2))
+            end
+        end
+    end
+    function Menu:onQuickTap(_arg, ges)
+        local p = ges and ges.pos
+        if p then
+            for _i, r in ipairs(rows) do
+                if p.x >= bx + r.x and p.x < bx + r.x + r.w and p.y >= by + r.y and p.y < by + r.y + r.h then
+                    close()
+                    UIManager:nextTick(function() pcall(r.fn) end)
+                    return true
+                end
+            end
+        end
+        close()
+        return true
+    end
+    function Menu:onClose() close() return true end
+    function Menu:onCloseWidget()
+        for _i, r in ipairs(rows) do
+            if r.t then r.t:free() end
+            if r.sub then r.sub:free() end
+            if r.arrow then r.arrow:free() end
+        end
+        menu = nil
+    end
+    menu = Menu:new{ dimen = Geom:new{ x = 0, y = 0, w = sw, h = sh } }
+    menu.ges_events = { QuickTap = { GestureRange:new{ ges = "tap", range = menu.dimen } } }
+    menu.key_events = { Close = { { "Back" } } }
+    UIManager:show(menu, function() return "ui", Geom:new{ x = bx, y = by, w = box_w, h = box_h } end)
 end
 
 local function hookHomeButton()

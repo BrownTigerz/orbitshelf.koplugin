@@ -28,6 +28,11 @@ local function levelKey(source, drill)
     return table.concat(parts, "|")
 end
 
+-- low memory / sleep: the shelves remembered let go (the shelf on screen
+-- remembers itself again when it's next served)
+function Bulk.forget() levels = {} end
+Bulk.onSuspend = Bulk.forget
+
 function Bulk.remember(source, drill, items)
     local key = levelKey(source, drill)
     for i = #levels, 1, -1 do
@@ -44,7 +49,37 @@ end
 
 -- a level's books in shelf order; folders (Spines: a run per series / author /
 -- genre) give their books
-local function booksOf(level)
+-- 2.2.18 test 29: a list on disk: every book counts as on it (by number), and the books
+-- listed are the ones around the held book (up to AROUND either side), read from disk
+local AROUND = 1000
+local function viewBooksOf(level, around, seen_only)
+    local v = level.items
+    local seen, at = {}, nil
+    for i = 1, v:count() do
+        local id = v:idAt(i)
+        if id then
+            seen[id] = true
+            if id == around and not at then at = i end
+        end
+    end
+    if seen_only then return nil, seen end -- (the books are read only for the level picked)
+    -- test 34: under memory pressure (Store.lowMemory) only 100 either side are read
+    local around = AROUND
+    if O.Store and O.Store.lowMemory and O.Store.lowMemory() then around = math.min(AROUND, 100) end
+    local from = math.max(0, (at or 1) - around - 1)
+    local out = {}
+    local recs = v:slice(from, around * 2 + 1)
+    for i = 1, #recs do
+        if idOf(recs[i]) then out[#out + 1] = recs[i] end
+    end
+    return out, seen
+end
+
+local function booksOf(level, around, seen_only)
+    if O.Store and O.Store.isView(level.items) then
+        if level.items.is_groups then return {}, {} end -- groups on disk: their folders hold no books
+        return viewBooksOf(level, around, seen_only)
+    end
     local out, seen = {}, {}
     local function add(rec)
         local id = idOf(rec)
@@ -94,7 +129,7 @@ local function levelFor(book, widget)
     local ids = pageIds(widget)
     local first_level, first_books
     for i, level in ipairs(levels) do
-        local books, seen = booksOf(level)
+        local books, seen = booksOf(level, id, true)
         if seen[id] then
             if not first_level then first_level, first_books = level, books end
             local all = #ids > 0
@@ -104,9 +139,13 @@ local function levelFor(book, widget)
                     break
                 end
             end
-            if all then return level, books end
+            if all then
+                if books == nil then books = booksOf(level, id) end
+                return level, books
+            end
         end
     end
+    if first_level and first_books == nil then first_books = booksOf(first_level, id) end
     return first_level, first_books
 end
 
@@ -173,9 +212,96 @@ local function summary(j, head)
     return table.concat(lines, "\n")
 end
 
+-- ---- The download window (20 books or more) -------------------------------------------
+local BIG = 20
+local win, held
+
+local function release()
+    if not held then return end
+    held = false
+    pcall(function()
+        if not (O.Watch and O.Watch.isShown and O.Watch.isShown()) then
+            require("pluginshare").pause_auto_suspend = nil
+        end
+    end)
+end
+
+local function windowSpec()
+    local j = job
+    local done = math.max(j.i - 1, 0)
+    local line = {}
+    if j.bytes then line[#line + 1] = string.format("%.0f MB", j.bytes / 1048576) end
+    local worked = done - j.skipped
+    if j.t0 and worked > 0 then
+        local left = math.floor((os.time() - j.t0) / worked * (#j.list - done))
+        line[#line + 1] = T(_("about %1 left"), O.Genres.duration(math.max(left, 1)))
+    end
+    local rec = j.list[math.max(j.i, 1)]
+    return { title = _("Bulk Download"), subtitle = T(_("%1 books"), #j.list), modal = true,
+        on_x = function() end,
+        on_close = function() win = nil release() end,
+        sections = { { colour = "green", plain = true, items = {
+            { kind = "text", text = T(_("%1 of %2"), math.max(j.i, 1), #j.list), size = 22, bold = true },
+            { kind = "text", text = rec and tostring(rec.title or "") or "", size = 11, dim = true },
+            { kind = "bar", frac = done / math.max(1, #j.list), colour = "green" },
+            { kind = "text", text = table.concat(line, " · ") },
+            { kind = "text", size = 11, dim = true,
+                text = _("Hide keeps it downloading. Watch brings this back from Offline Library or Manage Downloads.") },
+            { kind = "pills", list = {
+                { text = _("Hide"), fill = true, keep = true, callback = function() Bulk.hide() end },
+                { text = j.stop_after and _("Stopping…") or _("Stop"), colour = "red", keep = true,
+                    enabled = not j.stop_after, callback = function() Bulk.stop() end },
+            } },
+        } } } }
+end
+
+local function redrawWindow()
+    if win and job and not require("device").screen_saver_mode then pcall(win.rebuild, win, windowSpec()) end
+end
+
+function Bulk.hide()
+    if not win then return end
+    local w = win
+    win = nil
+    pcall(UIManager.close, UIManager, w)
+    release()
+    if O.offlineMenuChanged then pcall(O.offlineMenuChanged, true) end
+end
+
+function Bulk.watch()
+    if not job or win or not O.Sheet then return end
+    pcall(function()
+        local share = require("pluginshare")
+        if not share.pause_auto_suspend then share.pause_auto_suspend, held = true, true end
+    end)
+    win = O.Sheet.show(windowSpec())
+end
+
+-- the box in the Offline Library menu while a big download runs
+function Bulk.card()
+    local j = job
+    if not j or not j.big then return nil end
+    return {
+        head = _("Bulk Download"),
+        line = T(_("Downloading %1 of %2"), math.max(j.i, 1), #j.list),
+        frac = math.max(j.i - 1, 0) / math.max(1, #j.list),
+        pills = {
+            { text = _("Watch"), fill = true, callback = function()
+                if O.closeEverything then pcall(O.closeEverything) end
+                UIManager:nextTick(Bulk.watch)
+            end },
+            { text = _("Stop"), callback = function()
+                Bulk.stop()
+                if O.offlineMenuChanged then pcall(O.offlineMenuChanged, true) end
+            end },
+        },
+    }
+end
+
 local function finish()
     local j = job
     if not j then return end
+    Bulk.hide()
     job = nil
     redraw()
     local done_text = j.ok == 1 and _("Downloaded 1 book") or T(_("Downloaded %1 books"), j.ok)
@@ -201,6 +327,7 @@ end
 local function halt(reason)
     local j = job
     if not j then return end
+    Bulk.hide()
     job = nil
     redraw()
     popup(summary(j, T(_("Bulk download stopped: %1.\n%2 of %3 downloaded."), reason, j.ok, #j.list)))
@@ -224,7 +351,7 @@ nextBook = function()
         return halt(_("Wi-Fi is off"))
     end
     local note = T(_("Downloading %1 of %2: %3"), j.i, #j.list, shortTitle(rec, 18))
-    O.Genres.note(note)
+    if j.big then redrawWindow() else O.Genres.note(note) end
     local gen = j.gen
     local function current() return job == j and j.gen == gen end
     O.downloadBookOrbitBook(rec, function()
@@ -247,8 +374,23 @@ end
 local function start(list, label, opts)
     job = { list = list, i = 0, ok = 0, skipped = 0, failed = {}, label = label, gen = 1, got = {},
         save_stats = opts and opts.save_stats or nil }
+    job.big = #list >= BIG and O.Sheet ~= nil
     -- 2.2.17: waits for the network to answer when Wi-Fi had to come on
-    O.runWhenOnline(nextBook)
+    O.runWhenOnline(function()
+        local j = job
+        if j and j.big then
+            j.t0 = os.time()
+            if O.closeEverything then pcall(O.closeEverything) end
+            Bulk.watch()
+            -- the total size, when BookOrbit answers
+            if Bulk.sizeOf then
+                Bulk.sizeOf(j.list, function(total)
+                    if job == j and total then j.bytes = total redrawWindow() end
+                end)
+            end
+        end
+        nextBook()
+    end)
 end
 
 -- 2.2.6: for the group lists (orbitshelf_bulkpick.lua)
@@ -278,7 +420,7 @@ function Bulk.stop()
         return
     end
     j.stop_after = true
-    O.Genres.note(_("Stopping after this book"))
+    if win then redrawWindow() else O.Genres.note(_("Stopping after this book")) end
 end
 
 -- going to sleep: the download worker is stopped with everything else, so the book it
@@ -343,11 +485,31 @@ O.freeBytes = freeBytes
 -- the selected books' sizes, looked up in the worker: BookOrbit's bulk manifest
 -- answers up to 100 books a call (129 books = 2 calls). A server without it: one
 -- detail call a book, only for up to 25 books (more just goes without a size).
--- done(total_bytes or nil, unknown_count)
+-- done(total_bytes or nil, unknown_count, sizes_by_id)
 local MANIFEST_IDS, MANIFEST_PAGE, DETAIL_MAX = 500, 100, 25
 local function sizeOf(list, done)
+    -- sizes already saved (the offline record's fmt/size, a record's files)
+    -- aren't asked for again; only the unknown ids go to BookOrbit
+    local known, known_total, known_n, ask = {}, 0, 0, {}
+    for i = 1, #list do
+        local rec, id = list[i], idOf(list[i])
+        local size = tonumber(type(rec) == "table" and rec.fsize)
+        if not size and type(rec) == "table" and type(rec.files) == "table" then
+            for j = 1, #rec.files do
+                local f = rec.files[j]
+                if type(f) == "table" and (f.role == "primary" or not size) then size = tonumber(f.size) end
+                if type(f) == "table" and f.role == "primary" then break end
+            end
+        end
+        if id and size and size > 0 then known[id], known_total, known_n = size, known_total + size, known_n + 1
+        elseif id then ask[#ask + 1] = rec end
+    end
+    if #ask == 0 then return done(known_total > 0 and known_total or nil, #list - known_n, known) end
     local client = O.boApiClient()
-    if not client or type(O.runWorker) ~= "function" or not O.isWifiOn() then return done(nil, #list) end
+    if not client or type(O.runWorker) ~= "function" or not O.isWifiOn() then
+        return done(known_total > 0 and known_total or nil, #ask, known)
+    end
+    list = ask
     local ids = {}
     for i = 1, #list do ids[i] = idOf(list[i]) end
     O.Genres.note(_("Checking sizes…"))
@@ -388,7 +550,7 @@ local function sizeOf(list, done)
             end
         end
         if not manifest_ok then
-            if #ids > DETAIL_MAX then return { total = nil, unknown = #ids } end
+            if #ids > DETAIL_MAX then return { total = 0, unknown = #ids, sizes = {} } end
             for i = 1, #ids do
                 sizes[ids[i]] = fileSize(type(client.catalogBook) == "function" and (client:catalogBook(ids[i]) or {}).files) or false
             end
@@ -398,10 +560,13 @@ local function sizeOf(list, done)
             local size = sizes[ids[i]]
             if size then total = total + size else unknown = unknown + 1 end
         end
-        return { total = total, unknown = unknown }
+        return { total = total, unknown = unknown, sizes = sizes }
     end, function(res)
-        if type(res) ~= "table" then return done(nil, #list) end
-        done(res.total, res.unknown)
+        if type(res) ~= "table" then return done(known_total > 0 and known_total or nil, #list, known) end
+        local sizes = type(res.sizes) == "table" and res.sizes or {}
+        for id, size in pairs(known) do sizes[id] = size end
+        local total = (tonumber(res.total) or 0) + known_total
+        done(total > 0 and total or nil, res.unknown, sizes)
     end, 60)
 end
 
@@ -427,6 +592,8 @@ local function removeAll(list)
         popup(table.concat(lines, "\n"))
     end
 end
+
+Bulk.sizeOf = sizeOf
 
 -- ---- The checklist ------------------------------------------------------------------
 -- mode "download": the shelf's books not on the device; "remove": the ones on it.
@@ -701,7 +868,8 @@ function Bulk.manage(book, widget, on_change)
             rec and { kind = "text", text = shortTitle(rec, 40), size = 11, dim = true } or nil,
             { kind = "bar", frac = (math.max(j.i, 1) - 1) / math.max(1, #j.list), colour = "green" },
             { kind = "pills", list = { { text = j.stop_after and _("Stopping…") or _("Stop"), fill = true, colour = "red",
-                enabled = not j.stop_after, callback = function() Bulk.stop() end } } },
+                enabled = not j.stop_after, callback = function() Bulk.stop() end },
+                j.big and { text = _("Watch"), callback = function() UIManager:nextTick(Bulk.watch) end } or nil } },
         } }
     end
     -- this book
@@ -713,8 +881,15 @@ function Bulk.manage(book, widget, on_change)
     local size = path and O.lfs.attributes(path, "size")
     local pills = {}
     if here then
-        pills[1] = { text = _("Remove"), colour = "red", callback = function()
-            O.removeFromDevice({ bookorbit_id = id, filepath = path or book.filepath, title = book.title }, on_change)
+        -- test53 (TK): Re-download beside Remove here; Remove here is Confirm/Cancel
+        -- only (Re-download is on this page). Everywhere else Remove keeps the
+        -- Re-download / Remove / Cancel popup.
+        pills[1] = { text = _("Re-download"), colour = "teal", enabled = O.isWifiOn(),
+            callback = function()
+                if O.redownloadBook then O.redownloadBook(book, on_change) end
+            end }
+        pills[2] = { text = _("Remove"), colour = "red", callback = function()
+            O.removeFromDevice({ bookorbit_id = id, filepath = path or book.filepath, title = book.title }, on_change, { confirm_only = true })
         end }
     elseif queued then
         pills[1] = { text = _("Remove From Queue"), colour = "orange", callback = function()

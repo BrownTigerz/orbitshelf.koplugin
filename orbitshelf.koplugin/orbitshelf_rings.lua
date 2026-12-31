@@ -131,7 +131,22 @@ local function drawRing(bb, s, P)
         local b = s.bars[i]
         if b and (b.v or 0) > 0 then
             local r1 = base + math.max(px(3), len * b.v)
-            sector(bb, s.cx, s.cy, base, r1, a0 + gap * slot, a0 + (1 - gap) * slot, b.k)
+            local s0, s1 = a0 + gap * slot, a0 + (1 - gap) * slot
+            -- test 45 (m126): an outlined slot (this month): an ink edge round its piece
+            if s.outline == i then sector(bb, s.cx, s.cy, base - px(3), r1 + px(3), s0 - 0.035, s1 + 0.035, s.outline_k or P.ink or P.mid) end
+            if type(b.parts) == "table" and #b.parts > 0 then
+                -- test 45 (m126): the piece split along the slot by share (each its colour)
+                local tot = 0
+                for _j, pt in ipairs(b.parts) do tot = tot + (pt.f or 0) end
+                local a = s0
+                for j, pt in ipairs(b.parts) do
+                    local e = j == #b.parts and s1 or (a + (s1 - s0) * (pt.f or 0) / math.max(1e-9, tot))
+                    sector(bb, s.cx, s.cy, base, r1, a, math.max(a, e - (j < #b.parts and 0.012 or 0)), pt.k)
+                    a = e
+                end
+            else
+                sector(bb, s.cx, s.cy, base, r1, s0, s1, b.k)
+            end
             -- 2.1.14: cut into one piece a sitting
             local cuts = s.cuts and s.cuts[i] or 0
             if cuts > 1 and r1 - base > cuts * px(6) then
@@ -143,12 +158,36 @@ local function drawRing(bb, s, P)
             end
             if (b.v2 or 0) > 0 then
                 local r2 = r1 + math.max(px(3), len * b.v2)
-                sector(bb, s.cx, s.cy, r1, r2, a0 + gap * slot, a0 + (1 - gap) * slot, b.k2)
-                -- striped: listened
-                local r = r1 + px(3)
-                while r < r2 - px(1) do
-                    sector(bb, s.cx, s.cy, r, math.min(r2, r + px(2)), a0 + gap * slot, a0 + (1 - gap) * slot, P.paper)
-                    r = r + px(5)
+                -- test 46 (TK, m131 approved): listened = an outline with a ♪ at its tip (was
+                -- pink stripes): the piece drawn, its inside cleared
+                local s0, s1 = a0 + gap * slot, a0 + (1 - gap) * slot
+                -- the edges only (the tile shows through the middle)
+                local ins = px(2)
+                local da = math.min((s1 - s0) * 0.25, ins / math.max(1, r2))
+                if r2 - r1 > 2 * ins + px(1) then
+                    sector(bb, s.cx, s.cy, r1, r1 + ins, s0, s1, b.k2)
+                    sector(bb, s.cx, s.cy, r2 - ins, r2, s0, s1, b.k2)
+                    sector(bb, s.cx, s.cy, r1, r2, s0, s0 + da, b.k2)
+                    sector(bb, s.cx, s.cy, r1, r2, s1 - da, s1, b.k2)
+                else
+                    sector(bb, s.cx, s.cy, r1, r2, s0, s1, b.k2)
+                end
+                -- test 47 (TK, m134 approved: "the listening icon goes inside the white chart",
+                -- "add like stripes"): thin stripes across the piece, the ♪ inside it when it
+                -- fits (at its tip when the piece is too small)
+                local nw = s.note and math.max(s.note:getSize().w, s.note:getSize().h) or 0
+                local inside = s.note and (r2 - r1) >= nw + px(8) and ((s1 - s0) * (r1 + r2) / 2) >= nw + px(4)
+                local rm = (r1 + r2) / 2
+                local rr = r1 + ins + px(3)
+                while rr < r2 - ins - px(1) do
+                    if not (inside and math.abs(rr - rm) < nw / 2 + px(2)) then
+                        sector(bb, s.cx, s.cy, rr, rr + 1, s0 + da, s1 - da, b.k2)
+                    end
+                    rr = rr + px(5)
+                end
+                if s.note then
+                    local x, y = at(s.cx, s.cy, inside and rm or (r2 + px(9)), am)
+                    s.note:paintTo(bb, math.floor(x - s.note:getSize().w / 2), math.floor(y - s.note:getSize().h / 2))
                 end
                 r1 = r2
             end
@@ -183,6 +222,9 @@ local function drawRing(bb, s, P)
             local l = text(s.labels[i], s.label_size or 11, s.label_bold == i, s.label_bold == i and INK or SUB)
             local x, y = at(s.cx, s.cy, s.reach + px(s.label_gap or 18), s.label_at_start and a0 or am)
             l:paintTo(bb, math.floor(x - l:getSize().w / 2), math.floor(y - l:getSize().h / 2))
+            -- test 45 (m126): a small icon after the label (the music note: listened that month)
+            local ic = s.label_icons and s.label_icons[i]
+            if ic then ic:paintTo(bb, math.floor(x + l:getSize().w / 2 + px(2)), math.floor(y - ic:getSize().h / 2)) end
         end
     end
     -- 2.1.14: a clock face inside the circle: a tick a slot (longer every 5 days, gold
@@ -343,6 +385,8 @@ end
 local function monthSpec(d, m, md, P, extra, small)
     local chs = extra and extra.chapters
     local s = { n = m.ndays, bars = {}, cuts = {}, skipped = {} }
+    -- test 46 (m131): the ♪ at the tip of a listened day's piece
+    s.note = K.glyph and K.glyph("note", small and 8 or 10, P.ink) or nil
     local rd = d.reads and d.reads[#d.reads]
     local first_t = midnight(rd and rd.start or d.first)
     local step = m.step or 1
@@ -360,15 +404,16 @@ local function monthSpec(d, m, md, P, extra, small)
             local ci = o.reached and chapterAt(chs, math.max(1, math.floor(o.reached * d.total + 0.5)))
             if ci then col = hue(P, ci) else col = hue(P, math.floor((k - 1) * step / 7) + 1) end
             local read = o.secs - o.listen
-            s.bars[k] = { v = read / md.max, k = col, v2 = o.listen / md.max, k2 = pink(P) }
+            s.bars[k] = { v = read / md.max, k = col, v2 = o.listen / md.max, k2 = P.ink or { v = P.mid and P.mid.v } }
             if not small and step == 1 then s.cuts[k] = o.sits end
-        elseif t >= first_t and t <= d.now and not small then
-            s.skipped[k] = true
+        elseif t >= first_t and t <= d.now and (not small or m.read) then
+            s.skipped[k] = true -- 2.2.18 (m84a): the whole read's tile shows them too (◌)
         end
     end
     s.today = slotOf(d.now)
     if s.today then s.ahead_from = s.today + 1 end
-    if not d.finished and d.finish_t then s.finish = slotOf(d.finish_t) end
+    if not d.finished and d.finish_t then s.finish = slotOf(d.finish_t)
+    elseif d.finished and m.read then s.finish = m.ndays end -- 2.2.18 (m84a): the flag at the real finish
     s.best = md.best
     if not small then
         -- the clock face: ticks, every 5th day's number, the months' names where they start
@@ -411,7 +456,11 @@ end
 
 -- the stats page's month tile: the small ring and the month's numbers beside it
 function Rings.monthTile(bb, x, y, w, h, d, P, extra)
-    local m = monthOf(d, 0)
+    -- 2.2.18 (TK, m84a: "December · 38 pages" and a near-empty ring on a book finished long
+    -- ago): a finished book's tile is the whole read, start to the real finish
+    -- test 42 (TK, m100j3): Day By Day is always this read, start to finish (or the likely finish)
+    local whole = true
+    local m = readSpan(d)
     local md = monthDays(d, m)
     local dia = math.min(h, math.floor(w * 0.56))
     local cx, cy = x + math.floor(dia / 2), y + math.floor(h / 2)
@@ -419,7 +468,7 @@ function Rings.monthTile(bb, x, y, w, h, d, P, extra)
     local rin = math.floor(reach * 0.58)
     local s = monthSpec(d, m, md, P, extra, true)
     s.cx, s.cy, s.rin, s.reach, s.lift = cx, cy, rin, reach, px(2)
-    s.best = nil
+    if not whole then s.best = nil end
     drawRing(bb, s, P)
     local pt = text(d.finished and _("done") or (math.floor(d.pct * 100 + 0.5) .. "%"), 14, true, INK)
     pt:paintTo(bb, cx - math.floor(pt:getSize().w / 2), cy - math.floor(pt:getSize().h / 2))
@@ -427,10 +476,27 @@ function Rings.monthTile(bb, x, y, w, h, d, P, extra)
     local tw = x + w - tx
     local lines = {
         text(durS(md.total), 18, true, INK, tw),
-        text(T(_("%1 days read"), md.read_days), 10, false, SUB, tw),
-        md.best and text(T(_("best %1"), dayShort(dayT(m, md.best))), 10, false, SUB, tw) or nil,
-        md.listen >= 60 and text(T(_("%1 listened"), durS(md.listen)), 10, true, INK, tw) or nil,
+        -- test 43 (TK's audit: "8 of 12" beside DAYS 8/9): the days so far, not to the likely finish
+        -- test 45 (m127): "8 of 9 days" (the ring itself is unchanged)
+        whole and text(T(_("%1 of %2 days"), md.read_days,
+            math.max(md.read_days, K.daysBetween(midnight(m.t), midnight(math.min(d.now, m.t_end or d.now))) + 1)), 10, false, SUB, tw)
+            or text((md.read_days == 1 and _("1 day read") or T(_("%1 days read"), md.read_days)), 10, false, SUB, tw),
+        -- 2.2.18 (TK, m89a): the best day with its time; the whole read's dates (were in the title)
+        md.best and text((whole and m.step == 1 and md.max > 0 and T(_("best: %1 (%2)"), dayShort(dayT(m, md.best)), durS(md.max))
+            or T(_("best %1"), dayShort(dayT(m, md.best)))),
+            10, false, SUB, tw) or nil,
+        -- test 45 (m127): a best day that was nearly all listening says so; test 46 (m131): on
+        -- its own line (it was cut)
+        (md.best and md[md.best] and md[md.best].listen >= 0.8 * md[md.best].secs and md[md.best].secs > 0)
+            and text(_("♪ almost all listening that day"), 10, false, SUB, tw) or false,
+        md.listen >= 60 and text((d.listen_days or 0) > 1 and T(_("%1 listened · %2 days"), durS(md.listen), d.listen_days)
+            or T(_("%1 listened"), durS(md.listen)), 10, true, INK, tw) or nil,
+        whole and text(dayShort(m.t) .. " – " .. dayShort(m.t_end), 10, false, SUB, tw) or nil,
     }
+    -- 2.2.18: the lines there are, in order (a missing one in the middle stopped the rest)
+    local kept = {}
+    for i = 1, 6 do if lines[i] then kept[#kept + 1] = lines[i] end end
+    lines = kept
     local yy = cy - math.floor(stackH(lines) / 2)
     for _i, l in ipairs(lines) do
         if l then l:paintTo(bb, tx, yy) yy = yy + l:getSize().h end
@@ -563,12 +629,18 @@ local function chapterStrip(d, m, md, extra, cw, P)
         end
     end
     if not lo then return nil end
-    local list = {}
+    -- test 43 (TK's audit: blocks numbered 1-7 with Part One as "1"): parts' headings aren't
+    -- blocks; chapters are numbered without them, as the Chapters tile numbers them
+    local cs = K.chapterState and K.chapterState(chs, d)
+    local list, n_all = {}, 0
     for i, c in ipairs(chs) do
-        if c.b >= lo and c.a <= hi then list[#list + 1] = { i = i, c = c } end
+        if not c.part then
+            n_all = n_all + 1
+            if c.b >= lo and c.a <= hi then list[#list + 1] = { i = i, c = c, k = cs and cs.num[i] or n_all } end
+        end
     end
     if #list == 0 then return nil end
-    local more = #chs - list[#list].i
+    local more = n_all - list[#list].k
     -- 2.1.26 (TK): at most 8 blocks so they never get too thin as chapters pile up; the
     -- earlier ones fold into "N earlier" on the left
     local earlier = 0
@@ -588,7 +660,7 @@ local function chapterStrip(d, m, md, extra, cw, P)
     local ON = P.colour and (P.night and PAPER or INK) or PAPER
     local labels = {}
     for j, e in ipairs(list) do
-        labels[j] = { text(tostring(e.i), 18, true, ON), text(T(_("%1p"), e.c.b - e.c.a + 1), 12, true, ON) }
+        labels[j] = { text(tostring(e.k), 18, true, ON), text(T(_("%1p"), e.c.b - e.c.a + 1), 12, true, ON) }
     end
     local here = text(_("you're here"), 11, true, INK)
     local left_t = more > 0 and text(T(_("%1 more"), more), 12, false, SUB) or nil
@@ -689,7 +761,7 @@ function Rings.monthCard(d, rec0, cw, P, extra, nav, room, shrink)
         head_sub = table.concat(bits, " · ")
     else
         head = O.i18n.date("%B %Y", m.t)
-        head_sub = T(_("%1 days read"), md.read_days) .. " · " .. durS(md.total)
+        head_sub = (md.read_days == 1 and _("1 day read") or T(_("%1 days read"), md.read_days)) .. " · " .. durS(md.total)
     end
     local ht = text(head, 18, true, INK, cw)
     local hs = text(head_sub, 11, false, SUB, cw)
@@ -719,7 +791,7 @@ function Rings.monthCard(d, rec0, cw, P, extra, nav, room, shrink)
     local big = (is_now or d.finished) and (d.finished and _("done") or (math.floor(d.pct * 100 + 0.5) .. "%")) or durS(md.total)
     local c2 = text(big, 30, true, INK)
     local c3 = text(m.read and T(_("%1 so far"), durS(md.total)) or (is_now and T(_("%1 this month"), durS(md.total)))
-        or T(_("%1 days read"), md.read_days), 11, false, SUB)
+        or (md.read_days == 1 and _("1 day read") or T(_("%1 days read"), md.read_days)), 11, false, SUB)
     local c4
     if bo and md.listen >= 60 then
         c4 = text(T(_("%1 read · %2 listened"), durS(md.total - md.listen), durS(md.listen)), 9, true, INK)
@@ -753,9 +825,11 @@ function Rings.monthCard(d, rec0, cw, P, extra, nav, room, shrink)
     end
     -- what it all means
     local key = { m.step and m.step > 1 and _("bar: time that week") or _("bar: time that day"), _("cuts: sittings"), _("○ skipped") }
-    if bo then key[#key + 1] = _("striped: listened") end
+    -- test 47 (TK, Dec 20: "the big card should show the white is audio"): whenever this read
+    -- has listening (it was only for books read on BookOrbit)
+    if bo or d.listen_secs then key[#key + 1] = _("♪ outline + stripes: listened") end
     key[#key + 1] = _("★ best day")
-    if s.finish then key[#key + 1] = _("flag: likely finish") end
+    if s.finish then key[#key + 1] = d.finished and _("flag: finished") or _("flag: likely finish") end
     -- 2.2.11 (row 87): the key wraps on a narrow screen instead of being cut
     add(K.wrap(table.concat(key, "  ·  "), 10, SUB, cw, "center"))
     sp(8)
@@ -791,13 +865,22 @@ function Rings.monthCard(d, rec0, cw, P, extra, nav, room, shrink)
     local nn = nowNumbers(d)
     local chg = nn.last_week > 0 and math.floor((nn.week - nn.last_week) / nn.last_week * 100 + 0.5) or nil
     local td = nn.today
+    -- test 43 (TK's audit: "0 m · 0 sittings · 1 page"): under a minute today is nothing yet
+    if td and (td.secs or 0) < 60 then td = nil end
     local th, tu = durS(td and td.secs or 0):match("^(%d+)(.*)$")
     local wh, wu = durS(nn.week):match("^(%d+)(.*)$")
-    local today_sub = nn.sits_today == 1 and _("1 sitting") or T(_("%1 sittings"), nn.sits_today)
-    if td and td.pages > 0 then today_sub = today_sub .. " · " .. K.amount(d, td.pages) end
+    -- test 46 (TK's screenshot: "2 m · 0 sittings · 1 page"): a sitting count only when there
+    -- is one; the pages read today (not listened) whenever there are some
+    local bits = {}
+    if (nn.sits_today or 0) > 0 then bits[#bits + 1] = nn.sits_today == 1 and _("1 sitting") or T(_("%1 sittings"), nn.sits_today) end
+    local tp = nn.today and math.floor(math.max(0, (nn.today.pages or 0) - (nn.today.lpages or 0)) + 0.5) or 0
+    if tp >= 1 then bits[#bits + 1] = K.amount(d, tp) end
+    if not td then bits = {} end
+    local today_sub = #bits > 0 and table.concat(bits, " · ") or _("nothing yet today")
     add(numbersRow(cw, P, {
         { _("TODAY"), th or "0", tu or "m", today_sub },
-        { _("THIS WEEK"), wh or "0", wu or "m", chg and ((chg >= 0 and "▲ " or "▼ ") .. math.abs(chg) .. "% " .. _("on last")) or _("nothing last week"),
+        -- test 43: says it's time (the This Week tile compares pages read)
+        { _("THIS WEEK"), wh or "0", wu or "m", chg and T(_("%1 time on last week"), (select(2, K.chgWords(nn.week, nn.last_week)))) or _("nothing last week"),
           chg and (chg >= 0 and P.green or P.red) or nil },
         { _("STREAK"), tostring(nn.streak), nn.streak == 1 and _(" day") or _(" days"), T(_("Longest %1"), nn.longest) },
     }))
@@ -1270,12 +1353,7 @@ local function shelfItems(Y)
         local item
         local id = b and (b.bo_id or (b.md5 and paths[b.md5] and O.bookIdForPath and tonumber(O.bookIdForPath(paths[b.md5]))))
         if id then
-            for _k, entry in pairs(O.page_cache or {}) do
-                for _j, r in ipairs(type(entry) == "table" and type(entry.items) == "table" and entry.items or {}) do
-                    if type(r) == "table" and tonumber(r.bookorbit_id) == id then item = r break end
-                end
-                if item then break end
-            end
+            item = O.Lists and O.Lists.find(id) or nil -- (test 29: lists on disk too)
             if not item and type(O.recordFromBo) == "function" then
                 local okB, r = pcall(O.recordFromBo, { id = id, title = b.title, authors = b.author and { { name = b.author } } or nil, pageCount = b.pages })
                 item = okB and r or nil
@@ -1574,29 +1652,55 @@ end
 
 -- 2.1.28 (TK): every book read in the year (or All Time), most time first, 8 a page;
 -- a row opens its popup
+-- test 43 (TK's pick, m120): All Your Books in sections: finished, reading (or not finished),
+-- finished elsewhere (marked finished with under 15 min read here) and sampled (not finished,
+-- under 15 min); a book you also listened to says so
 function Rings.bookList(Y, open, title)
     if not O.Sheet then return end
     local fin = {}
     for k = 1, #Y.finished do fin[Y.finished[k].book] = true end
-    local order = {}
-    for i = 1, #Y.books do order[i] = i end
-    table.sort(order, function(a, c) return (Y.books[a].secs or 0) > (Y.books[c].secs or 0) end)
-    local per = 8
-    local pages = math.max(1, math.ceil(#order / per))
+    local SHORT = 900
+    local groups = { {}, {}, {}, {} }
+    for i = 1, #Y.books do
+        local b = Y.books[i]
+        local here = (b.secs or 0) >= SHORT
+        local gi = (fin[i] and here and 1) or ((not fin[i]) and here and 2) or (fin[i] and 3) or 4
+        table.insert(groups[gi], i)
+    end
+    for gi = 1, 4 do table.sort(groups[gi], function(a, c) return (Y.books[a].secs or 0) > (Y.books[c].secs or 0) end) end
+    local HEAD = { nil, _("NOT FINISHED"), _("FINISHED ELSEWHERE · LITTLE READ HERE"), _("SAMPLED") }
+    local seq = {}
+    for gi = 1, 4 do
+        if #groups[gi] > 0 then
+            if HEAD[gi] and (gi > 1 or #groups[1] > 0) then seq[#seq + 1] = { head = HEAD[gi] } end
+            for _i, bi in ipairs(groups[gi]) do seq[#seq + 1] = { i = bi, g = gi } end
+        end
+    end
+    local function lkey(t) return (tostring(t or ""):lower():gsub("%s*[:%(].*$", ""):gsub("^%s+", "")) end
+    local per = 9
+    local pages = math.max(1, math.ceil(#seq / per))
     local widget
     local function spec(pgn)
-        local rows = {}
-        for k = (pgn - 1) * per + 1, math.min(#order, pgn * per) do
-            local i = order[k]
-            local b = Y.books[i]
-            local bits = {}
-            if (b.secs or 0) >= 60 then bits[1] = durS(b.secs) end
-            local pg = b.read_pages or b.pages
-            if pg then bits[#bits + 1] = T(_("%1 pages"), pg) end
-            rows[#rows + 1] = { text = (fin[i] and "✓ " or "") .. (b.title or "?"), note = table.concat(bits, " · "),
-                colour = fin[i] and "green" or "blue", keep = true, callback = function() open(i) end }
+        local its, rows = {}, nil
+        for k = (pgn - 1) * per + 1, math.min(#seq, pgn * per) do
+            local e = seq[k]
+            if e.head then
+                its[#its + 1] = { kind = "text", text = e.head, size = 11, bold = true, dim = true }
+                rows = nil
+            else
+                local i = e.i
+                local b = Y.books[i]
+                local bits = {}
+                if (b.secs or 0) >= 60 then bits[1] = durS(b.secs) end
+                local ls = Y.listen_by and Y.listen_by[lkey(b.title)]
+                if ls then bits[#bits + 1] = T(_("%1 listened"), durS(ls)) end
+                local pg = b.read_pages or b.pages
+                if pg then bits[#bits + 1] = T(_("%1 pages"), pg) end
+                if not rows then rows = {} its[#its + 1] = { kind = "list", list = rows } end
+                rows[#rows + 1] = { text = (fin[i] and "✓ " or "") .. (b.title or "?"), note = table.concat(bits, " · "),
+                    colour = (e.g == 1 and "green") or (e.g == 2 and "blue") or "gold", keep = true, callback = function() open(i) end }
+            end
         end
-        local its = { { kind = "list", list = rows } }
         if pages > 1 then
             its[#its + 1] = { kind = "pills", list = {
                 { text = "‹", enabled = pgn > 1, keep = true, callback = function() widget:rebuild(spec(pgn - 1)) end },
@@ -1605,14 +1709,20 @@ function Rings.bookList(Y, open, title)
                     callback = function() widget:rebuild(spec(pgn + 1)) end },
             } }
         end
+        local sub = { T(_("%1 books"), #Y.books) }
+        sub[#sub + 1] = #groups[3] > 0 and T(_("%1 finished (%2 elsewhere)"), #Y.finished, #groups[3]) or T(_("%1 finished"), #Y.finished)
+        if #groups[2] > 0 then sub[#sub + 1] = T(_("%1 not finished"), #groups[2]) end
+        if #groups[4] > 0 then sub[#sub + 1] = T(_("%1 sampled"), #groups[4]) end
+        sub[#sub + 1] = durS(Y.total or 0)
         return { title = title or T(_("Your %1 books"), Y.year), cancel = false,
-            subtitle = T(_("%1 books · %2 finished · %3"), #order, #Y.finished, durS(Y.total or 0)),
+            subtitle = table.concat(sub, " · "),
             sections = { { colour = "blue", plain = true, items = its } } }
     end
     widget = O.Sheet.show(spec(1))
 end
 
 -- shared with All Time (2.1.28)
+Rings.pink = pink -- test 42: the listened colour, for the stats page
 Rings.hue, Rings.pill, Rings.drawRing, Rings.numbersRow, Rings.sectionHead = hue, pill, drawRing, numbersRow,
     sectionHead
 
@@ -1720,9 +1830,9 @@ function Rings.yearCard(Y, d, rec, cw, P, nav, room)
     local cols4 = {}
     if tdy then
         local a, b = split(secsOn(tdy))
-        cols4[#cols4 + 1] = { _("TODAY"), a, b, T(_("%1 days read"), Y.days_read or (function() local c = 0 for _k in pairs(Y.secs) do c = c + 1 end return c end)()) }
+        cols4[#cols4 + 1] = { _("TODAY"), a, b, (function() local c = Y.days_read or (function() local cnt = 0 for _k in pairs(Y.secs) do cnt = cnt + 1 end return cnt end)() return c == 1 and _("1 day read") or T(_("%1 days read"), c) end)() }
         local a2, b2 = split(wk)
-        cols4[#cols4 + 1] = { _("THIS WEEK"), a2, b2, chg and ((chg >= 0 and "▲ " or "▼ ") .. math.abs(chg) .. "% " .. _("on last")) or "",
+        cols4[#cols4 + 1] = { _("THIS WEEK"), a2, b2, chg and (select(2, K.chgWords(wk, lwk)) .. " " .. _("on last")) or "",
             chg and (chg >= 0 and P.green or P.red) or nil }
         cols4[#cols4 + 1] = { _("STREAK"), tostring(streak), streak == 1 and _(" day") or _(" days"), T(_("Longest %1"), longest) }
     else

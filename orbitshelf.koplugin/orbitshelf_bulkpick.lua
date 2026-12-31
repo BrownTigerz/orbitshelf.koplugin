@@ -20,7 +20,10 @@ O.BulkPick = BulkPick
 
 local UIManager = O.UIManager or require("ui/uimanager")
 local function W(name) return require("ui/widget/" .. name) end
-local function K() return O.Stats and O.Stats._kit end
+local function K()
+    if not (O.Stats and O.Stats._kit) then require("orbitshelf_stats") end -- test 20: Stats loads on first use
+    return O.Stats._kit
+end
 
 local PER = 6 -- a page of the list (what fits with the sort, the page and the buttons)
 local DAY = 86400
@@ -35,14 +38,35 @@ local function nbooks(n) return n == 1 and _("1 book") or T(_("%1 books"), n) en
 local function lower(s) return tostring(s or ""):lower() end
 -- ---- What's on this device ---------------------------------------------------------------
 
-local size_memo = {} -- path -> { mtime, size }, for this session
+local size_memo, size_memo_n = {}, 0 -- path -> { mtime, size }, for this session (capped)
 local function sizeOf(p)
     local a = O.lfs.attributes(p)
     if not a or a.mode ~= "file" then return nil end
     local m = size_memo[p]
     if m and m[1] == a.modification then return m[2] end
+    if not m then
+        size_memo_n = size_memo_n + 1
+        if size_memo_n > 2000 then size_memo, size_memo_n = {}, 1 end
+    end
     size_memo[p] = { a.modification, a.size }
     return a.size
+end
+-- a cover file that's there under its exact version, even when BookOrbit's cover
+-- listing was built before it landed (a fresh listing is trusted for misses)
+local function exactCover(id, cv)
+    id = tonumber(id)
+    if not id then return nil end
+    local path = string.format("%s/cache/bookorbit/%d_%s.jpg",
+        require("datastorage"):getDataDir(), id, tostring(cv ~= nil and cv ~= "" and cv or "0"))
+    return O.lfs.attributes(path, "mode") == "file" and path or nil
+end
+local function coverFile(e)
+    local bo = e and e.bo
+    if not bo then return nil end
+    local f = bo.cover_image_path
+    if type(f) == "string" and O.lfs.attributes(f, "mode") == "file" then return f end
+    return exactCover(bo.bookorbit_id, bo.bookorbit_cv)
+        or (O.coverPathFor and O.coverPathFor(tonumber(bo.bookorbit_id), bo.bookorbit_cv) or nil)
 end
 
 local function repo()
@@ -77,8 +101,39 @@ local function devicePaths()
     return out
 end
 
+-- 2.2.18 test 29: a book as the catalog of a list on disk has it (no files or description;
+-- the full record is read when it's downloaded or opened)
+local function lightRecord(b)
+    return { bookorbit_id = b.id, bookorbit_cv = b.cv, title = b.title, author = b.authors[1] or "", authors = b.authors,
+        series = b.series, series_name = b.series ~= "" and b.series or nil, series_index = b.series_index,
+        bookorbit_status = b.status, bookorbit_pct = b.pct, added_time = b.added, last_opened = b.last,
+        genres = b.genres, lang = b.lang, is_bookorbit = true, light = true }
+end
+local function fullRecord(r)
+    if type(r) == "table" and r.light and O.Lists then return O.Lists.find(r.bookorbit_id) or r end
+    return r
+end
+
+-- every BookOrbit book once: records, or light ones for lists on disk (only for as long as
+-- the picker is open)
+-- test 48: read once per opening (Download asked for it twice, two copies of 14,801 books), let
+-- go when the lists are made
+local recs_memo
+-- low memory / sleep: the session memos let go (read again when the picker opens)
+function BulkPick.forget()
+    size_memo, size_memo_n, recs_memo = {}, 0, nil
+    if BulkPick._cover_timer then UIManager:unschedule(BulkPick._cover_timer) BulkPick._cover_timer = nil end
+end
+BulkPick.onSuspend = BulkPick.forget
 local function boRecords()
+    if recs_memo then return recs_memo end
     local recs = O.Genres and O.Genres.library and O.Genres.library() or nil
+    if O.Lists and (O.Lists.isView(recs) or #O.Lists.views() > 0) then
+        recs = {}
+        O.Lists.lines(function(b, _v, rec) recs[#recs + 1] = rec or lightRecord(b) end)
+        recs_memo = recs
+        return recs
+    end
     if type(recs) ~= "table" then
         recs = {}
         local seen = {}
@@ -94,6 +149,7 @@ local function boRecords()
             ck, e = next(pc, ck)
         end
     end
+    recs_memo = recs
     return recs
 end
 
@@ -124,6 +180,7 @@ local function onDevice()
     for i = 1, #paths do
         local p = paths[i]
         local e = { key = p, path = p, size = sizeOf(p) or 0, last = last[p] }
+        e.got = size_memo[p] and size_memo[p][1] -- when the file was written
         local lm
         if R and R.lightMetaFor then local ok, m = pcall(R.lightMetaFor, p) lm = ok and type(m) == "table" and m or nil
         elseif O.Library then
@@ -162,11 +219,12 @@ local function notOnDevice()
         local id = tonumber(r.bookorbit_id)
         if id and not (O.liveBookPath and O.liveBookPath(id)) then
             -- 2.2.12 (m25a): the file it would download (BookOrbit's primary one), for Detailed
-            local fmt, fsize
+            local fmt, fsize = r.fmt, tonumber(r.fsize)
             local files = type(r.files) == "table" and r.files or {}
             for fi = 1, #files do
                 local f = files[fi]
-                if type(f) == "table" and (not fmt or f.role == "primary") then fmt, fsize = f.fmt, tonumber(f.size) end
+                if type(f) == "table" and f.role == "primary" then fmt, fsize = f.fmt or f.format or fmt, tonumber(f.size or f.sizeBytes) or fsize
+                elseif type(f) == "table" and not fmt then fmt, fsize = f.fmt or f.format, tonumber(f.size or f.sizeBytes) or fsize end
             end
             out[#out + 1] = { key = "bo:" .. id, bo = r, title = r.title or "?", author = r.author or "",
                 series = r.series_name, series_index = tonumber(r.series_index), desc = r.description,
@@ -192,6 +250,60 @@ local function byField(list, field)
     return names, by
 end
 
+-- test 49 (TK): the size of the file a download would fetch, looked up once per book (a
+-- book from the lists on disk is read in full the first time)
+local function fsizeOf(e)
+    if e.fsize or e.size_checked or not e.bo then return e.fsize end
+    -- a miss isn't sticky: it may only mean the record in hand has no files yet
+    -- (a light record, Wi-Fi off then). Retry at most every 20 s, so a redraw
+    -- doesn't read the full record again and again.
+    if e._size_try and os.time() - e._size_try < 20 then return nil end
+    e._size_try = os.time()
+    if e.bo.fmt and not e.fmt then e.fmt = e.bo.fmt end
+    if tonumber(e.bo.fsize) then e.fsize = tonumber(e.bo.fsize) return e.fsize end
+    -- (only once the saved record keeps fmt/size: before that this look-up
+    -- reads a bucket of saved details for a size that isn't there)
+    local okE, saved = false, nil
+    if O.Genres and O.Genres.fmtSizeKept and O.Genres.fmtSizeKept() then
+        okE, saved = pcall(function() return O.Offline and O.Offline.entry(e.bo.bookorbit_id) end)
+    end
+    if okE and type(saved) == "table" and tonumber(saved.fsize) then
+        e.fmt, e.fsize = saved.fmt or e.fmt, tonumber(saved.fsize)
+        return e.fsize
+    end
+    local ok, r = pcall(fullRecord, e.bo)
+    local files = ok and type(r) == "table" and type(r.files) == "table" and r.files or {}
+    if ok and type(r) == "table" and tonumber(r.fsize) then
+        e.fmt, e.fsize = r.fmt or e.fmt, tonumber(r.fsize)
+        return e.fsize
+    end
+    local fmt
+    for i = 1, #files do
+        local f = files[i]
+        if type(f) == "table" and f.role == "primary" then fmt, e.fsize = f.fmt or f.format or true, tonumber(f.size or f.sizeBytes) or e.fsize
+        elseif type(f) == "table" and not fmt then fmt, e.fsize = f.fmt or f.format or true, tonumber(f.size or f.sizeBytes) or e.fsize end
+    end
+    if fmt and type(fmt) == "string" and not e.fmt then e.fmt = fmt end
+    -- only a record that actually lists its files settles "no size saved"
+    if #files > 0 and not e.fsize then e.size_checked = true end
+    return e.fsize
+end
+
+-- the total of the ticked books' download sizes, and how many aren't known. lookups: how
+-- many books may be read for it (Select all on a big list reads none past that)
+local function downloadTotal(list, lookups)
+    local total, unknown = 0, 0
+    for i = 1, #list do
+        local e = list[i]
+        if not e.fsize and lookups > 0 then
+            lookups = lookups - 1
+            fsizeOf(e)
+        end
+        if e.fsize and e.fsize > 0 then total = total + e.fsize else unknown = unknown + 1 end
+    end
+    return total, unknown
+end
+
 local function sum(list)
     local s = 0
     for i = 1, #list do s = s + (list[i].size or 0) end
@@ -212,11 +324,17 @@ local function removeGroups(all)
     for i = 1, #all do big[i] = all[i] end
     table.sort(big, function(a, b) return (a.size or 0) > (b.size or 0) end)
     while #big > 50 do table.remove(big) end
+    -- test 49 (TK): files that arrived in the last 14 days, newest first
+    local new = {}
+    for i = 1, #all do if (all[i].got or 0) > now - 14 * DAY then new[#new + 1] = all[i] end end
+    table.sort(new, function(a, b) return a.got > b.got end)
+    new.sort = "got"
     local gs = {}
     local function add(t, colour, list, sub)
         if #list > 0 then gs[#gs + 1] = { title = t, colour = colour, list = list, sub = sub or T(_("%1 · %2"), nbooks(#list), mb(sum(list))) } end
     end
     add(_("Finished"), "green", fin)
+    add(_("Recently Downloaded"), "blue", new)
     add(_("Not opened in 6 months"), "gold", old6)
     add(_("Not opened in a year"), "orange", old12)
     add(_("Biggest files"), "red", big, T(_("the %1 largest · %2"), #big, mb(sum(big))))
@@ -314,7 +432,7 @@ end
 -- ---- The windows --------------------------------------------------------------------------
 
 local SORTS = {
-    remove = { { "last", _("Last opened") }, { "size", _("Size") }, { "title", _("Title") }, { "author", _("Author") } },
+    remove = { { "last", _("Last opened") }, { "size", _("Size") }, { "title", _("Title") }, { "author", _("Author") }, { "got", _("Newest") } },
     download = { { "title", _("Title") }, { "author", _("Author") }, { "added", _("Added") } },
 }
 local function sortList(list, how)
@@ -325,32 +443,78 @@ local function sortList(list, how)
         elseif how == "size" then return (a.size or 0) > (b.size or 0)
         elseif how == "author" then return lower(a.author) < lower(b.author) or (lower(a.author) == lower(b.author) and lower(a.title) < lower(b.title))
         elseif how == "added" then return (a.added or 0) > (b.added or 0)
+        elseif how == "got" then return (a.got or 0) > (b.got or 0)
         end
         return lower(a.title) < lower(b.title)
     end)
     return c
 end
 
--- a book's cover, if there's one at hand (BookOrbit's saved cover, or Bookshelf's)
-local function coverWidget(e, w, h)
-    local ok, img = pcall(function()
-        local f = e.bo and e.bo.cover_image_path
-        if type(f) ~= "string" or O.lfs.attributes(f, "mode") ~= "file" then
-            f = e.bo and O.coverPathFor and O.coverPathFor(tonumber(e.bo.bookorbit_id)) or nil
+-- a book's cover, if there's one at hand (BookOrbit's saved cover, or Bookshelf's), at the size
+-- shown. test 48 (TK's log Dec 26: +10 MB at every tick and the Kobo restarted): it went through
+-- KOReader's icon cache at full size, and the small copy was never freed. Now only the small
+-- one is made, it stays for the page (a tick draws it again) and coversFree lets it go
+local function coverMake(e, w, h)
+    local ok, bb = pcall(function()
+        local RI = require("ui/renderimage")
+        local function fitted(src, own)
+            if not src then return nil end
+            local sw, sh = src:getWidth(), src:getHeight()
+            local k = math.min(w / sw, h / sh)
+            local nw, nh = math.max(1, math.floor(sw * k)), math.max(1, math.floor(sh * k))
+            if nw == sw and nh == sh then return own and src or src:copy() end
+            return RI:scaleBlitBuffer(src, nw, nh, own)
         end
+        local f = coverFile(e)
         if type(f) == "string" and O.lfs.attributes(f, "mode") == "file" then
-            return W("imagewidget"):new{ file = f, width = w, height = h, scale_factor = 0 }
+            return fitted(RI:renderImageFile(f, false), true)
         end
         local R = e.path and repo()
-        if R and R.getCoverBB then
-            local bb = R.getCoverBB(e.path)
-            if bb then return W("imagewidget"):new{ image = bb, image_disposable = false, width = w, height = h, scale_factor = 0 } end
-        elseif e.path and O.Library then
+        if R and R.getCoverBB then return fitted(R.getCoverBB(e.path), false) end
+        if e.path and O.Library then
             local r = O.Library.record(e.path, true)
-            if r and r.cover_bb then return W("imagewidget"):new{ image = r.cover_bb, image_disposable = false, width = w, height = h, scale_factor = 0 } end
+            return fitted(r and r.cover_bb, false)
         end
     end)
-    return ok and img or nil
+    return ok and bb or nil
+end
+local Cover = {}
+Cover.__index = Cover
+function Cover:paintTo(bb, x, y)
+    if not self.bb then return end
+    local Screen = require("device").screen
+    local w, h = self.bb:getWidth(), self.bb:getHeight()
+    -- (as KOReader draws a picture: dithered where the screen needs it, and turned over in night
+    -- mode so it looks right once the whole page is)
+    if Screen.sw_dithering then bb:ditherblitFrom(self.bb, x, y, 0, 0, w, h)
+    else bb:blitFrom(self.bb, x, y, 0, 0, w, h) end
+    if Screen.night_mode then bb:invertRect(x, y, w, h) end
+end
+local function coversFree(st)
+    for _k, c in pairs(st.covers or {}) do if c.bb then pcall(c.bb.free, c.bb) c.bb = nil end end
+    st.covers = {}
+end
+local function coverWidget(st, e, w, h)
+    local c = st.covers[e.key]
+    if c and c.bb then return c end
+    -- no cover yet isn't kept for the page: a cover fetched for this page shows
+    -- on the next draw. A short wait only, so one draw doesn't retry every book.
+    if c and os.time() - (c.at or 0) < 2 then return nil end
+    local bb = coverMake(e, w, h)
+    st.covers[e.key] = bb and setmetatable({ bb = bb }, Cover) or { at = os.time() }
+    return bb and st.covers[e.key] or nil
+end
+-- no cover: the title on the cover's place, not a solid block
+local function coverPlaceholder(kit, P, bb, x, y, w, h, e)
+    kit.roundFill(bb, x, y, w, h, kit.px(4), P.blue)
+    local title = tostring(e.title or "?")
+    if w < kit.px(36) or h < kit.px(28) then title = title:sub(1, 1) end
+    local t = kit.text(title, w >= kit.px(70) and 10 or 9, true, kit.PAPER, math.max(1, w - kit.px(8)))
+    t:paintTo(bb, x + kit.px(4), y + kit.px(4))
+    if h >= kit.px(64) and e.author and e.author ~= "" then
+        local a = kit.text(e.author, 9, false, kit.PAPER, math.max(1, w - kit.px(8)))
+        a:paintTo(bb, x + kit.px(4), y + kit.px(6) + t:getSize().h)
+    end
 end
 
 -- remove these (deleting their files and sidecars), a few at a time, with Stop
@@ -394,13 +558,97 @@ local function removeNow(list, done)
     UIManager:scheduleIn(0.1, step)
 end
 
+local CONFIRM_PER = 7
+
+-- test 49 (TK): the ticked books by title, a page at a time, so a wrong one is seen before
+-- anything happens
+local function summaryItems(list, page, sizeFn, turn)
+    local pages = math.max(1, math.ceil(#list / CONFIRM_PER))
+    local items = {}
+    for i = (page - 1) * CONFIRM_PER + 1, math.min(#list, page * CONFIRM_PER) do
+        local e = list[i]
+        local size = sizeFn(e)
+        local title = tostring(e.title or "?")
+        if e.series and e.series ~= "" and e.series_index then title = title .. " (" .. e.series .. " #" .. string.format("%g", e.series_index) .. ")" end
+        if size and size > 0 then title = title .. " · " .. mb(size) end
+        items[#items + 1] = { kind = "text", text = title, size = 15 }
+    end
+    if pages > 1 then
+        local nav = {}
+        if page > 1 then nav[#nav + 1] = { text = _("‹"), keep = true, callback = function() turn(page - 1) end } end
+        nav[#nav + 1] = { text = T(_("%1 / %2"), page, pages), keep = true, callback = function() end }
+        if page < pages then nav[#nav + 1] = { text = _("›"), keep = true, callback = function() turn(page + 1) end } end
+        items[#items + 1] = { kind = "pills", list = nav }
+    end
+    return items
+end
+
+local function confirmDownload(list, go)
+    local sheet, spec
+    local page = 1
+    local closed = false
+    local function close() closed = true if sheet then UIManager:close(sheet) end end
+    local total, unknown = downloadTotal(list, 100)
+    local checking = false
+    local function headText()
+        local head
+        if checking then head = _("Checking sizes…")
+        elseif unknown == 0 then head = T(_("About %1"), mb(total))
+        elseif total > 0 then head = T(_("At least %1 · %2 sizes not saved"), mb(total), unknown)
+        else head = _("Sizes not saved") end
+        pcall(function()
+            local util = require("util")
+            local grs = rawget(_G, "G_reader_settings")
+            local f = util.diskUsage and util.diskUsage(grs and grs:readSetting("home_dir") or "/mnt/onboard")
+            if f and f.available then head = head .. " · " .. T(_("%1 free"), mb(f.available)) end
+        end)
+        return head
+    end
+    spec = function()
+        local items = summaryItems(list, page, fsizeOf, function(p) page = p sheet:rebuild(spec()) end)
+        items[#items + 1] = { kind = "pills", list = {
+            { text = T(_("Download %1"), #list), fill = true, keep = true, colour = "green", callback = function() close() go() end },
+            { text = _("Cancel"), keep = true, callback = close },
+        } }
+        return { title = T(_("Download %1?"), nbooks(#list)), subtitle = headText(), cancel = false,
+            sections = { { colour = "green", items = items } } }
+    end
+    sheet = O.Sheet.show(spec())
+    -- sizes not saved here: ask BookOrbit for just those, while Wi-Fi is on
+    if unknown > 0 and O.Bulk and O.Bulk.sizeOf and O.isWifiOn and O.isWifiOn() then
+        local ask, by_id = {}, {}
+        for i = 1, #list do
+            local e = list[i]
+            local id = e.bo and tonumber(e.bo.bookorbit_id)
+            if not e.fsize and id then ask[#ask + 1] = e.bo by_id[id] = e end
+        end
+        if #ask > 0 then
+            checking = true
+            sheet:rebuild(spec())
+            O.Bulk.sizeOf(ask, function(_t, _u, sizes)
+                checking = false
+                if type(sizes) == "table" then
+                    for id, size in pairs(sizes) do
+                        if by_id[id] and tonumber(size) then by_id[id].fsize, by_id[id].size_checked = tonumber(size), nil end
+                    end
+                end
+                total, unknown = downloadTotal(list, 0)
+                if not closed and sheet then sheet:rebuild(spec()) end
+            end)
+        end
+    end
+end
+
 local function confirmRemove(list, done)
     local only = 0
     local bo = {}
     for i = 1, #list do if list[i].bo then bo[#bo + 1] = list[i] else only = only + 1 end end
-    local sheet
+    local sheet, spec
+    local page = 1
     local function close() if sheet then UIManager:close(sheet) end end
-    local items, pills = {}, {}
+    spec = function()
+    local items = summaryItems(list, page, function(e) return e.size end, function(p) page = p sheet:rebuild(spec()) end)
+    local pills = {}
     if only > 0 then
         items[#items + 1] = { kind = "text", text = only == 1 and _("1 of these isn't in BookOrbit") or T(_("%1 of these aren't in BookOrbit"), only), size = 17, bold = true }
         items[#items + 1] = { kind = "text", text = _("Removing them deletes your only copy (and its highlights and notes)."), dim = true }
@@ -415,15 +663,17 @@ local function confirmRemove(list, done)
     end
     pills[#pills + 1] = { text = _("Cancel"), keep = true, callback = close }
     items[#items + 1] = { kind = "pills", list = pills }
-    sheet = O.Sheet.show{ title = T(_("Remove %1?"), nbooks(#list)), subtitle = mb(sum(list)), cancel = false,
+    return { title = T(_("Remove %1?"), nbooks(#list)), subtitle = mb(sum(list)), cancel = false,
         sections = { { colour = only > 0 and "red" or "blue", items = items } } }
+    end
+    sheet = O.Sheet.show(spec())
 end
 
 -- the list of one group: 6 a page, sort, ticks
 local showNames -- below
 -- _groups: the group list (2.2.8 pills; since 2.2.10 From ▾ goes back to it as a list)
 local function showList(mode, title, list, back, _groups)
-    local st = { page = 1, sort = SORTS[mode][1][1], sel = {}, n = 0, stats = false }
+    local st = { page = 1, sort = list.sort or SORTS[mode][1][1], sel = {}, n = 0, stats = false, covers = {} }
     local sheet
     local spec
     local function redo() if sheet then sheet:rebuild(spec()) end end
@@ -433,7 +683,8 @@ local function showList(mode, title, list, back, _groups)
         return out
     end
     spec = function()
-        local sorted = sortList(list, st.sort)
+        if st.sorted_by ~= st.sort then st.sorted, st.sorted_by = sortList(list, st.sort), st.sort end -- (a tick doesn't sort again)
+        local sorted = st.sorted
         -- 2.2.10 (TK, mockup m24): View ▾ Two columns (m24a, the default) | List (size, last
         -- opened: m24b) | Covers (m24c); as many as fit the screen. Kept in cfg.bulk_view.
         local kit = K()
@@ -460,8 +711,34 @@ local function showList(mode, title, list, back, _groups)
         local pages = math.max(1, math.ceil(#sorted / per))
         st.page = math.max(1, math.min(st.page, pages))
         st.pages = pages
+        -- another page, sort or view: the covers of the last one go
+        local on = st.page .. ":" .. st.sort .. ":" .. view .. ":" .. per
+        if st.covers_of ~= on then coversFree(st) st.covers_of = on end
         local part = {}
         for i = (st.page - 1) * per + 1, math.min(#sorted, st.page * per) do part[#part + 1] = sorted[i] end
+        -- the covers on this page first (not ones BookOrbit has none of), and a
+        -- redraw once they've had a chance to land; a few tries, then it rests
+        if O.BoCovers and O.BoCovers.wantNow and O.isWifiOn and O.isWifiOn() then
+            if st.want_of ~= on then st.want_of, st.want_tries = on, 0 end
+            local want = {}
+            for i = 1, #part do
+                local e = part[i]
+                local id = e.bo and tonumber(e.bo.bookorbit_id)
+                if id and not coverFile(e) and not (O.Offline and O.Offline.noCover(id)) then
+                    want[#want + 1] = { bookorbit_id = id, bookorbit_cv = e.bo.bookorbit_cv }
+                end
+            end
+            if #want > 0 and st.want_tries < 3 then
+                st.want_tries = st.want_tries + 1
+                pcall(O.BoCovers.wantNow, want)
+                if BulkPick._cover_timer then UIManager:unschedule(BulkPick._cover_timer) end
+                BulkPick._cover_timer = function()
+                    BulkPick._cover_timer = nil
+                    if sheet and not sheet.freed then redo() end
+                end
+                UIManager:scheduleIn(4, BulkPick._cover_timer)
+            end
+        end
         local function openPage(e)
             if e.bo and e.bo.bookorbit_id and O.BookPage then return O.BookPage.show(e.bo) end
             if e.path and O.HomeScreens then O.HomeScreens.openPage(e.path) end
@@ -497,11 +774,11 @@ local function showList(mode, title, list, back, _groups)
                         line = HG:new{ align = "top" }
                     elseif line then line[#line + 1] = HS:new{ width = gap } end
                     local on = st.sel[e.key]
-                    local cover = coverWidget(e, cvw, cvh)
+                    local cover = coverWidget(st, e, cvw, cvh)
                     local t1 = kit.text(e.title, 10, true, kit.INK, cvw)
                     local t2 = kit.text(mode == "remove" and mb(e.size) or (e.author or ""), 9, false, kit.SUB, cvw)
                     local cell = kit.canvas(cvw, rh, function(bb, x, y)
-                        if cover then cover:paintTo(bb, x, y) else kit.roundFill(bb, x, y, cvw, cvh, kit.px(4), P.blue) end
+                        if cover then cover:paintTo(bb, x, y) else coverPlaceholder(kit, P, bb, x, y, cvw, cvh, e) end
                         if on then bb:paintBorder(x - kit.px(2), y - kit.px(2), cvw + kit.px(4), cvh + kit.px(4), kit.px(4), tickc.v or kit.INK, 0) end
                         local r = kit.px(12)
                         kit.roundFill(bb, x + cvw - 2 * r - kit.px(6), y + cvh - 2 * r - kit.px(6), 2 * r, 2 * r, r, { v = kit.PAPER })
@@ -523,7 +800,7 @@ local function showList(mode, title, list, back, _groups)
                 for i = 1, #part do
                     local e = part[i]
                     local on = st.sel[e.key]
-                    local cover = coverWidget(e, cvw, cvh)
+                    local cover = coverWidget(st, e, cvw, cvh)
                     local idx = e.series_index and (e.series_index % 1 == 0 and string.format("%d", e.series_index) or tostring(e.series_index)) or nil
                     local badge = e.series and idx and kit.text("#" .. idx, 9, true, kit.PAPER) or nil
                     local when
@@ -560,7 +837,7 @@ local function showList(mode, title, list, back, _groups)
                         if on then bb:paintBorder(x, y + kit.px(1), w, rh - kit.px(4), kit.px(2), kit.INK, kit.px(8)) end
                         tick(bb, x + kit.px(4), y + math.floor((rh - 2 * tr) / 2), tr, on)
                         local cx = x + 2 * tr + kit.px(10)
-                        if cover then cover:paintTo(bb, cx, y + kit.px(5)) else kit.roundFill(bb, cx, y + kit.px(5), cvw, cvh, kit.px(3), P.blue) end
+                        if cover then cover:paintTo(bb, cx, y + kit.px(5)) else coverPlaceholder(kit, P, bb, cx, y + kit.px(5), cvw, cvh, e) end
                         if badge then
                             local bw, bh = badge:getSize().w + kit.px(6), badge:getSize().h + kit.px(2)
                             kit.roundFill(bb, cx + cvw - bw, y + kit.px(5) + cvh - bh, bw, bh, kit.px(3), { v = kit.INK })
@@ -593,7 +870,7 @@ local function showList(mode, title, list, back, _groups)
                             local on = st.sel[e.key]
                             local tr = kit.px(12)
                             local cvw, cvh = math.floor((rh - kit.px(10)) * 2 / 3), rh - kit.px(10)
-                            local cover = coverWidget(e, cvw, cvh)
+                            local cover = coverWidget(st, e, cvw, cvh)
                             local tx = 2 * tr + kit.px(10) + cvw + kit.px(10)
                             local right = view == "list" and (mode == "remove" and mb(e.size) or e.series) or nil
                             local rt = right and kit.text(right, 11, true, kit.INK) or nil
@@ -608,7 +885,7 @@ local function showList(mode, title, list, back, _groups)
                                 if on then bb:paintBorder(x, y + kit.px(1), colw, rh - kit.px(4), kit.px(2), kit.INK, kit.px(8)) end
                                 tick(bb, x + kit.px(4), y + math.floor((rh - 2 * tr) / 2), tr, on)
                                 local cx = x + 2 * tr + kit.px(10)
-                                if cover then cover:paintTo(bb, cx, y + kit.px(5)) else kit.roundFill(bb, cx, y + kit.px(5), cvw, cvh, kit.px(3), P.blue) end
+                                if cover then cover:paintTo(bb, cx, y + kit.px(5)) else coverPlaceholder(kit, P, bb, cx, y + kit.px(5), cvw, cvh, e) end
                                 local ty = y + math.floor((rh - t1:getSize().h - t2:getSize().h) / 2)
                                 t1:paintTo(bb, x + tx, ty)
                                 t2:paintTo(bb, x + tx, ty + t1:getSize().h)
@@ -630,7 +907,7 @@ local function showList(mode, title, list, back, _groups)
         local nav = {}
         if st.page > 1 then nav[#nav + 1] = { text = _("‹"), keep = true, callback = function() st.page = st.page - 1 redo() end } end
         nav[#nav + 1] = { text = T(_("%1 / %2"), st.page, pages), keep = true, callback = function() end }
-        if st.page < pages then nav[#nav + 1] = { text = _("›"), keep = true, fill = true, callback = function() st.page = st.page + 1 redo() end } end
+        if st.page < pages then nav[#nav + 1] = { text = _("›"), main = true, keep = true, fill = true, callback = function() st.page = st.page + 1 redo() end } end
         local acts = {
             { text = _("Select page"), keep = true, callback = function()
                 local all_on = true
@@ -649,12 +926,17 @@ local function showList(mode, title, list, back, _groups)
                 callback = function() confirmRemove(sel, function() if sheet then UIManager:close(sheet) end end) end }
         else
             local wifi = O.isWifiOn and O.isWifiOn()
-            acts[#acts + 1] = { text = T(_("Download %1"), #sel), fill = true, colour = "green", keep = true, enabled = #sel > 0 and (wifi or O.Queue ~= nil) and true or false,
+            local total, unknown = downloadTotal(sel, 60)
+            local label = T(_("Download %1"), #sel)
+            if total > 0 then label = label .. " · " .. mb(total) .. (unknown > 0 and "+" or "") end
+            acts[#acts + 1] = { text = label, fill = true, colour = "green", keep = true, enabled = #sel > 0 and (wifi or O.Queue ~= nil) and true or false,
                 callback = function()
-                    local recs = {}
-                    for i = 1, #sel do recs[i] = sel[i].bo end
-                    if sheet then UIManager:close(sheet) end
-                    if O.Bulk and O.Bulk.startDownload then O.Bulk.startDownload(recs, title, { save_stats = st.stats }) end
+                    confirmDownload(sel, function()
+                        local recs = {}
+                        for i = 1, #sel do recs[i] = fullRecord(sel[i].bo) end
+                        if sheet then UIManager:close(sheet) end
+                        if O.Bulk and O.Bulk.startDownload then O.Bulk.startDownload(recs, title, { save_stats = st.stats }) end
+                    end)
                 end }
         end
         local secs = {}
@@ -703,11 +985,15 @@ local function showList(mode, title, list, back, _groups)
                 and O.Collections.hasSaved() then
             secs[#secs + 1] = { plain = true, items = { { kind = "pills", list = {
                 { text = (st.stats and "✓ " or "") .. _("Also save their BookOrbit stats for offline"), keep = true,
-                  colour = "green", fill = st.stats, callback = function() st.stats = not st.stats redo() end } } } } }
+                  colour = "green", pick = true, fill = st.stats, callback = function() st.stats = not st.stats redo() end } } } } }
         end
         return { title = T(_("%1 · %2"), title, nbooks(#list)),
             subtitle = _("tap a book to tick it · hold for its Book Page"),
             cancel = false, full = true, modal = true, sections = secs,
+            on_free = function()
+                coversFree(st) st.covers_of, st.want_of = nil, nil
+                if BulkPick._cover_timer then UIManager:unschedule(BulkPick._cover_timer) BulkPick._cover_timer = nil end
+            end,
             -- 2.2.9 (TK): swipe left / right for the next / last page
             on_swipe = function(dir)
                 if dir == "west" and st.page < (st.pages or 1) then st.page = st.page + 1 redo() return true end
@@ -717,7 +1003,15 @@ local function showList(mode, title, list, back, _groups)
             on_back = back and function() if sheet then UIManager:close(sheet) end back() return true end or nil }
     end
     sheet = O.Sheet.show(spec())
+    BulkPick.shown_sheet = sheet
     return sheet
+end
+-- a Bulk list is on screen (nothing big runs beside it)
+function BulkPick.isOpen()
+    local w = BulkPick.shown_sheet
+    if not w then return false end
+    if w.freed then BulkPick.shown_sheet = nil return false end
+    return true
 end
 
 -- a group's names (authors, series, collections, genres), 6 a page
@@ -740,7 +1034,7 @@ showNames = function(mode, g, back, groups)
         end
         local nav = {}
         if page > 1 then nav[#nav + 1] = { text = _("‹ Back"), keep = true, callback = function() page = page - 1 sheet:rebuild(spec()) end } end
-        if page < pages then nav[#nav + 1] = { text = _("More ›"), keep = true, fill = true, callback = function() page = page + 1 sheet:rebuild(spec()) end } end
+        if page < pages then nav[#nav + 1] = { text = _("More ›"), main = true, keep = true, fill = true, callback = function() page = page + 1 sheet:rebuild(spec()) end } end
         local items = { { kind = "list", list = list } }
         if #nav > 0 then items[#items + 1] = { kind = "pills", list = nav } end
         -- 2.2.12 (TK): ✕ (or Back) on a list of names goes back to the groups
@@ -808,9 +1102,16 @@ end
 -- groups as pills at the top; ‹ back shows them as a list, with search
 function BulkPick.open(mode, shelf)
     if not O.Sheet then return end
+    -- test 48: nothing big beside it, and Lua cleans up sooner while the lists are made
+    if O.stopRefresh then pcall(O.stopRefresh, "Bulk opened") end
+    local pause = collectgarbage("setpause", 130)
+    recs_memo = nil
+    local function made() recs_memo = nil collectgarbage("setpause", pause or 200) end
     local ok, all = pcall(mode == "remove" and onDevice or notOnDevice)
     if not ok then O.logger.warn(O.TAG, "Bulk pick:", tostring(all)) all = {} end
-    local gs = mode == "remove" and removeGroups(all) or downloadGroups(all, shelf)
+    local okG, gs = pcall(mode == "remove" and removeGroups or downloadGroups, all, shelf)
+    made()
+    if not okG then O.logger.warn(O.TAG, "Bulk pick:", tostring(gs)) gs = {} end
     for i = 1, #gs do
         local g = gs[i]
         if g.list and #g.list > 0 then
