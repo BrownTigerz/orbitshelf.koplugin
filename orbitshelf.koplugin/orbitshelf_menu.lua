@@ -2556,6 +2556,7 @@ local function regroup(items, R, adv, get_setup, has_bs, hero_size_rows)
     local popup, cover, flashes = look[n - 2], look[n - 1], look[n]
     local looks = add({}, page(_("Colours"), add(add(add({}, colour), theme), popup)))
     add(looks, R.hero)
+    add(looks, R.hero_time)
     add(looks, page(_("Covers"), add(add({}, R.marks), cover)))
     add(looks, tile)
     add(looks, flashes)
@@ -2831,6 +2832,12 @@ Same As BookOrbit: whatever this device is set to under BookOrbit's own EPUB del
                 rebuildShelf()
                 if tm then tm:updateItems() end
             end, function() return { hero_size_rows()[1] } end) end
+    -- test72 (TK Dec 31, mockup approved): its own Appearance switch beside
+    -- Hero Buttons, because the time-left line is independent of the hero
+    -- buttons (a plain book on the device gets it too). Off by default.
+    if has_bs then R.hero_time = toggle("hero_time_left", _("Show Time Left In Hero"),
+            _("On the hero of a book you have started and not finished: about how long is left to read it, on the left of the hero's bottom row. Off by default."),
+            function() rebuildShelf() end) end
     -- 2.1.36 (TK): off is standard
     look_sw[#look_sw + 1] = toggle("pill_colours", _("Colour"),
             _("Colour on a colour screen: the pill buttons (Sync, Show, Book | Stats | All Time, Your Year, …), the popups' sections, the Book Page's boxes and this window, each in its own colour (or Solid's with Popup Style Solid), whatever the edge. Off: everything standard, no colours: plain pills (black with white words, white with black at night), sections outlined. The edge is still Popup Style's, and charts and rings keep their colours. Off by default."))

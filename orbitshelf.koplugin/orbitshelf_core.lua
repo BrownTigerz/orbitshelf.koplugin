@@ -1,5 +1,5 @@
 -- Part of the OrbitShelf plugin (orbitshelf.koplugin); see main.lua.
-local VERSION = "2.2.18"
+local VERSION = "2.2.19"
 local TAG = "orbitshelf " .. VERSION .. ":"
 local SETTINGS_KEY = "orbitshelf_tweaks"
 local MENU_ID = "orbitshelf_tweaks"
@@ -517,6 +517,7 @@ local DEFAULTS = {
     hero_pills = false,            -- Download / Remove / Open In BookOrbit on hero
     hero_sync = false,             -- Sync icon at the hero's bottom right
     hero_open = "bookorbit",       -- 2.2.14 (TK): a book on the device: the middle icon opens "bookorbit" | "bookpage"
+    hero_time_left = false,        -- test72 (TK Dec 31): Show Time Left In Hero, off by default
     hero_button_size = "small",    -- hero buttons and icons: "small" | "medium" | "large"
     footer_critter = false,        -- replace bottom page nav with a critter
     page_picker = "slider",        -- test 40 (m111): tap the critter: "slider" | "numbers" in the footer

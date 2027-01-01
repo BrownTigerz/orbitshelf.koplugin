@@ -1,5 +1,9 @@
 # OrbitShelf Changelog
 
+## 2.2.19 (2026-12-31)
+
+**Show Time Left In Hero** (Settings › Appearance, off by default): the hero's "About 4 min left" line for a book you have started is now an option. It was always on in 2.2.18, so after updating it stays hidden until you turn it on.
+
 ## 2.2.18 (2026-12-31)
 
 **Library picker** (Settings › Library): All Libraries, or Choose one library — or several with the **Multi Library** switch. The shelves, counts and Offline Library follow the pick, and switching libraries changes the books shown straight away.

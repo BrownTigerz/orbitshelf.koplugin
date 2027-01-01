@@ -379,6 +379,9 @@ end
 -- finished shows nothing and reserves no height.
 local hero_time_diag_sig
 local function heroTimeLeft(book)
+    -- test72 (TK Dec 31): an option, off by default; off shows nothing and
+    -- reserves no height, exactly as before the time-left line existed
+    if not cfg.hero_time_left then return nil end
     if type(book) ~= "table" or book.is_folder then return nil end
     local mins = tonumber(book.book_time_left_minutes) or tonumber(book.time_left_minutes)
         or tonumber(book.reading_time_left_minutes)

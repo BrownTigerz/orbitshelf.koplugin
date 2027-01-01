@@ -9059,3 +9059,9 @@ msgstr ""
 
 msgid "♪ outline + stripes: listened"
 msgstr ""
+
+msgid "Show Time Left In Hero"
+msgstr ""
+
+msgid "On the hero of a book you have started and not finished: about how long is left to read it, on the left of the hero's bottom row. Off by default."
+msgstr ""
